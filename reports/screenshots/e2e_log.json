@@ -1,0 +1,16 @@
+{
+  "kroki": [
+    "mapa: OK",
+    "klik na mapie: karta 'Parking Bieńczyce (OSM w26000611, bez nazwy)' -> 'P+R Prądnik Czerwony'",
+    "karta parkingu: OK",
+    "zmiana scenariusza S1->S3: nowo objęci 18 868 -> 11 350",
+    "porównanie: OK",
+    "front -> mapa: OK (rozwiązanie nr 3)",
+    "eksport Lokalizacje (CSV): lokalizacje_real_S3_tylko_udokumentowane_R1500_P3.csv (465 B)",
+    "eksport Lokalizacje (GeoJSON): lokalizacje_real_S3_tylko_udokumentowane_R1500_P3.geojson (1695 B)",
+    "GeoJSON: 2 obiektów, zbiór: REAL – dane rzeczywiste (patrz rejestr danych)",
+    "mapa bez podkładu: OK",
+    "DEMO: baner widoczny"
+  ],
+  "wyjatki": []
+}

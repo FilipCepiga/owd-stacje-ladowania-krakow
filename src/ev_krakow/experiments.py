@@ -1,0 +1,365 @@
+"""Eksperymenty obliczeniowe, eksporty CSV/JSON i wykresy (tylko z wykonanych przebiegów)."""
+from __future__ import annotations
+
+import datetime as dt
+import json
+import platform
+import time
+from pathlib import Path
+
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
+import numpy as np  # noqa: E402
+import pandas as pd  # noqa: E402
+
+from . import optimize as op  # noqa: E402
+from .config import ROOT, Settings, dataset_label  # noqa: E402
+from .data import Processed, load_processed  # noqa: E402
+
+# paleta referencyjna (kolejność stała): S0..S3
+SCEN_COLORS = {"S0_ignoruj": "#257de0", "S1_naklad": "#f47230",
+               "S2_limit_niezweryfikowanych": "#00b894", "S3_tylko_udokumentowane": "#f2a600"}
+SCEN_MARK = {"S0_ignoruj": "o", "S1_naklad": "s", "S2_limit_niezweryfikowanych": "^", "S3_tylko_udokumentowane": "D"}
+SCEN_SHORT = {"S0_ignoruj": "S0 bez kryterium energ.", "S1_naklad": "S1 nakład wg screeningu",
+              "S2_limit_niezweryfikowanych": "S2 ≤1 niezweryfikowana", "S3_tylko_udokumentowane": "S3 tylko udokumentowane"}
+TEXT = "#191919"
+TEXT2 = "#666666"
+GRID = "#e6e6e6"
+
+
+def _style(ax, title: str, xlabel: str, ylabel: str) -> None:
+    ax.set_title(title, loc="left", fontsize=11, color=TEXT)
+    ax.set_xlabel(xlabel, color=TEXT2)
+    ax.set_ylabel(ylabel, color=TEXT2)
+    ax.grid(axis="y", color=GRID, linewidth=0.8)
+    ax.set_axisbelow(True)
+    for s in ("top", "right"):
+        ax.spines[s].set_visible(False)
+    for s in ("left", "bottom"):
+        ax.spines[s].set_color("#bbbbbb")
+    ax.tick_params(colors=TEXT2)
+
+
+def _stamp(fig, label: str) -> None:
+    fig.text(0.01, 0.005, f"Zbiór: {label}", fontsize=7, color=TEXT2)
+
+
+def _export(df: pd.DataFrame, path, label: str) -> None:
+    df = df.copy()
+    df.insert(0, "zbior_danych", label)
+    df.to_csv(path, index=False)
+
+
+def run_experiments(settings: Settings, quick: bool = False) -> dict:
+    t_all = time.time()
+    P = load_processed(settings)
+    ex = settings["experiments"]
+    opt = settings["optimization"]
+    kw = dict(solver=opt["solver"], time_limit=opt["time_limit_s"], gap=opt["mip_gap"])
+    label = dataset_label(settings)
+    out, fig_dir = settings.exports_dir, settings.figures_dir
+    thresholds = ex["thresholds_m"] if not quick else [settings["coverage"]["default_threshold_m"]]
+    invest = ex["investments"]
+    budgets = ex["budgets"]
+    scen = ex["scenarios"]
+
+    # ------------------------------------------------------------- 1. siatka eksperymentów
+    rows, sols = [], {}
+    insts = {}
+    for R in thresholds:
+        for sc in scen:
+            inst = P.instance(R, sc)
+            insts[(R, sc)] = inst
+            for Pn in invest:
+                for E in budgets:
+                    for meth, fn in (("MILP leksykograficzny", lambda: op.solve_milp(inst, Pn, E, **kw)),
+                                     ("MILP jednocelowy", lambda: op.solve_single_objective(inst, Pn, E, **kw)),
+                                     ("zachłanny", lambda: op.solve_greedy(inst, Pn, E))):
+                        s = fn()
+                        s.method = meth
+                        rows.append(s.to_row(inst))
+                        sols[(R, sc, Pn, E, meth)] = s
+    grid = pd.DataFrame(rows)
+    _export(grid, out / "wyniki_siatka.csv", label)
+
+    # ------------------------------------------------------------- 2. sieć bazowa vs plany (dzielnice)
+    R0 = settings["coverage"]["default_threshold_m"]
+    drows = []
+    for sc in scen:
+        inst = insts[(R0, sc)]
+        base_share = inst.B / inst.D
+        for Pn in invest:
+            s = sols[(R0, sc, Pn, None, "MILP leksykograficzny")]
+            for k, name in enumerate(inst.district_names):
+                drows.append({"scenariusz": sc, "P": Pn, "prog_m": R0, "dzielnica": name,
+                              "ludnosc": inst.D[k], "udzial_bazowy": round(base_share[k], 5),
+                              "udzial_po": round(s.district_share[k], 5),
+                              "przyrost_pp": round(100 * (s.district_share[k] - base_share[k]), 3)})
+    dist_df = pd.DataFrame(drows)
+    _export(dist_df, out / "pokrycie_dzielnic.csv", label)
+
+    # ------------------------------------------------------------- 3. wpływ screeningu energetycznego
+    comp = []
+    for R in thresholds:
+        for Pn in invest:
+            for E in budgets:
+                ref = sols[(R, "S0_ignoruj", Pn, E, "MILP leksykograficzny")]
+                for sc in scen:
+                    s = sols[(R, sc, Pn, E, "MILP leksykograficzny")]
+                    a, b = {o.cand_id for o in ref.selected}, {o.cand_id for o in s.selected}
+                    comp.append({"prog_m": R, "P": Pn, "budzet": E if E is not None else "brak", "scenariusz": sc,
+                                 "status": s.status, "nowo_objeci": round(s.new_covered),
+                                 "roznica_vs_S0": round(s.new_covered - ref.new_covered),
+                                 "naklad_pkt": s.effort, "niezweryfikowane_C": s.n_unverified,
+                                 "usuniete_vs_S0": ";".join(sorted(a - b)), "dodane_vs_S0": ";".join(sorted(b - a)),
+                                 "ten_sam_plan_co_S0": a == b})
+    comp_df = pd.DataFrame(comp)
+    _export(comp_df, out / "porownanie_energetyczne.csv", label)
+
+    # ------------------------------------------------------------- 4. częstotliwość wyboru
+    main = grid[grid["metoda"] == "MILP leksykograficzny"]
+    n_feas = int((main["status"].isin(["optimal", "feasible"])).sum())
+    cnt: dict[str, int] = {}
+    for w in main["wybrane"].dropna():
+        for item in filter(None, w.split(";")):
+            cid = item.split("[")[0]
+            cnt[cid] = cnt.get(cid, 0) + 1
+    cand = P.candidates.set_index("cand_id")
+    freq = pd.DataFrame([{"cand_id": c, "nazwa": cand.loc[c, "name"], "dzielnica": cand.loc[c, "district"],
+                          "typ_inwestycji": cand.loc[c, "investment_type"], "klasa": cand.loc[c, "screening_class"],
+                          "liczba_wyborow": cnt.get(c, 0), "udzial_przebiegow": round(cnt.get(c, 0) / max(n_feas, 1), 4)}
+                         for c in P.candidates["cand_id"]]).sort_values(["liczba_wyborow", "cand_id"], ascending=[False, True])
+    _export(freq, out / "czestotliwosc_wyboru.csv", label)
+
+    # ------------------------------------------------------------- 5. front ε-ograniczeń
+    eps = opt["epsilon"]
+    Rf, Pf = ex.get("front_threshold_m", R0), ex.get("front_investments", max(invest))
+    fronts, all_runs = [], []
+    for sc in ex.get("front_scenarios", scen):
+        inst = insts.get((Rf, sc)) or P.instance(Rf, sc)
+        front, runs = op.epsilon_front(inst, Pf, eps["budget_levels"], eps["equity_steps"], **kw)
+        for k, s in enumerate(front):
+            r = s.to_row(inst)
+            r["front_id"] = f"{sc}#{k + 1}"
+            fronts.append(r)
+        for s in runs:
+            all_runs.append(s.to_row(inst))
+    front_df = pd.DataFrame(fronts)
+    _export(front_df, out / "front_pareto.csv", label)
+    _export(pd.DataFrame(all_runs), out / "front_wszystkie_przebiegi.csv", label)
+
+    # ------------------------------------------------------------- 6. weryfikacja: enumeracja vs MILP
+    ver = []
+    ntop = ex.get("enumeration_top_candidates", 12)
+    for sc in ["S0_ignoruj", "S2_limit_niezweryfikowanych"]:
+        inst = insts.get((R0, sc)) or P.instance(R0, sc)
+        small = _restrict(inst, ntop)
+        for Pn in (1, 2, 3):
+            for E in (None, 30):
+                m = op.solve_milp(small, Pn, E, lexicographic=True, equity_stage=False, **kw)
+                e = op.solve_enumeration(small, Pn, E, max_options=ntop * 2)
+                ver.append({"scenariusz": sc, "P": Pn, "budzet": E if E is not None else "brak",
+                            "opcje": len(small.options), "milp_pokrycie": round(m.new_covered),
+                            "enum_pokrycie": round(e.new_covered), "milp_naklad": m.effort, "enum_naklad": e.effort,
+                            "zgodne": abs(m.new_covered - e.new_covered) < 0.5 and m.effort == e.effort,
+                            "czas_milp_s": round(m.runtime_s, 3), "czas_enum_s": round(e.runtime_s, 3)})
+    ver_df = pd.DataFrame(ver)
+    _export(ver_df, out / "weryfikacja_enumeracja.csv", label)
+
+    # ------------------------------------------------------------- 7. przypadki brzegowe (komunikaty)
+    edge = []
+    inst = insts[(R0, "S3_tylko_udokumentowane")]
+    s = op.solve_milp(inst, 3, None, min_share=0.99, **kw)
+    edge.append({"przypadek": "ε: min. udział dzielnicy 99%", **s.to_row(inst)})
+    s = op.solve_milp(inst, 3, None, time_limit=1e-3, solver=kw["solver"])
+    edge.append({"przypadek": "limit czasu 0.001 s", **s.to_row(inst)})
+    _export(pd.DataFrame(edge), out / "przypadki_brzegowe.csv", label)
+
+    # ------------------------------------------------------------- 8. wariant mocy (wrażliwość)
+    var_df = None
+    if ex.get("variant_sensitivity"):
+        vr = []
+        for sc in scen:
+            for vids in (["ac2x11"], ["ac2x22"]):
+                inst = P.instance(R0, sc, vids)
+                for Pn in invest:
+                    s = op.solve_milp(inst, Pn, None, **kw)
+                    vr.append({"wariant": "+".join(vids), "opcje_dopuszczalne": len(inst.options), **s.to_row(inst)})
+        var_df = pd.DataFrame(vr)
+        _export(var_df, out / "wrazliwosc_wariant_mocy.csv", label)
+
+    # ------------------------------------------------------------- wykresy
+    figs = _figures(settings, grid, dist_df, freq, front_df, comp_df, var_df, label, fig_dir, thresholds)
+
+    summary = {
+        "zbior_danych": label, "wykonano": dt.datetime.now().isoformat(timespec="seconds"),
+        "python": platform.python_version(), "pulp": __import__("pulp").__version__,
+        "solver": opt["solver"], "liczba_przebiegow_siatki": len(grid),
+        "statusy_siatki": grid["status"].value_counts().to_dict(),
+        "punkty_frontu": len(front_df), "przebiegi_epsilon": len(all_runs),
+        "enumeracja_zgodna": bool(ver_df["zgodne"].all()), "wykresy": [str(Path(f).resolve().relative_to(ROOT)) if Path(f).resolve().is_relative_to(ROOT) else str(f) for f in figs],
+        "czas_calkowity_s": round(time.time() - t_all, 1),
+        "uwaga": "Front Pareto dotyczy przebadanej siatki progów (nakład × min. udział dzielnicy).",
+    }
+    (out / "podsumowanie.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
+    return summary
+
+
+def _restrict(inst: op.Instance, n: int) -> op.Instance:
+    """Mała instancja: n kandydatów o największym indywidualnym przyroście (do enumeracji)."""
+    gains = [(float(inst.pop[c].sum()), -j) for j, c in enumerate(inst.cand_cover)]
+    keep = sorted(range(len(gains)), key=lambda j: gains[j], reverse=True)[:n]
+    keep_set = set(keep)
+    opts = [o for o in inst.options if o.cand_idx in keep_set]
+    return op.Instance(inst.threshold_m, inst.scenario_id, inst.scenario, inst.pop, inst.cell_global,
+                       inst.cell_district, inst.cand_ids, inst.cand_cover, opts, inst.district_names,
+                       inst.D, inst.B, meta={**inst.meta, "restricted_to": n})
+
+
+def _figures(settings, grid, dist_df, freq, front_df, comp_df, var_df, label, fig_dir, thresholds) -> list[str]:
+    files = []
+    main = grid[(grid["metoda"] == "MILP leksykograficzny") & (grid["budzet"] == "brak")]
+
+    # 1. pokrycie całkowite vs P dla progów (małe wielokrotności po progu)
+    fig, axes = plt.subplots(1, len(thresholds), figsize=(4.2 * len(thresholds), 3.6), sharey=False, squeeze=False)
+    for ax, R in zip(axes[0], thresholds):
+        sub = main[main["prog_m"] == R]
+        base = sub["pokrycie_bazowe"].iloc[0] * 100 if len(sub) else np.nan
+        ax.axhline(base, color="#999999", linestyle="--", linewidth=1)
+        ax.text(0.02, base, " sieć bazowa", va="bottom", fontsize=8, color=TEXT2, transform=ax.get_yaxis_transform())
+        for sc in reversed(list(SCEN_COLORS)):   # S0 rysowane na końcu (na wierzchu)
+            col = SCEN_COLORS[sc]
+            d = sub[sub["scenariusz"] == sc].sort_values("P")
+            if d.empty:
+                continue
+            ax.plot(d["P"], d["pokrycie_calkowite"] * 100, color=col, linewidth=2 if sc != "S0_ignoruj" else 1.2,
+                    linestyle="-" if sc != "S0_ignoruj" else (0, (4, 2)), marker=SCEN_MARK[sc],
+                    markersize=8 if sc != "S0_ignoruj" else 5, label=SCEN_SHORT[sc])
+        s0 = sub[sub["scenariusz"] == "S0_ignoruj"].set_index("P")["pokrycie_calkowite"]
+        s1 = sub[sub["scenariusz"] == "S1_naklad"].set_index("P")["pokrycie_calkowite"]
+        if len(s0) and s0.equals(s1):
+            ax.text(0.98, 0.04, "S0 i S1: to samo pokrycie\n(S1 zmienia tylko nakład)", transform=ax.transAxes,
+                    ha="right", va="bottom", fontsize=7, color=TEXT2)
+        _style(ax, f"Próg {R / 1000:g} km po drogach", "liczba nowych instalacji P", "mieszkańcy w zasięgu [%]")
+        ax.set_xticks(sorted(main["P"].unique()))
+    h, lab = axes[0][0].get_legend_handles_labels()
+    fig.legend(h[::-1], lab[::-1], fontsize=8, frameon=False, loc="upper center", ncol=4, bbox_to_anchor=(0.5, 1.0))
+    fig.tight_layout(rect=(0, 0.03, 1, 0.92))
+    _stamp(fig, label)
+    files.append(_save(fig, fig_dir / "pokrycie_vs_P.png"))
+
+    # 2. pokrycie dzielnic: baza vs plan (S0 i S2, P max)
+    Pm = dist_df["P"].max()
+    fig, ax = plt.subplots(figsize=(9, 5.2))
+    d0 = dist_df[(dist_df["scenariusz"] == "S0_ignoruj") & (dist_df["P"] == Pm)].sort_values("udzial_bazowy")
+    y = np.arange(len(d0))
+    ax.barh(y, d0["udzial_bazowy"] * 100, height=0.6, color="#c9d9ee", label="sieć bazowa")
+    ax.barh(y, (d0["udzial_po"] - d0["udzial_bazowy"]) * 100, left=d0["udzial_bazowy"] * 100, height=0.6,
+            color="#257de0", label=f"przyrost – plan S0, P={Pm}")
+    d2 = dist_df[(dist_df["scenariusz"] == "S2_limit_niezweryfikowanych") & (dist_df["P"] == Pm)].set_index("dzielnica")
+    ax.scatter(d2.loc[d0["dzielnica"], "udzial_po"] * 100, y, color="#00b894", s=36, zorder=3,
+               edgecolor="white", linewidth=1.5, label=f"plan S2, P={Pm}")
+    ax.set_yticks(y, d0["dzielnica"])
+    _style(ax, f"Udział mieszkańców w zasięgu ładowania w dzielnicach (próg {dist_df['prog_m'].iloc[0] / 1000:g} km)",
+           "mieszkańcy dzielnicy w zasięgu [%]", "")
+    ax.grid(axis="x", color=GRID)
+    ax.grid(axis="y", visible=False)
+    ax.legend(fontsize=8, frameon=False, loc="lower right")
+    fig.tight_layout(rect=(0, 0.03, 1, 1))
+    _stamp(fig, label)
+    files.append(_save(fig, fig_dir / "pokrycie_dzielnic.png"))
+
+    # 3. front Pareto – małe wielokrotności po scenariuszu; wypełnienie = poprawa najsłabszej dzielnicy
+    scs = [sc for sc in SCEN_COLORS if len(front_df) and (front_df["scenariusz"] == sc).any()]
+    if scs:
+        nc = 2 if len(scs) > 1 else 1
+        nr = int(np.ceil(len(scs) / nc))
+        fig, axes = plt.subplots(nr, nc, figsize=(5 * nc, 3.4 * nr), sharex=True, sharey=True, squeeze=False)
+        zb = front_df["min_udzial_dzielnicy"].min()
+        for ax, sc in zip(axes.flat, scs):
+            d = front_df[front_df["scenariusz"] == sc]
+            col = SCEN_COLORS[sc]
+            hi = d["min_udzial_dzielnicy"] > zb + 1e-9
+            ax.plot(d.loc[~hi, "naklad_pkt"], d.loc[~hi, "nowo_objeci"], linewidth=0, marker="o", markersize=8,
+                    markerfacecolor="white", markeredgecolor=col, markeredgewidth=2,
+                    label=f"najsłabsza dzielnica bez zmian ({zb * 100:.1f}%)")
+            ax.plot(d.loc[hi, "naklad_pkt"], d.loc[hi, "nowo_objeci"], linewidth=0, marker="o", markersize=8,
+                    markerfacecolor=col, markeredgecolor="white", markeredgewidth=1.5,
+                    label="najsłabsza dzielnica poprawiona")
+            _style(ax, SCEN_SHORT[sc], "nakład [pkt]", "nowo objęci mieszkańcy")
+            ax.legend(fontsize=7, frameon=False, loc="lower right")
+        for ax in axes.flat[len(scs):]:
+            ax.set_visible(False)
+        fig.suptitle("Front niezdominowany metody ε-ograniczeń (przebadana siatka progów)", x=0.01, ha="left",
+                     fontsize=11, color=TEXT)
+        fig.tight_layout(rect=(0, 0.03, 1, 0.96))
+        _stamp(fig, label)
+        files.append(_save(fig, fig_dir / "front_pareto.png"))
+
+    # 3b. front: min udział vs nowe pokrycie
+    fig, ax = plt.subplots(figsize=(8, 4.6))
+    for sc, col in SCEN_COLORS.items():
+        d = front_df[front_df["scenariusz"] == sc] if len(front_df) else front_df
+        if d.empty:
+            continue
+        ax.plot(d["min_udzial_dzielnicy"] * 100, d["nowo_objeci"], color=col, linewidth=0, marker="o",
+                markersize=7, markeredgecolor="white", markeredgewidth=1.5, label=SCEN_SHORT[sc])
+    _style(ax, "Kompromis: najsłabsza dzielnica vs nowe pokrycie (punkty frontu)",
+           "udział mieszkańców w zasięgu w najsłabszej dzielnicy [%]", "nowo objęci mieszkańcy")
+    ax.legend(fontsize=8, frameon=False)
+    fig.tight_layout(rect=(0, 0.03, 1, 1))
+    _stamp(fig, label)
+    files.append(_save(fig, fig_dir / "front_rownosc.png"))
+
+    # 4. częstotliwość wyboru
+    f = freq[freq["liczba_wyborow"] > 0].head(15).iloc[::-1]
+    fig, ax = plt.subplots(figsize=(9, max(2.5, 0.32 * len(f) + 1)))
+    ax.barh(np.arange(len(f)), f["udzial_przebiegow"] * 100, height=0.6, color="#257de0")
+    ax.set_yticks(np.arange(len(f)), [f"{n} [{k}]" for n, k in zip(f["nazwa"], f["klasa"])], fontsize=8)
+    for yy, v in enumerate(f["udzial_przebiegow"] * 100):
+        ax.text(v + 0.5, yy, f"{v:.0f}%", va="center", fontsize=7, color=TEXT2)
+    _style(ax, "Częstotliwość wyboru (MILP, cała siatka)", "udział przebiegów [%]", "")
+    ax.grid(axis="x", color=GRID)
+    ax.grid(axis="y", visible=False)
+    fig.tight_layout(rect=(0, 0.03, 1, 1))
+    _stamp(fig, label)
+    files.append(_save(fig, fig_dir / "czestotliwosc_wyboru.png"))
+
+    # 5. wpływ scenariusza energetycznego (próg domyślny, bez limitu nakładu)
+    R0 = settings["coverage"]["default_threshold_m"]
+    c = comp_df[(comp_df["prog_m"] == R0) & (comp_df["budzet"] == "brak")]
+    fig, ax = plt.subplots(figsize=(8, 4))
+    Ps = sorted(c["P"].unique())
+    w = 0.8 / max(len(SCEN_COLORS), 1)
+    for k, (sc, col) in enumerate(SCEN_COLORS.items()):
+        d = c[c["scenariusz"] == sc].set_index("P").reindex(Ps)
+        ax.bar(np.arange(len(Ps)) + (k - 1.5) * w, d["nowo_objeci"], width=w * 0.92, color=col, label=SCEN_SHORT[sc])
+    ax.set_xticks(np.arange(len(Ps)), [f"P = {p}" for p in Ps])
+    _style(ax, f"Nowo objęci mieszkańcy wg scenariusza energetycznego (próg {R0 / 1000:g} km)", "", "mieszkańcy")
+    ax.legend(fontsize=8, frameon=False)
+    fig.tight_layout(rect=(0, 0.03, 1, 1))
+    _stamp(fig, label)
+    files.append(_save(fig, fig_dir / "scenariusze_energetyczne.png"))
+
+    # 6. wrażliwość na wariant mocy (tylko gdy wykonano)
+    if var_df is not None and len(var_df):
+        fig, axes = plt.subplots(1, 2, figsize=(10, 3.8))
+        for vid, col in (("ac2x11", "#257de0"), ("ac2x22", "#f47230")):
+            d = var_df[(var_df["wariant"] == vid) & (var_df["scenariusz"] == "S1_naklad")].sort_values("P")
+            axes[0].plot(d["P"], d["naklad_pkt"], color=col, marker="o", linewidth=2, label=vid)
+            axes[1].plot(d["P"], d["nowo_objeci"], color=col, marker="o", linewidth=2, label=vid)
+        _style(axes[0], "Nakład wg wariantu mocy (S1)", "P", "nakład [pkt]")
+        _style(axes[1], "Nowo objęci wg wariantu mocy (S1)", "P", "mieszkańcy")
+        axes[0].legend(fontsize=8, frameon=False)
+        fig.tight_layout(rect=(0, 0.03, 1, 1))
+        _stamp(fig, label)
+        files.append(_save(fig, fig_dir / "wariant_mocy.png"))
+    return files
+
+
+def _save(fig, path) -> str:
+    fig.savefig(path, dpi=160)
+    plt.close(fig)
+    return str(path)

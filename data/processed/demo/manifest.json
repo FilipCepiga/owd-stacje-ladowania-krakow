@@ -1,0 +1,108 @@
+{
+  "dataset": "demo",
+  "etykieta": "DEMO – dane syntetyczne, nie przedstawiają rzeczywistości",
+  "utworzono": "2026-12-07T11:14:55",
+  "etapy": [
+    {
+      "etap": 1,
+      "nazwa": "generowanie danych syntetycznych (DEMO)",
+      "liczebnosci": {
+        "komorki": 400,
+        "komorki_ukryte": 1,
+        "stacje": 3,
+        "kandydaci": 12,
+        "wezly_drog": 441
+      },
+      "uwagi": "DEMO – dane syntetyczne, nie przedstawiają rzeczywistości.",
+      "czas_s": 0.0
+    },
+    {
+      "etap": 2,
+      "nazwa": "ujednolicenie CRS i identyfikatorów",
+      "liczebnosci": {
+        "CRS": "EPSG:2180"
+      },
+      "uwagi": "",
+      "czas_s": 0.0
+    },
+    {
+      "etap": 3,
+      "nazwa": "przycięcie do obszaru analizy",
+      "liczebnosci": {
+        "komorki_w_obszarze": 400
+      },
+      "uwagi": "",
+      "czas_s": 0.0
+    },
+    {
+      "etap": 4,
+      "nazwa": "deduplikacja; stacje vs punkty",
+      "liczebnosci": {
+        "stacje": 3,
+        "kandydaci_rozbudowa": 1
+      },
+      "uwagi": "",
+      "czas_s": 0.0
+    },
+    {
+      "etap": 5,
+      "nazwa": "przypisanie do dzielnic",
+      "liczebnosci": {
+        "komorki_bez_dzielnicy": 0,
+        "komorki_na_granicy_dzielnic": 0,
+        "komorki_czesciowo_poza_miastem": 0,
+        "ludnosc_w_obszarze": 91646.0,
+        "komorki_ukryte_w_obszarze": 1
+      },
+      "uwagi": "Reguła centroidu: komórka przecinająca kilka dzielnic trafia w całości do dzielnicy zawierającej centroid.",
+      "czas_s": 0.06
+    },
+    {
+      "etap": 6,
+      "nazwa": "przypięcie do grafu",
+      "liczebnosci": {
+        "wezly": 441,
+        "odcinki_skierowane": 1632,
+        "skladowe_silnie_spojne": 1,
+        "wezly_w_glownej_skladowej": 441,
+        "dlugosc_sieci_km": 206.50000000002444,
+        "komorki_nieprzypiete": 0,
+        "ludnosc_komorek_nieprzypietych": 0.0,
+        "stacje_nieprzypiete": 0,
+        "kandydaci_nieprzypieci": 0,
+        "max_snap_m": 400
+      },
+      "uwagi": "Nieprzypięte obiekty nie mogą być objęte zasięgiem; ich ludność zostaje w mianowniku.",
+      "czas_s": 0.01
+    },
+    {
+      "etap": 7,
+      "nazwa": "macierz odległości po drogach",
+      "liczebnosci": {
+        "pary_komorka_stacja": 251,
+        "pary_komorka_kandydat": 896,
+        "max_prog_m": 2000.0,
+        "kandydaci_bez_zadnej_komorki_w_2km": 0
+      },
+      "uwagi": "Zapis rzadki (parquet): tylko pary z odległością <= maks. progu.",
+      "czas_s": 0.06
+    },
+    {
+      "etap": 8,
+      "nazwa": "pokrycie bazowe i kontrola jakości",
+      "liczebnosci": {
+        "pokrycie_bazowe_1000m": 0.2680749841782511,
+        "pokrycie_bazowe_1500m": 0.3580298103572442,
+        "pokrycie_bazowe_2000m": 0.42859481046635967,
+        "ludnosc_ogolem": 91646.0,
+        "kandydaci_z_zerowym_przyrostem_1500m": 1,
+        "rozbudowy_z_zerowym_przyrostem_1500m": 1
+      },
+      "uwagi": "",
+      "czas_s": 0.01
+    }
+  ],
+  "zrodla": {
+    "dane": "DEMO – syntetyczne (src/ev_krakow/demo.py, seed=42)"
+  }
+}

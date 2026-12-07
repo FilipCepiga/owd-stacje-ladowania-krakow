@@ -1,0 +1,13 @@
+zbior_danych,cand_id,nazwa,dzielnica,typ_inwestycji,klasa,liczba_wyborow,udzial_przebiegow
+"DEMO – dane syntetyczne, nie przedstawiają rzeczywistości",DEMO_P02,DEMO parking B,DEMO Południowy Wschód,nowa instalacja,A,93,0.8611
+"DEMO – dane syntetyczne, nie przedstawiają rzeczywistości",DEMO_P05,DEMO parking E,DEMO Południowy Wschód,nowa instalacja,B,45,0.4167
+"DEMO – dane syntetyczne, nie przedstawiają rzeczywistości",DEMO_P12,DEMO parking L,DEMO Północny Wschód,nowa instalacja,B,32,0.2963
+"DEMO – dane syntetyczne, nie przedstawiają rzeczywistości",DEMO_P06,DEMO parking F,DEMO Południowy Zachód,nowa instalacja,C,28,0.2593
+"DEMO – dane syntetyczne, nie przedstawiają rzeczywistości",DEMO_P10,DEMO parking J,DEMO Południowy Zachód,nowa instalacja,B,23,0.213
+"DEMO – dane syntetyczne, nie przedstawiają rzeczywistości",DEMO_P03,DEMO parking C,DEMO Południowy Wschód,nowa instalacja,A,20,0.1852
+"DEMO – dane syntetyczne, nie przedstawiają rzeczywistości",DEMO_P04,DEMO parking D,DEMO Południowy Wschód,nowa instalacja,C,15,0.1389
+"DEMO – dane syntetyczne, nie przedstawiają rzeczywistości",DEMO_P08,DEMO parking H,DEMO Północny Wschód,nowa instalacja,B,11,0.1019
+"DEMO – dane syntetyczne, nie przedstawiają rzeczywistości",DEMO_P11,DEMO parking K,DEMO Północny Wschód,nowa instalacja,C,6,0.0556
+"DEMO – dane syntetyczne, nie przedstawiają rzeczywistości",DEMO_P01,DEMO parking A,DEMO Północny Zachód,rozbudowa,B,0,0.0
+"DEMO – dane syntetyczne, nie przedstawiają rzeczywistości",DEMO_P07,DEMO parking G,DEMO Północny Wschód,nowa instalacja,C,0,0.0
+"DEMO – dane syntetyczne, nie przedstawiają rzeczywistości",DEMO_P09,DEMO parking I,DEMO Południowy Zachód,nowa instalacja,C,0,0.0

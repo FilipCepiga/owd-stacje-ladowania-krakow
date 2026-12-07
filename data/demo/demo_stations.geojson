@@ -1,0 +1,10 @@
+{
+"type": "FeatureCollection",
+"name": "demo_stations",
+"crs": { "type": "name", "properties": { "name": "urn:ogc:def:crs:OGC:1.3:CRS84" } },
+"features": [
+{ "type": "Feature", "properties": { "station_uid": "DEMO_ST_0", "name": "DEMO stacja istniejąca 1", "source": "DEMO (syntetyczne)", "n_stations": 1, "n_points_known": 2.0, "status": "brak danych", "x": 562589.22210588912, "y": 243295.67497739196 }, "geometry": { "type": "Point", "coordinates": [ 19.87457436050007, 50.053629367066904 ] } },
+{ "type": "Feature", "properties": { "station_uid": "DEMO_ST_1", "name": "DEMO stacja istniejąca 2", "source": "DEMO (syntetyczne)", "n_stations": 1, "n_points_known": 4.0, "status": "brak danych", "x": 563089.22210588912, "y": 242795.67497739196 }, "geometry": { "type": "Point", "coordinates": [ 19.881477711317139, 50.049078714500112 ] } },
+{ "type": "Feature", "properties": { "station_uid": "DEMO_ST_2", "name": "DEMO stacja istniejąca 3", "source": "DEMO (syntetyczne)", "n_stations": 1, "n_points_known": null, "status": "brak danych", "x": 562339.22210588912, "y": 242295.67497739196 }, "geometry": { "type": "Point", "coordinates": [ 19.870918661673532, 50.044659997450523 ] } }
+]
+}

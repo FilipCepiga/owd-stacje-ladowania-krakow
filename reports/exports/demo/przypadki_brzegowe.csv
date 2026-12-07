@@ -1,0 +1,3 @@
+zbior_danych,przypadek,metoda,status,komunikat,prog_m,scenariusz,P,budzet,eps_min_udzial,wybrane,liczba_wybranych,nowo_objeci,pokrycie_calkowite,pokrycie_bazowe,min_udzial_dzielnicy,najslabsza_dzielnica,naklad_pkt,niezweryfikowane_C,rozbudowy,czas_s,optymalnosc_potwierdzona
+"DEMO – dane syntetyczne, nie przedstawiają rzeczywistości",ε: min. udział dzielnicy 99%,MILP,infeasible,Brak rozwiązania dopuszczalnego,1500,S3_tylko_udokumentowane,3,brak,0.99,,0,0,0.35803,0.35803,0.0,DEMO Południowy Wschód,0,0,0,0.006,False
+"DEMO – dane syntetyczne, nie przedstawiają rzeczywistości",limit czasu 0.001 s,MILP,timeout,Przekroczono limit czasu bez rozwiązania dopuszczalnego,1500,S3_tylko_udokumentowane,3,brak,brak,,0,0,0.35803,0.35803,0.0,DEMO Południowy Wschód,0,0,0,0.007,False

@@ -1,0 +1,13 @@
+zbior_danych,scenariusz,P,budzet,opcje,milp_pokrycie,enum_pokrycie,milp_naklad,enum_naklad,zgodne,czas_milp_s,czas_enum_s
+"DEMO – dane syntetyczne, nie przedstawiają rzeczywistości",S0_ignoruj,1,brak,12,22352,22352,10,10,True,0.059,0.0
+"DEMO – dane syntetyczne, nie przedstawiają rzeczywistości",S0_ignoruj,1,30,12,22352,22352,10,10,True,0.06,0.0
+"DEMO – dane syntetyczne, nie przedstawiają rzeczywistości",S0_ignoruj,2,brak,12,29046,29046,20,20,True,0.027,0.0
+"DEMO – dane syntetyczne, nie przedstawiają rzeczywistości",S0_ignoruj,2,30,12,29046,29046,20,20,True,0.028,0.0
+"DEMO – dane syntetyczne, nie przedstawiają rzeczywistości",S0_ignoruj,3,brak,12,35429,35429,30,30,True,0.023,0.001
+"DEMO – dane syntetyczne, nie przedstawiają rzeczywistości",S0_ignoruj,3,30,12,35429,35429,30,30,True,0.024,0.001
+"DEMO – dane syntetyczne, nie przedstawiają rzeczywistości",S2_limit_niezweryfikowanych,1,brak,12,22352,22352,11,11,True,0.054,0.0
+"DEMO – dane syntetyczne, nie przedstawiają rzeczywistości",S2_limit_niezweryfikowanych,1,30,12,22352,22352,11,11,True,0.048,0.0
+"DEMO – dane syntetyczne, nie przedstawiają rzeczywistości",S2_limit_niezweryfikowanych,2,brak,12,29046,29046,26,26,True,0.039,0.0
+"DEMO – dane syntetyczne, nie przedstawiają rzeczywistości",S2_limit_niezweryfikowanych,2,30,12,29046,29046,26,26,True,0.029,0.0
+"DEMO – dane syntetyczne, nie przedstawiają rzeczywistości",S2_limit_niezweryfikowanych,3,brak,12,35429,35429,39,39,True,0.037,0.001
+"DEMO – dane syntetyczne, nie przedstawiają rzeczywistości",S2_limit_niezweryfikowanych,3,30,12,29046,29046,26,26,True,0.036,0.0

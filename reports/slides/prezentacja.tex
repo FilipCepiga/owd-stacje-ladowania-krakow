@@ -1,0 +1,110 @@
+% Krótka prezentacja projektu. Kompilacja: tectonic reports/slides/prezentacja.tex
+\documentclass[aspectratio=169,11pt]{beamer}
+\usepackage{fontspec}
+\usepackage[polish]{babel}
+\usepackage{booktabs}
+\usetheme{default}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}[frame number]
+\definecolor{akc}{HTML}{257DE0}
+\setbeamercolor{frametitle}{fg=akc}
+\setbeamercolor{structure}{fg=akc}
+\graphicspath{{../figures/real/}{../screenshots/}}
+\input{../tex/generated/makra.tex}
+
+\title{Stacje ładowania EV w Krakowie}
+\subtitle{Wielokryterialne rozmieszczenie z uwzględnieniem dostępności i uwarunkowań przyłączenia}
+\author{Laboratorium „Optymalizacja Wielokryterialna”}
+\date{Wyniki z \wDataEksperymentu}
+
+\begin{document}
+\frame{\titlepage}
+
+\begin{frame}{Problem}
+\begin{itemize}
+  \item Gdzie dodać $P$ publicznych stacji AC (2×11\,kW) na parkingach, aby objąć zasięgiem nowych mieszkańców?
+  \item Sieć istniejąca to stan bazowy: \wPokrycieBazPoltora{} mieszkańców ma stację w odległości 1,5\,km po drogach.
+  \item Trzy kryteria:
+  \begin{enumerate}
+    \item maks.\ liczby nowo objętych mieszkańców (MCLP),
+    \item maks.\ udziału najsłabszej dzielnicy,
+    \item min.\ nakładu (jawna skala punktowa).
+  \end{enumerate}
+  \item Screening przyłączeniowy A/B/C. \textbf{Brak danych $\neq$ zero mocy}: klasę C obsługują scenariusze S0–S3.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Dane (rzeczywiste)}
+\small
+\begin{tabular}{ll}\toprule
+GUS NSP 2021, siatka 250\,m & \wLudnosc{} mieszkańców, \wKomorki{} komórek\\
+OSM (Geofabrik) & graf: \wWezlyGlowne{} węzłów, \wDlugoscSieci{}\,km; \wStacjeBazowe{} stacji\\
+ZTP P+R, BIP (zid 592987) & 10 P+R, urządzenia na P+R\\
+MSIP & 18 dzielnic\\
+\midrule
+EIPA & \alert{nie pozyskano} (rejestracja) – importer gotowy\\
+GESUT & \alert{niedostępny} (HTTP 522)\\
+\bottomrule\end{tabular}
+
+\vspace{1em}
+Kandydaci: \wKandydaci{} (\wKandydaciPR{} P+R z ZTP + \wKandydaciOSM{} z OSM),
+\wKandydaciRozbudowa{} rozbudów. Klasy: A~\wKlasaA, B~\wKlasaB, C~\wKlasaC.
+\end{frame}
+
+\begin{frame}{Metoda}
+\begin{itemize}
+  \item MILP (PuLP + HiGHS): mieszkaniec liczony raz, pokrycie bazowe zachowane, jeden wariant na parking.
+  \item Rekomendacja: leksykograficznie (pokrycie → min.\ udział → nakład).
+  \item Front: metoda $\varepsilon$-ograniczeń (nakład $\le E$, udział dzielnic $\ge\tau$), filtr dominacji.
+  \item Punkty odniesienia: MILP jednocelowy, heurystyka zachłanna, pełna enumeracja (\wEnumZgodne{} zgodnych).
+  \item \wPrzebiegiSiatki{} przebiegów siatki i \wPrzebiegiEps{} przebiegów $\varepsilon$; wszystkie optymalne,
+    każdy $\le$\wCzasMax\,s.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Wynik: malejące przyrosty}
+\centering\includegraphics[width=\textwidth,height=.8\textheight,keepaspectratio]{pokrycie_vs_P.png}
+\end{frame}
+
+\begin{frame}{Wpływ screeningu energetycznego ($R=1{,}5$\,km, $P=5$)}
+\begin{columns}
+\column{.45\textwidth}
+\begin{itemize}
+  \item S0 = S1: 22\,801 nowo objętych (nakład 50 vs 71\,pkt)
+  \item S2 (maks.\ 1 lokalizacja C): 20\,469
+  \item S3 (tylko B): 12\,928, czyli $-43\%$
+\end{itemize}
+\small To koszt ostrożności wobec braku danych, a nie mapa braku mocy.
+\column{.55\textwidth}
+\includegraphics[width=\textwidth]{scenariusze_energetyczne.png}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Front: pokrycie a równość}
+\begin{columns}
+\column{.58\textwidth}
+\includegraphics[width=\textwidth]{front_pareto.png}
+\column{.42\textwidth}
+\begin{itemize}
+  \item Parking na Wzgórzach Krzesławickich (klasa C) podnosi min.\ udział z 3,2\% do 6,1\%.
+  \item Kosztuje to około 1,2 tys.\ nowo objętych.
+  \item W S3 ta opcja znika.
+  \item[$\Rightarrow$] Warto najpierw zweryfikować przyłączenie tej jednej lokalizacji.
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Aplikacja (Streamlit)}
+\centering\includegraphics[width=\textwidth,height=.82\textheight,keepaspectratio]{01_mapa_rekomendacja.png}
+\end{frame}
+
+\begin{frame}{Ograniczenia i dalsze kroki}
+\begin{itemize}
+  \item Sieć bazowa z OSM i BIP (brak EIPA): możliwe zawyżenie przyrostów.
+  \item Zero lokalizacji z potwierdzoną mocą; nakład w punktach, nie w zł.
+  \item Ludność 2021, dostęp po drogach bez popytu i czasu.
+  \item Dalej: import EIPA, zapytania o warunki przyłączenia (C$\to$A), model przepustowości dla rozbudów,
+    zagęszczenie frontu (AUGMECON2).
+\end{itemize}
+\end{frame}
+\end{document}

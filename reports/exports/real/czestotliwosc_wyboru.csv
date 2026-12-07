@@ -1,0 +1,41 @@
+zbior_danych,cand_id,nazwa,dzielnica,typ_inwestycji,klasa,liczba_wyborow,udzial_przebiegow
+REAL – dane rzeczywiste (patrz rejestr danych),OSM_w26000611,"Parking Bieńczyce (OSM w26000611, bez nazwy)",Bieńczyce,nowa instalacja,B,90,0.8333
+REAL – dane rzeczywiste (patrz rejestr danych),OSM_w107380107,"Parking Nowa Huta (OSM w107380107, bez nazwy)",Nowa Huta,nowa instalacja,C,57,0.5278
+REAL – dane rzeczywiste (patrz rejestr danych),OSM_w152330208,Parking Wesoła,Grzegórzki,nowa instalacja,B,33,0.3056
+REAL – dane rzeczywiste (patrz rejestr danych),OSM_w54372273,"Parking Bieżanów-Prokocim (OSM w54372273, bez nazwy)",Bieżanów-Prokocim,nowa instalacja,C,18,0.1667
+REAL – dane rzeczywiste (patrz rejestr danych),OSM_w532279983,"Parking Dębniki (OSM w532279983, bez nazwy)",Dębniki,nowa instalacja,C,13,0.1204
+REAL – dane rzeczywiste (patrz rejestr danych),OSM_w25486688,CH Krokus,Mistrzejowice,nowa instalacja,B,11,0.1019
+REAL – dane rzeczywiste (patrz rejestr danych),OSM_r21288891,"Parking Bronowice (OSM r21288891, bez nazwy)",Bronowice,nowa instalacja,C,10,0.0926
+REAL – dane rzeczywiste (patrz rejestr danych),PR_PRADNIK_CZERWONY,P+R Prądnik Czerwony,Prądnik Czerwony,nowa instalacja,B,8,0.0741
+REAL – dane rzeczywiste (patrz rejestr danych),OSM_w26004325,Kraków Plaza,Grzegórzki,nowa instalacja,B,7,0.0648
+REAL – dane rzeczywiste (patrz rejestr danych),OSM_w165782795,"Parking Dębniki (OSM w165782795, bez nazwy)",Dębniki,nowa instalacja,B,5,0.0463
+REAL – dane rzeczywiste (patrz rejestr danych),OSM_w1184847975,"Parking Podgórze (OSM w1184847975, bez nazwy)",Podgórze,nowa instalacja,C,3,0.0278
+REAL – dane rzeczywiste (patrz rejestr danych),OSM_w1210390148,"Parking Wzgórza Krzesławickie (OSM w1210390148, bez nazwy)",Wzgórza Krzesławickie,nowa instalacja,C,3,0.0278
+REAL – dane rzeczywiste (patrz rejestr danych),PR_MYDLNIKI_WAPIENNIK,P+R Mydlniki Wapiennik,Bronowice,rozbudowa,B,3,0.0278
+REAL – dane rzeczywiste (patrz rejestr danych),PR_NOWY_BIEZANOW,P+R Nowy Bieżanów,Bieżanów-Prokocim,rozbudowa,B,2,0.0185
+REAL – dane rzeczywiste (patrz rejestr danych),OSM_w1089458410,"Parking Czyżyny (OSM w1089458410, bez nazwy)",Czyżyny,nowa instalacja,C,0,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),OSM_w130207757,"Parking Prądnik Czerwony (OSM w130207757, bez nazwy)",Prądnik Czerwony,nowa instalacja,C,0,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),OSM_w1317106865,"Parking Zwierzyniec (OSM w1317106865, bez nazwy)",Zwierzyniec,nowa instalacja,C,0,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),OSM_w1322943648,"Parking Krowodrza (OSM w1322943648, bez nazwy)",Krowodrza,nowa instalacja,B,0,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),OSM_w1541067281,"Parking Bronowice (OSM w1541067281, bez nazwy)",Bronowice,rozbudowa,B,0,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),OSM_w155509571,"Parking Podgórze Duchackie (OSM w155509571, bez nazwy)",Podgórze Duchackie,nowa instalacja,C,0,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),OSM_w1590372754,Parking (L1 Parking Balice),Zwierzyniec,nowa instalacja,C,0,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),OSM_w160139838,"Parking Bieńczyce (OSM w160139838, bez nazwy)",Bieńczyce,nowa instalacja,C,0,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),OSM_w25486690,Parking (Park Wodny),Mistrzejowice,nowa instalacja,C,0,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),OSM_w26393442,Parking nad Dworcem Głównym PKP Kraków,Stare Miasto,rozbudowa,B,0,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),OSM_w29390492,"Parking Czyżyny (OSM w29390492, bez nazwy)",Czyżyny,rozbudowa,B,0,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),OSM_w294875525,"Parking Prądnik Biały (OSM w294875525, bez nazwy)",Prądnik Biały,nowa instalacja,C,0,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),OSM_w296964473,"Parking Podgórze (OSM w296964473, bez nazwy)",Podgórze,nowa instalacja,C,0,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),OSM_w391159441,Car Park Galeria Krakowska,Stare Miasto,rozbudowa,B,0,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),OSM_w448963877,"Parking Prądnik Biały (OSM w448963877, bez nazwy)",Prądnik Biały,nowa instalacja,C,0,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),OSM_w55987822,Parking Parku handlowego „Zakopianka”,Łagiewniki-Borek Fałęcki,rozbudowa,B,0,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),OSM_w55987826,"Parking Łagiewniki-Borek Fałęcki (OSM w55987826, bez nazwy)",Łagiewniki-Borek Fałęcki,rozbudowa,B,0,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),OSM_w585930857,"Parking Krowodrza (OSM w585930857, bez nazwy)",Krowodrza,nowa instalacja,C,0,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),OSM_w66767898,"Parking Bieżanów-Prokocim (OSM w66767898, bez nazwy)",Bieżanów-Prokocim,nowa instalacja,B,0,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),PR_CZERWONE_MAKI,P+R Czerwone Maki,Dębniki,nowa instalacja,C,0,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),PR_GORKA_NARODOWA,P+R Górka Narodowa,Prądnik Biały,rozbudowa,B,0,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),PR_KROWODRZA_GORKA,P+R Krowodrza Górka,Prądnik Biały,rozbudowa,B,0,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),PR_KURDWANOW,P+R Kurdwanów,Podgórze Duchackie,rozbudowa,B,0,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),PR_MALY_PLASZOW,P+R Mały Płaszów,Podgórze,rozbudowa,B,0,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),PR_PACHONSKIEGO,P+R Pachońskiego,Prądnik Biały,rozbudowa,B,0,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),PR_SWOSZOWICE,P+R Swoszowice,Swoszowice,rozbudowa,B,0,0.0

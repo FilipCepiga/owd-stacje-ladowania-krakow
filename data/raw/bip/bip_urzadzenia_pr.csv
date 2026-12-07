@@ -1,0 +1,9 @@
+parking_name_bip,lokalizacja_bip,model_stacji_bip,liczba_stacji_bip,zrodlo,strona_pdf,data_dokumentu,uwagi
+Kurdwanów,skrzyżowanie ulic Halszki/Witosa,EVB Wallbox 2M BS22DD9220,2,BIP Kraków zid=592987 (OPZ: świadczenie płatnych usług ładowania na parkingach P+R),1,2025-07-07,data z metadanych PDF (CreationDate); dokument zamówienia - źródło historyczne
+Nowy Bieżanów,skrzyżowanie ulic Ćwiklińskiej/Barbary,EVB Wallbox 2M BS22DD9220,1,BIP Kraków zid=592987,1,2025-07-07,
+Mały Płaszów,ul. Lipska,EVB Wallbox 2M BS22DD9220,1,BIP Kraków zid=592987,1,2025-07-07,
+Swoszowice,Stacja kolejowa SKA „Kraków Swoszowice”,EVB Wallbox 1M AS40D0622011,6,BIP Kraków zid=592987,1,2025-07-07,
+Górka Narodowa,ul. Papierni Prądnickich,EVB 2M DS22DD9220,1,BIP Kraków zid=592987,1,2025-07-07,
+Pachońskiego,ul. Pachońskiego,EVB 2M DS22DD9220,2,BIP Kraków zid=592987,1,2025-07-07,
+Krowodrza Górka,ul. Fieldorfa Nila,EVB 2M DS22DD9220,2,BIP Kraków zid=592987,1,2025-07-07,
+Mydlniki Wapiennik,ul. Brzezińskiego,EVB 2M DS22DD6220 - OCPP,1,BIP Kraków zid=592987,1,2025-07-07,

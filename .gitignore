@@ -1,0 +1,25 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.DS_Store
+# duże surowe pliki pobierane skryptem (patrz data/raw/README.md)
+data/raw/osm/*.pbf
+data/raw/gus/*.zip
+data/raw/gus/*.gpkg
+data/raw/eipa/*.json
+data/processed/real/
+reports/tex/*.aux
+reports/tex/*.log
+reports/tex/*.out
+reports/tex/*.toc
+reports/tex/*.bbl
+reports/tex/*.blg
+reports/tex/*.nav
+reports/tex/*.snm
+reports/slides/*.aux
+reports/slides/*.log
+reports/slides/*.nav
+reports/slides/*.out
+reports/slides/*.snm
+reports/slides/*.toc

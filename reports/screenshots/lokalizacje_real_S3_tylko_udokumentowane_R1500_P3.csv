@@ -1,0 +1,3 @@
+zbior_danych,id,parking,dzielnica,wariant,typ inwestycji,klasa screeningu,nakład [pkt],lon,lat,źródło
+REAL – dane rzeczywiste (patrz rejestr danych),OSM_w152330208,Parking Wesoła,Grzegórzki,ac2x11,nowa instalacja,B,13,19.953252,50.059809,OpenStreetMap w152330208
+REAL – dane rzeczywiste (patrz rejestr danych),OSM_w26000611,"Parking Bieńczyce (OSM w26000611, bez nazwy)",Bieńczyce,ac2x11,nowa instalacja,B,13,20.014878,50.084364,OpenStreetMap w26000611

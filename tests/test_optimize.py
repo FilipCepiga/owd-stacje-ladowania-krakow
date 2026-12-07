@@ -1,0 +1,156 @@
+"""Testy modelu MCLP, metod odniesienia i ε-ograniczeń."""
+import numpy as np
+import pulp
+import pytest
+
+from ev_krakow import optimize as op
+from tests.conftest import make_instance, opt
+
+
+def test_resident_counted_once_when_covered_by_two_sites():
+    # komórka 0 (100 os.) objęta przez obu kandydatów
+    inst = make_instance([100, 50, 30], [0, 0, 0], [[0, 1], [0, 2]], [opt(0), opt(1)])
+    both = op.evaluate(inst, inst.options, "test")
+    assert both.new_covered == 180          # nie 280
+    sol = op.solve_milp(inst, 2, None)
+    assert sol.status == "optimal"
+    assert sol.new_covered == 180
+    assert len(sol.selected) == 2
+
+
+def test_existing_coverage_is_preserved_and_not_recounted():
+    # dzielnica: 1000 os., 900 już objęte bazowo; kandydat może objąć tylko pozostałe 100
+    inst = make_instance([100], [0], [[0]], [opt(0)], D=[1000], B=[900])
+    sol = op.solve_milp(inst, 1, None)
+    assert sol.new_covered == 100
+    assert sol.total_covered_share == pytest.approx(1.0)
+    # bez wyboru sieć bazowa zostaje
+    empty = op.evaluate(inst, [], "test")
+    assert empty.total_covered_share == pytest.approx(0.9)
+
+
+def test_extension_without_new_cells_gives_zero_gain():
+    # rozbudowa w miejscu istniejącej stacji: brak komórek nieobjętych w zasięgu
+    inst = make_instance([40], [0], [[], [0]], [opt(0, inv="rozbudowa"), opt(1)], D=[100], B=[60])
+    s = op.evaluate(inst, [inst.options[0]], "test")
+    assert s.new_covered == 0
+    best = op.solve_milp(inst, 1, None)
+    assert [o.cand_id for o in best.selected] == ["C1"]
+
+
+def test_budget_constraint_respected_by_all_methods():
+    inst = make_instance([100, 90, 80], [0, 0, 0], [[0], [1], [2]],
+                         [opt(0, effort=30), opt(1, effort=20), opt(2, effort=20)])
+    for sol in (op.solve_milp(inst, 3, 40), op.solve_single_objective(inst, 3, 40),
+                op.solve_greedy(inst, 3, 40), op.solve_enumeration(inst, 3, 40)):
+        assert sol.effort <= 40
+    assert op.solve_milp(inst, 3, 40).new_covered == 170
+    # budżet poniżej każdej opcji: rozwiązanie puste (dopuszczalne), nie błąd
+    s = op.solve_milp(inst, 3, 5)
+    assert s.status == "optimal" and s.selected == [] and s.new_covered == 0
+
+
+def test_greedy_can_be_suboptimal_and_is_flagged():
+    # klasyczny przykład: zachłanny bierze największy zbiór, optimum to dwa mniejsze
+    inst = make_instance([10] * 6, [0] * 6, [[0, 1, 2, 3], [0, 1, 4], [2, 3, 5]],
+                         [opt(0), opt(1), opt(2)])
+    g = op.solve_greedy(inst, 2, None)
+    m = op.solve_milp(inst, 2, None)
+    assert m.new_covered == 60 and g.new_covered == 50
+    assert not g.optimal
+
+
+def test_one_variant_per_parking():
+    o = [opt(0, effort=10, variant="ac2x11"), opt(0, effort=13, variant="ac2x22", kw=44.0)]
+    inst = make_instance([100], [0], [[0]], o)
+    s = op.solve_milp(inst, 5, None)
+    assert len(s.selected) == 1 and s.selected[0].variant == "ac2x11"   # tańszy przy tym samym pokryciu
+
+
+def test_unverified_limit_and_exclusion():
+    covers = [[0], [1], [2]]
+    o = [opt(0, cls="C"), opt(1, cls="C"), opt(2, cls="B")]
+    inst = make_instance([100, 90, 10], [0, 0, 0], covers, o, scenario={"max_unverified": 1})
+    s = op.solve_milp(inst, 3, None)
+    assert s.n_unverified == 1 and s.new_covered == 110
+    g = op.solve_greedy(inst, 3, None)
+    assert g.n_unverified <= 1
+
+
+def test_infeasible_epsilon_reports_message():
+    inst = make_instance([10, 1000], [0, 1], [[0]], [opt(0)], D=[10, 1000], B=[0, 0])
+    s = op.solve_milp(inst, 1, None, min_share=0.5)   # dzielnica 1 nieosiągalna
+    assert s.status == "infeasible"
+    assert "Brak rozwiązania dopuszczalnego" in s.message
+    assert not s.feasible and s.selected == []
+
+
+def test_no_options_is_reported_as_infeasible():
+    inst = make_instance([10], [0], [[0]], [])
+    s = op.solve_milp(inst, 1, None)
+    assert s.status == "infeasible" and "brak dopuszczalnych opcji" in s.message
+
+
+def test_status_mapping_timeout_and_feasible():
+    class Fake:
+        status = 0
+        sol_status = pulp.LpSolutionNoSolutionFound
+    assert op._status(Fake()) == "timeout"
+    Fake.sol_status = pulp.LpSolutionIntegerFeasible
+    assert op._status(Fake()) == "feasible"
+    assert "bez potwierdzenia optymalności" in op.STATUS_PL["feasible"]
+
+
+def test_equity_lexicographic_prefers_weak_district_when_tied():
+    # dwa kandydaty o tym samym przyroście; jeden poprawia słabszą dzielnicę
+    inst = make_instance([50, 50], [0, 1], [[0], [1]], [opt(0), opt(1)], D=[100, 1000], B=[50, 900])
+    s = op.solve_milp(inst, 1, None)
+    # dzielnica 1: 900/1000 -> 950/1000; dzielnica 0: 50/100 -> 100/100 ; min rośnie tylko gdy wybrany 1? nie:
+    # min przed = min(0.5, 0.9) = 0.5; wybór C0 -> min(1.0, 0.9)=0.9; wybór C1 -> min(0.5, 0.95)=0.5
+    assert [o.cand_id for o in s.selected] == ["C0"]
+    assert s.min_share == pytest.approx(0.9)
+
+
+@pytest.mark.parametrize("seed", range(8))
+def test_milp_matches_enumeration_on_random_small_instances(seed):
+    rng = np.random.default_rng(seed)
+    n_cells, n_c = 25, 8
+    pop = rng.integers(1, 100, n_cells)
+    district = rng.integers(0, 3, n_cells)
+    covers = [sorted(rng.choice(n_cells, rng.integers(1, 7), replace=False)) for _ in range(n_c)]
+    options = [opt(j, effort=int(rng.integers(5, 20)), cls=rng.choice(["B", "C"])) for j in range(n_c)]
+    inst = make_instance(pop, district, covers, options, scenario={"max_unverified": 2})
+    for P in (1, 2, 3):
+        for E in (None, 25):
+            m = op.solve_milp(inst, P, E, equity_stage=False)
+            e = op.solve_enumeration(inst, P, E)
+            assert m.new_covered == pytest.approx(e.new_covered)
+            assert m.effort == e.effort
+
+
+def test_pareto_filter_removes_duplicates_and_dominated():
+    inst = make_instance([100, 90, 80], [0, 1, 1], [[0], [1], [2]], [opt(0, 10), opt(1, 10), opt(2, 30)])
+    a = op.evaluate(inst, [inst.options[0]], "a")
+    a2 = op.evaluate(inst, [inst.options[0]], "a-dup")
+    b = op.evaluate(inst, [inst.options[2]], "b")    # mniej pokrycia, większy nakład -> zdominowane?
+    c = op.evaluate(inst, [inst.options[1]], "c")
+    front = op.pareto_filter([a, a2, b, c])
+    keys = [s.key() for s in front]
+    assert len(keys) == len(set(keys))
+    # b (80 os., nakład 30) jest zdominowane przez c (90 os., nakład 10, ten sam lub lepszy min-udział)
+    assert b.key() not in keys
+
+
+def test_epsilon_front_is_nondominated():
+    rng = np.random.default_rng(3)
+    covers = [sorted(rng.choice(30, 5, replace=False)) for _ in range(8)]
+    inst = make_instance(rng.integers(1, 50, 30), rng.integers(0, 3, 30), covers,
+                         [opt(j, effort=int(rng.integers(5, 15))) for j in range(8)])
+    front, runs = op.epsilon_front(inst, 3, [10, 20, 40], 5)
+    assert front and len(runs) >= len(front)
+    for s in front:
+        for t in front:
+            if s is t:
+                continue
+            assert not (t.new_covered >= s.new_covered and t.min_share >= s.min_share and t.effort <= s.effort
+                        and (t.new_covered > s.new_covered or t.min_share > s.min_share or t.effort < s.effort))

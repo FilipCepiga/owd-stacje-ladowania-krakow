@@ -1,0 +1,419 @@
+% Raport projektu – Optymalizacja Wielokryterialna (AGH)
+% Kompilacja: tectonic reports/tex/raport.tex   (tabele: python reports/make_tables.py)
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec}
+\usepackage[polish]{babel}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,tabularx,longtable,array}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=4pt}
+\captionsetup{font=small,labelfont=bf}
+\graphicspath{{../figures/real/}{../figures/demo/}}
+\input{generated/makra.tex}
+\newcommand{\pkt}{\,pkt}
+\renewcommand{\arraystretch}{1.12}
+\sloppy
+
+\title{System wspomagania decyzji do wielokryterialnego rozmieszczenia stacji ładowania pojazdów
+elektrycznych w~Krakowie z~uwzględnieniem dostępności dla mieszkańców i~uwarunkowań przyłączenia do sieci}
+\author{Projekt – laboratorium „Optymalizacja Wielokryterialna”}
+\date{Wyniki eksperymentów z~dnia \wDataEksperymentu}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+Opracowano narzędzie, które wskazuje lokalizacje nowych publicznych stacji ładowania AC (bazowo 2×11\,kW) na
+parkingach w~Krakowie. Uwzględnia ono trzy kryteria: liczbę nowo objętych mieszkańców (zasięg liczony po sieci
+drogowej), udział mieszkańców w~zasięgu w~najsłabiej obsłużonej dzielnicy oraz nakład wyrażony w~jawnej skali
+punktowej. Model jest wariantem problemu maksymalnego pokrycia (MCLP) zapisanym jako MILP. Front niezdominowany
+wyznaczono metodą $\varepsilon$-ograniczeń. Dane rzeczywiste obejmują siatkę 250\,m GUS NSP 2021
+(\wLudnosc{} mieszkańców w~\wKomorki{} komórkach), sieć drogową OSM, granice dzielnic MSIP, warstwę P+R ZTP
+i~opis zamówienia z~BIP Krakowa. Zbudowano \wKandydaci{} kandydatów: \wKandydaciPR{} parkingów P+R z~warstwy
+ZTP i~\wKandydaciOSM{} parkingów z~OSM. Na tej podstawie wykonano \wPrzebiegiSiatki{} przebiegów siatki
+eksperymentów i~\wPrzebiegiEps{} przebiegów metody $\varepsilon$-ograniczeń. Screening energetyczny ma
+charakter kwalifikacyjny i~nie wyznacza mocy w~kW. Przy promieniu 1,5\,km uwzględnienie screeningu (scenariusz S3)
+zmniejsza liczbę nowo objętych mieszkańców dla $P=5$ z~22\,801 do 12\,928. Pozostaje jednak ograniczenie
+danych: w~żadnej lokalizacji nie potwierdzono wolnej mocy przyłączeniowej (klasa A: \wKlasaA{}).
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%=====================================================================
+\section{Problem badawczy}
+Kraków ma już sieć publicznych stacji ładowania, nierówno rozłożoną między dzielnice. Pytanie decyzyjne brzmi:
+\emph{na których z~wybranych parkingów publicznych zainstalować (lub rozbudować) $P$ stacji AC, aby jak
+najwięcej mieszkańców, dotąd poza zasięgiem, miało stację w~odległości $R$ po drogach, a~jednocześnie poprawić
+sytuację najgorzej obsłużonej dzielnicy i~nie wybierać lokalizacji o~nieznanych warunkach przyłączenia bez
+świadomości tego ryzyka?}
+
+Przyjęte założenia:
+\begin{itemize}
+  \item Istniejąca sieć jest \textbf{stanem bazowym}. Mieszkańcy już objęci zasięgiem nie są liczeni ponownie.
+  \item Dopuszczalne są \textbf{nowe instalacje} oraz \textbf{rozbudowy} parkingów, na których stoją już urządzenia.
+    Rozbudowa w~tym samym miejscu zwiększa liczbę punktów, ale nie zwiększa pokrycia przestrzennego. Model to
+    jawnie pokazuje (\wZeroPrzyrostRozb{} z~\wKandydaciRozbudowa{} rozbudów ma zerowy przyrost przy 1,5\,km),
+    a~GUI wyświetla stosowny komunikat w~karcie parkingu.
+  \item Wariant bazowy to 2×11\,kW AC. Wariant 2×22\,kW służy tylko do analizy wrażliwości. Dane rzeczywiste nie
+    zawierają potwierdzonych limitów mocy, które rozróżniałyby oba warianty, dlatego analizę tę wykonano
+    wyłącznie na zbiorze DEMO (p.~\ref{sec:wariant}).
+  \item Kryterium dostępności to odległość po sieci drogowej (nie w~linii prostej) z~komórki 250\,m do parkingu,
+    dla progów $R\in\{1;\;1{,}5;\;2\}$\,km.
+\end{itemize}
+Podejście nawiązuje do prac lokalizacyjnych opartych na GIS i~dostępności \cite{soczowka2024,klos2023},
+do wielokryterialnego wyboru lokalizacji \cite{janjic2021} oraz do prac łączących lokalizację z~ograniczeniami
+sieci dystrybucyjnej \cite{battapothula2019}. Te ostatnie modelują sieć elektryczną jawnie. W~tym projekcie,
+z~braku danych sieciowych, sieć elektryczna jest uwzględniona wyłącznie przez screening kwalifikacyjny.
+
+%=====================================================================
+\section{Dane i~przetwarzanie}
+\subsection{Źródła}
+Pełny rejestr (URL, data pozyskania i~odniesienia, zasięg, format, licencja, sposób importu, pola) znajduje się
+w~pliku \texttt{data/data\_registry.csv}. Dane surowe (\texttt{data/raw}) są oddzielone od przetworzonych
+(\texttt{data/processed/real}).
+
+\begin{center}\small
+\begin{tabularx}{\textwidth}{p{3.3cm}Xp{3.2cm}}\toprule
+źródło & wykorzystanie & status \\\midrule
+GUS NSP 2021, siatka 250\,m & ludność w~komórkach; wartości ukryte oznaczane jako brak danych, nie zero & pobrane (31.03.2021) \\
+ZTP Kraków – P+R (ArcGIS) & 10 parkingów P+R, pojemność, miejsca dla EV & pobrane \\
+BIP Kraków, zid=592987 (OPZ) & urządzenia ładowania na P+R (model, liczba) – przepisane z~PDF & pobrane (dok. 07.07.2025) \\
+MSIP – dzielnice (zb.~1483) & 18 dzielnic, przypisanie komórek & pobrane \\
+OSM Geofabrik (malopolskie) & graf drogowy, parkingi, stacje ładowania, transformatory & pobrane 06.12.2026, MD5 OK \\
+EIPA (UDT) & docelowe źródło stacji bazowych & \textbf{nie pozyskano} – wymaga rejestracji; importer gotowy \\
+GESUT (MSIP zb.~221) & infrastruktura podziemna & \textbf{niedostępne} (HTTP 522, 07.12.2026) \\
+TAURON Dystrybucja & kontekst: mapa mocy SN/WN, procedura przyłączenia & tylko kontekst, bez kW dla parkingów \\
+\bottomrule\end{tabularx}
+\end{center}
+
+Z~braku EIPA sieć bazowa pochodzi z~OSM: \wOSMStacje{} obiektów w~prostokącie, z~których po filtrach
+dostępności, deduplikacji i~przycięciu do miasta z~buforem 2\,km pozostało \wStacjeBazowe{}. Uzupełniono je
+o~urządzenia z~BIP: \wBIPdopasowane{} dopasowano do istniejących obiektów, \wBIPdodane{} dodano jako osobne
+lokalizacje. Daje to \wStacjeRazem{} lokalizacji, z~czego \wStacjeZnanePunkty{} ma znaną liczbę punktów
+(łącznie \wSumaPunktow). Po pobraniu plików EIPA wystarczy uruchomić \texttt{ev-krakow import-eipa}, a~potok
+automatycznie użyje EIPA jako źródła nadrzędnego.
+
+\subsection{Potok GIS}
+Potok uruchamia polecenie \texttt{ev-krakow preprocess}. Każdy etap zapisuje swoje liczebności w~manifeście
+\texttt{data/processed/real/manifest.json}.
+\begin{enumerate}
+  \item \textbf{Import i~walidacja}: schematy, kody ukrycia GUS, liczby ujemne, brakujące współrzędne.
+  \item \textbf{Ujednolicenie CRS}: układ roboczy EPSG:2180. Siatka GUS jest w~EPSG:3035, a~dzielnice MSIP
+    w~EPSG:2178.
+  \item \textbf{Przycięcie}: komórka należy do miasta, jeśli jej centroid leży w~granicy. Daje to
+    \wKomorki{} komórek i~\wLudnosc{} mieszkańców. Poza obszarem zostało \wKomorkiGraniczne{} komórek
+    granicznych z~centroidem na zewnątrz (\wLudnoscGraniczna{} os.). Graf drogowy obejmuje bufor 3\,km,
+    a~stacje bazowe bufor 2\,km, aby nie zaniżać dostępności przy granicy.
+  \item \textbf{Kandydaci i~deduplikacja}. Wzięto wszystkie 10 parkingów P+R z~ZTP. Z~\wOSMParkingi{}
+    parkingów OSM w~mieście filtr dostępu publicznego zostawił \wOSMPoDostepie{}, a~filtr wielkości (co
+    najmniej 80 miejsc lub, przy braku pojemności, co najmniej 2500\,m²) \wOSMPoWielkosci{}. Następnie wybrano
+    największy parking w~każdej dzielnicy i~uzupełniono wybór rankingiem pojemności (maks.\ 2 na dzielnicę,
+    razem do 30). Duplikaty względem P+R usunięto po odległości (120\,m). Stacje odróżniono od punktów
+    ładowania: EIPA i~BIP podają punkty, natomiast „miejsca EV” w~ZTP to miejsca parkingowe, a~nie ładowarki.
+  \item \textbf{Przypisanie do dzielnic}: reguła centroidu. \wKomorkiNaGranicyDzielnic{} komórek leży
+    w~co najmniej dwóch dzielnicach (raportowane, nie dzielone).
+  \item \textbf{Przypięcie do grafu} OSM. Graf skierowany uwzględnia jednokierunkowość, wyklucza drogi
+    prywatne i~podjazdy, a~do obliczeń wybiera główną silnie spójną składową: \wWezlyGlowne{} z~\wWezlyGrafu{}
+    węzłów, \wDlugoscSieci{}\,km dróg. Parkingi są przypinane od wjazdu, jeśli jest znany, w~przeciwnym razie
+    od najbliższego węzła poligonu. Nie przypięto \wKomorkiNieprzypiete{} komórek (próg 400\,m,
+    \wLudnoscNieprzypieta{} mieszkańców). Są one raportowane i~pomijane w~pokryciu.
+  \item \textbf{Macierz odległości}: Dijkstra z~odcięciem 2\,km (graf transponowany, czyli odległość
+    \emph{od} komórki \emph{do} parkingu) daje \wParyStacje{} par komórka–stacja i~\wParyKandydaci{} par
+    komórka–kandydat. Odległość $d = d_{\mathrm{snap}}(\text{komórka}) + d_{\mathrm{sieć}} +
+    d_{\mathrm{snap}}(\text{parking})$.
+  \item \textbf{Pokrycie bazowe i~kontrola jakości}. Pokrycie bazowe wynosi \wPokrycieBazJeden{} /
+    \wPokrycieBazPoltora{} / \wPokrycieBazDwa{} mieszkańców dla 1 / 1,5 / 2\,km. Kontrola wykazała, że
+    \wZeroPrzyrost{} kandydatów nie daje żadnego przyrostu przy 1,5\,km.
+\end{enumerate}
+Wyniki pośrednie (wyciąg OSM, podzbiór GUS) są buforowane w~\texttt{data/processed/real/cache}.
+
+\subsection{Screening energetyczny}\label{sec:screening}
+Każdy kandydat dostaje kartę (\texttt{data/processed/real/screening\_cards.csv}). Klasa jest wyznaczana
+regułowo:
+\begin{itemize}
+  \item \textbf{A} – potwierdzona dodatkowa moc w~kW (np.\ z~warunków przyłączenia). Działa jako twarde
+    ograniczenie: wariant o~mocy większej niż potwierdzona jest niedopuszczalny.
+  \item \textbf{B} – udokumentowana infrastruktura w~otoczeniu (do 100\,m): istniejące przyłącze ładowarek
+    według BIP albo transformator lub stacja SN/nN w~OSM. Podstacje trakcyjne i~GPZ wykluczono, bo nie dowodzą
+    dostępności mocy dla odbiorcy nN.
+  \item \textbf{C} – brak danych. Taka lokalizacja nie ma „zerowej mocy”: jej traktowanie określa scenariusz.
+\end{itemize}
+Wynik dla danych rzeczywistych: klasa A – \wKlasaA, klasa B – \wKlasaB, klasa C – \wKlasaC{} lokalizacji. Ręczne karty
+(\texttt{data/raw/manual/karty\_parkingow.csv}) przygotowano dla P+R Górka Narodowa i~Kurdwanów (B, istniejące
+przyłącze według BIP) oraz Czerwone Maki (C: najbliższy obiekt to podstacja trakcyjna, która nie jest liczona).
+Pola bez źródła mają wartość „brak danych”. \textbf{Moc w~kW nigdy nie jest wyznaczana z~odległości do kabla,
+transformatora ani z~mocy GPZ.}
+
+%=====================================================================
+\section{Model matematyczny}
+\paragraph{Zbiory i~parametry.}
+\begin{itemize}
+  \item $I$ – komórki z~ludnością $a_i$; $I^0\subseteq I$ – komórki już objęte przez sieć bazową;
+    $K$ – dzielnice; $I_k$ – komórki dzielnicy $k$; $D_k=\sum_{i\in I_k}a_i$.
+  \item $J$ – kandydaci; $V_j$ – dopuszczalne warianty na parkingu $j$; opcja $(j,v)$ ma nakład $e_{jv}$.
+  \item $N_i=\{j: d_{ij}\le R\}$ – kandydaci obejmujący komórkę $i$.
+  \item $A, C\subseteq J$ – lokalizacje klasy A i~C; $P$ – liczba inwestycji; $E$ – limit nakładu;
+    $U$ – limit lokalizacji klasy C.
+\end{itemize}
+\paragraph{Zmienne.} $x_{jv}\in\{0,1\}$ – wybór opcji; $y_i\in[0,1]$ – komórka $i\notin I^0$ nowo objęta
+(przy maksymalizacji przyjmuje wartości binarne); $z\ge 0$ – minimalny udział dzielnicy.
+\begin{align}
+\max\; f_1 &= \textstyle\sum_{i\in I\setminus I^0} a_i\,y_i \qquad
+\max\; f_2 = z \qquad \min\; f_3=\textstyle\sum_{j,v} e_{jv}x_{jv}\\
+\text{p.o.}\quad & y_i \le \textstyle\sum_{j\in N_i}\sum_{v\in V_j} x_{jv} && i\in I\setminus I^0 \label{eq:cov}\\
+& \textstyle\sum_{v\in V_j} x_{jv}\le 1 && j\in J \label{eq:onevar}\\
+& \textstyle\sum_{j,v} x_{jv}\le P,\qquad \sum_{j,v}e_{jv}x_{jv}\le E \\
+& \textstyle\sum_{i\in I_k\cap I^0} a_i + \sum_{i\in I_k\setminus I^0} a_i y_i \ge z\,D_k && k\in K \label{eq:z}\\
+& \textstyle\sum_{j\in C}\sum_v x_{jv}\le U \quad(\text{S2}),\qquad x_{jv}=0\;\; j\in C \quad(\text{S3})\\
+& x_{jv}=0 \quad\text{jeśli } j\in A \text{ i } p_v > \text{moc potwierdzona}_j
+\end{align}
+Ograniczenie (\ref{eq:cov}) z~jedną zmienną $y_i$ na komórkę sprawia, że mieszkaniec jest liczony raz, nawet jeśli
+obejmuje go kilka nowych stacji. Komórki $I^0$ nie mają zmiennych, więc pokrycie bazowe jest zachowane
+i~nie liczy się jako zysk. Warunek (\ref{eq:onevar}) dopuszcza najwyżej jeden wariant na parking.
+
+\paragraph{Skala nakładu (kalibracja).} Nakład wyrażono w~punktach porządkowych, nie w~złotówkach:
+\begin{itemize}
+  \item instalacja 2×11\,kW: 10\pkt{} (jednostka odniesienia); 2×22\,kW: 13\pkt{} (cięższe okablowanie
+    i~zabezpieczenia, około +30\%);
+  \item rozbudowa parkingu z~istniejącymi urządzeniami: $-3$\pkt{} (istniejące przyłącze i~trasy kablowe);
+  \item w~scenariuszach S1–S3 składnik przyłączeniowy: A~=~1, B~=~3, C~=~5\pkt.
+\end{itemize}
+Proporcje są założeniem eksperckim zespołu, przyjętym tak, by różnica B–C (2\pkt) była mniejsza niż koszt
+dodatkowej inwestycji (10\pkt). Zapisano je jawnie w~\texttt{configs/default.yaml} i~można je zmieniać.
+Kalibracja z~rzeczywistych kosztorysów wymagałaby danych z~przetargów (np.\ BIP), których nie zebrano
+w~ustrukturyzowanej formie. Wrażliwość wyniku na sam fakt uwzględnienia nakładu przyłączeniowego mierzy
+porównanie S0 z~S1.
+
+\paragraph{Scenariusze energetyczne.} S0 – screening ignorowany (limit klasy A nadal obowiązuje); S1 – nakład
+przyłączeniowy według klasy; S2 – S1 oraz co najwyżej $U=1$ lokalizacja klasy C; S3 – S1 i~wykluczenie
+klasy C. \emph{Na danych} opiera się przypisanie klas B (BIP, OSM). \emph{Na scenariuszu} opiera się wszystko,
+co dotyczy klasy C oraz punktowej wyceny klas.
+
+%=====================================================================
+\section{Metody}
+\begin{itemize}
+  \item \textbf{MILP leksykograficzny} (metoda główna dla pojedynczej rekomendacji). Kolejność optymalizacji:
+    $f_1$, następnie $z$ przy $f_1$ ustalonym na optimum, następnie $f_3$ z~minimalnym członem indeksowym, który
+    deterministycznie rozstrzyga remisy. Solver: HiGHS \cite{huangfu2018} przez PuLP; CBC jako zapasowy.
+  \item \textbf{Metoda $\varepsilon$-ograniczeń} \cite{mavrotas2009}: maksymalizacja $f_1$ przy $f_3\le E$
+    dla $E\in\{10,20,\dots,75\}$ oraz $z\ge\tau$ dla 12 progów $\tau$ od wartości bazowej do $z_{\max}(E)$.
+    $z_{\max}(E)$ wyznacza osobny przebieg. Następnie: usunięcie duplikatów, filtr dominacji w~$(f_1\uparrow,
+    z\uparrow, f_3\downarrow)$, deterministyczne remisy. Wynik to \emph{front dla przebadanej siatki progów},
+    a~nie gwarantowany pełny front Pareto.
+  \item \textbf{Punkty odniesienia}: MILP jednocelowy (sam $f_1$), heurystyka zachłanna (największy przyrost
+    na punkt nakładu) oraz pełna enumeracja na instancji zawężonej do 12 najlepszych kandydatów.
+  \item \textbf{Obsługa sytuacji wyjątkowych}: niedopuszczalność, przekroczenie limitu czasu i~brak
+    potwierdzonej optymalności zwracają osobne statusy z~komunikatem po polsku (CLI i~GUI).
+\end{itemize}
+Model należy do rodziny MCLP \cite{church1974}. Graf drogowy zbudowano bezpośrednio z~pliku PBF; idea jest
+analogiczna do OSMnx \cite{boeing2017}, ale bez dodatkowej zależności.
+
+%=====================================================================
+\section{Wyniki (dane rzeczywiste)}
+Wszystkie liczby w~tabelach wygenerowano skryptem \texttt{reports/make\_tables.py} z~plików
+\texttt{reports/exports/real/*.csv}. Siatka eksperymentu: $P\in\{1,3,5\}$, $R\in\{1;1{,}5;2\}$\,km, limit nakładu
+$\in\{30, 50, \text{brak}\}$, scenariusze S0–S3, trzy metody. Daje to \wPrzebiegiSiatki{} przebiegów; wszystkie
+zakończyły się statusem „optimal”, najdłuższy trwał \wCzasMax\,s, a~cała siatka razem z~frontem
+\wCzasCalkowity\,s.
+
+\begin{table}[htbp]\centering\small
+\caption{MILP leksykograficzny bez limitu nakładu. „C” – liczba wybranych lokalizacji klasy C,
+„rozb.” – liczba rozbudów.}\label{tab:wyniki}
+\input{generated/tab_wyniki.tex}
+\end{table}
+
+\paragraph{Komentarz.}
+\begin{itemize}
+  \item Przyrost pokrycia szybko maleje z~$P$, bo sieć bazowa obejmuje już większość gęsto zaludnionych
+    obszarów. Przy 1,5\,km pierwsza inwestycja daje 8\,304 os., a~piąta tylko kilka tysięcy więcej
+    (rys.~\ref{fig:pv}).
+  \item S1 daje ten sam plan co S0, ale z~wyższym nakładem: składnik przyłączeniowy nie zmienia kolejności
+    korzyści, bo pokrycie jest optymalizowane jako pierwsze. Plan zmieniają dopiero ograniczenia S2 i~S3
+    (tab.~\ref{tab:energ}).
+  \item Udział najsłabszej dzielnicy (Wzgórza Krzesławickie) przy 1 i~1,5\,km nie rośnie w~żadnym planie
+    maksymalizującym pokrycie. Jedyny kandydat poprawiający tę dzielnicę daje mały przyrost globalny. Wzrost
+    do 13,1\% pojawia się dopiero przy 2\,km, $P=5$ i~scenariuszach S0/S1. Kompromis równość–pokrycie pokazuje
+    dopiero front (p.~\ref{sec:front}).
+\end{itemize}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=.92\textwidth]{pokrycie_vs_P.png}
+\caption{Nowo objęci mieszkańcy w~funkcji $P$ dla trzech progów i~czterech scenariuszy (MILP, bez limitu
+nakładu).}\label{fig:pv}
+\end{figure}
+
+\subsection{Limit nakładu}
+\begin{table}[htbp]\centering\small
+\caption{Wpływ limitu nakładu, $R=1{,}5$\,km, $P=5$.}\label{tab:budzet}
+\input{generated/tab_budzet.tex}
+\end{table}
+W~S1–S3 limit 30\pkt{} pozwala na najwyżej 2 inwestycje, bo każda kosztuje co najmniej 13\pkt. Limit 50\pkt{}
+wiąże w~S1, ale nie w~S0, w~którym 5 inwestycji kosztuje dokładnie 50\pkt{} (tab.~\ref{tab:budzet}).
+
+\subsection{Wpływ screeningu energetycznego}
+\begin{table}[htbp]\centering\small
+\caption{Zmiana planu względem S0, $R=1{,}5$\,km, bez limitu nakładu.}\label{tab:energ}
+\input{generated/tab_energ.tex}
+\end{table}
+\begin{figure}[htbp]\centering
+\includegraphics[width=.9\textwidth]{scenariusze_energetyczne.png}
+\caption{Porównanie scenariuszy energetycznych.}
+\end{figure}
+Wykluczenie lokalizacji bez danych (S3) kosztuje przy $P=5$ 9\,873 nowo objętych mieszkańców (−43\%).
+Dopuszczenie jednej lokalizacji klasy C (S2) ogranicza tę stratę do 2\,332 os. Jest to wynik scenariuszowy:
+odpowiada na pytanie „ile kosztuje ostrożność wobec braku danych”, a~nie „gdzie brakuje mocy”.
+
+\subsection{Rozkład między dzielnicami}
+\begin{table}[htbp]\centering\small
+\caption{Udział mieszkańców w~zasięgu 1,5\,km w~dzielnicach: baza i~plany $P=5$ (MILP, bez limitu).}
+\input{generated/tab_dzielnice.tex}
+\end{table}
+\begin{figure}[htbp]\centering
+\includegraphics[width=.92\textwidth]{pokrycie_dzielnic.png}
+\caption{Pokrycie dzielnic przed i~po realizacji planu.}
+\end{figure}
+
+\subsection{Front niezdominowany}\label{sec:front}
+Dla $R=1{,}5$\,km i~$P=5$ wykonano \wPrzebiegiEps{} przebiegów $\varepsilon$, które dały \wPunktyFrontu{}
+punktów niezdominowanych łącznie dla czterech scenariuszy. Tab.~\ref{tab:front} pokazuje front dla S1 i~S3.
+\begin{table}[htbp]\centering\scriptsize
+\caption{Front (S1 i~S3), $R=1{,}5$\,km, $P\le5$. Wynik dla przebadanej siatki $(E,\tau)$.}\label{tab:front}
+\input{generated/tab_front.tex}
+\end{table}
+\begin{figure}[htbp]\centering
+\includegraphics[width=\textwidth]{front_pareto.png}
+\caption{Front w~przestrzeni (nakład, nowo objęci); wypełnione znaczniki oznaczają poprawę najsłabszej
+dzielnicy.}
+\end{figure}
+\begin{figure}[htbp]\centering
+\includegraphics[width=.85\textwidth]{front_rownosc.png}
+\caption{Kompromis między pokryciem a~minimalnym udziałem dzielnicy.}
+\end{figure}
+Front ujawnia kompromis niewidoczny w~rekomendacji leksykograficznej. Parking na Wzgórzach Krzesławickich
+(klasa C) podnosi minimalny udział z~3,2\% do 6,1\%. Kosztem jest około 1,2 tys.\ nowo objętych przy tym samym
+nakładzie (np.\ 43\pkt: 18\,868 wobec 16\,573). W~S3 ta lokalizacja jest wykluczona, więc front S3 nie zawiera
+żadnego rozwiązania poprawiającego najsłabszą dzielnicę. Decyzja o~równości zależy zatem od weryfikacji
+przyłączeniowej jednej konkretnej lokalizacji, i~to jest najbardziej praktyczny wniosek z~frontu.
+
+\subsection{Stabilność wyboru}
+\begin{table}[htbp]\centering\small
+\caption{Najczęściej wybierane lokalizacje we wszystkich przebiegach siatki.}
+\input{generated/tab_czestosc.tex}
+\end{table}
+
+\subsection{Weryfikacja metod}
+\begin{itemize}
+  \item Heurystyka zachłanna dała gorsze pokrycie niż MILP jednocelowy w~\wZachlannyGorszy{} z~\wKonfiguracjeSiatki{}
+    konfiguracji. Na tej instancji jest więc równie dobra, choć test jednostkowy pokazuje przykład, w~którym
+    zawodzi. Etap leksykograficzny poprawił $z$ względem MILP jednocelowego w~\wLeksLepszyZ{} konfiguracjach.
+    To wynik rzetelny, a~nie błąd: rozwiązania maksymalizujące pokrycie są tu jednoznaczne co do $z$.
+  \item Pełna enumeracja na instancji zawężonej potwierdza optymalność MILP (\wEnumZgodne{} zgodnych,
+    tab.~\ref{tab:enum}).
+  \item Przypadki brzegowe: wymaganie $z\ge 99\%$ zwraca status „infeasible” z~komunikatem; limit czasu
+    0,001\,s nie zdążył zadziałać, bo instancja rozwiązuje się szybciej (wynik zgłoszony jako optymalny).
+\end{itemize}
+\begin{table}[htbp]\centering\small
+\caption{MILP a~pełna enumeracja (12 kandydatów, $R=1{,}5$\,km).}\label{tab:enum}
+\input{generated/tab_weryfikacja.tex}
+\end{table}
+
+%=====================================================================
+\section{Analiza wrażliwości}
+\begin{itemize}
+  \item \textbf{Promień $R$}: pokrycie bazowe rośnie z~\wPokrycieBazJeden{} do \wPokrycieBazDwa, a~przyrost
+    z~inwestycji maleje (tab.~\ref{tab:wyniki}). Wybór progu zmienia rekomendowane lokalizacje.
+  \item \textbf{Scenariusz energetyczny}: S0/S1 dają ten sam plan, S2 i~S3 zmieniają go istotnie
+    (tab.~\ref{tab:energ}).
+  \item \textbf{Limit nakładu}: tab.~\ref{tab:budzet}.
+  \item \textbf{Wariant mocy}\label{sec:wariant}: na danych rzeczywistych nie wykonano tej analizy, bo brak
+    potwierdzonych limitów kW (klasa A~=~0) sprawia, że 2×22\,kW różniłby się od 2×11\,kW tylko nakładem.
+    Pokazano ją na zbiorze \textbf{DEMO} (dane syntetyczne), w~którym jeden parking ma potwierdzone 22\,kW,
+    co wyklucza 2×22\,kW (tab.~\ref{tab:demo}).
+\end{itemize}
+\begin{table}[htbp]\centering\small
+\caption{\textbf{DEMO – dane syntetyczne.} Wrażliwość na wariant mocy (S1).}\label{tab:demo}
+\input{generated/tab_demo_wariant.tex}
+\end{table}
+
+%=====================================================================
+\section{Ograniczenia}
+\begin{itemize}
+  \item \textbf{Brak EIPA}: sieć bazowa pochodzi z~OSM i~BIP. Kompletność OSM jest nieznana, a~tylko
+    \wStacjeZnanePunkty{} lokalizacji ma znaną liczbę punktów. Niedoszacowanie sieci bazowej zawyża przyrosty.
+  \item \textbf{Brak danych o~mocy}: klasa A jest pusta, a~GESUT był niedostępny. Klasy B opierają się na OSM
+    (transformatory) i~BIP. Screening ma charakter kwalifikacyjny, nie inżynierski.
+  \item \textbf{Ludność 2021} w~siatce 250\,m i~reguła centroidu (\wKomorkiNaGranicyDzielnic{} komórek
+    granicznych między dzielnicami).
+  \item \textbf{Dostępność jako odległość po drogach}: bez ruchu, czasu przejazdu i~popytu na ładowanie. Liczy
+    się dostęp mieszkańców, a~nie rzeczywiste zapotrzebowanie.
+  \item \textbf{Kandydaci OSM}: dobór regułowy, część parkingów jest bez nazwy, a~status prawny (miejski czy
+    prywatny, np.\ centra handlowe) nie został zweryfikowany.
+  \item \textbf{Skala nakładu} jest umowna (p.~3), a~front jest dyskretny względem siatki $(E,\tau)$.
+\end{itemize}
+
+\section{Dalsze prace}
+\begin{itemize}
+  \item Import EIPA po rejestracji (polecenie gotowe) i~porównanie z~bazą OSM.
+  \item Zapytania do TAURON Dystrybucja o~warunki przyłączenia dla lokalizacji najczęściej wybieranych
+    i~dla lokalizacji Wzgórza Krzesławickie, czyli przejście z~klasy C do A.
+  \item Model przepustowości (liczba punktów a~popyt), który uzasadni rozbudowy dające zero przyrostu
+    przestrzennego.
+  \item Kalibracja punktów nakładu na podstawie kosztorysów przetargowych.
+  \item Metoda AUGMECON2 lub adaptacyjna siatka $\tau$, aby zagęścić front.
+\end{itemize}
+
+%=====================================================================
+\section{Organizacja pracy}
+\subsection{Proponowany podział na cztery osoby}
+\begin{center}\small
+\begin{tabularx}{\textwidth}{lXX}\toprule
+rola & zakres & artefakty \\\midrule
+1. Dane i~GIS & pozyskanie źródeł, rejestr, potok \texttt{preprocess}, kontrola jakości, karty & \texttt{io\_*.py}, \texttt{network.py}, \texttt{preprocess.py}, \texttt{data\_registry.csv} \\
+2. Model i~metody & MILP, $\varepsilon$-ograniczenia, punkty odniesienia, testy poprawności & \texttt{optimize.py}, \texttt{tests/test\_optimize.py} \\
+3. Eksperymenty i~raport & siatka, wykresy, tabele, analiza wrażliwości, LaTeX & \texttt{experiments.py}, \texttt{make\_tables.py}, \texttt{raport.tex} \\
+4. GUI i~prezentacja & Streamlit, mapa, eksport, testy e2e, nagranie, slajdy & \texttt{app/}, \texttt{e2e\_check.py}, \texttt{slides/} \\
+\bottomrule\end{tabularx}
+\end{center}
+
+\subsection{Wzór raportu tygodniowego}
+\begin{center}\small
+\begin{tabularx}{\textwidth}{lX}\toprule
+pole & treść \\\midrule
+Tydzień / data & \\
+Osoba / rola & \\
+Zrealizowane zadania & (z~odnośnikiem do commitu lub pliku) \\
+Wyniki liczbowe & (tylko z~faktycznie wykonanych przebiegów; plik źródłowy) \\
+Dane: pozyskane / brakujące & (aktualizacja \texttt{data\_registry.csv}) \\
+Problemy i~ryzyka & \\
+Decyzje wymagające zespołu & \\
+Plan na następny tydzień & \\
+Status testów & (\texttt{pytest}: liczba zaliczonych / niezaliczonych) \\
+\bottomrule\end{tabularx}
+\end{center}
+
+\appendix
+\section{Lista kandydatów}
+{\small\input{generated/tab_kandydaci.tex}}
+
+\section{Odtworzenie wyników}
+\begin{verbatim}
+python -m venv .venv && .venv/bin/pip install -e ".[dev]"
+ev-krakow preprocess            # potok GIS (dane w data/raw)
+ev-krakow experiments           # siatka + front + figury + CSV
+ev-krakow demo && ev-krakow experiments --config demo
+python reports/make_tables.py   # tabele do raportu
+tectonic reports/tex/raport.tex
+streamlit run app/streamlit_app.py
+pytest
+\end{verbatim}
+
+\bibliographystyle{unsrt}
+\bibliography{bibliografia}
+\end{document}

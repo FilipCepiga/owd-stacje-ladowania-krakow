@@ -1,0 +1,2 @@
+[console_scripts]
+ev-krakow = ev_krakow.cli:main

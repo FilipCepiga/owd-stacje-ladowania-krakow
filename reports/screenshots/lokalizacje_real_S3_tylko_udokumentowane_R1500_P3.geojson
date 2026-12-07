@@ -1,0 +1,66 @@
+{
+  "type": "FeatureCollection",
+  "name": "rekomendowane_lokalizacje",
+  "metadata": {
+    "zbior_danych": "REAL – dane rzeczywiste (patrz rejestr danych)",
+    "wygenerowano": "2026-12-07T11:52:22",
+    "prog_m": 1500,
+    "scenariusz": "S3_tylko_udokumentowane",
+    "P": 3,
+    "budzet_pkt": "brak",
+    "warianty": [
+      "ac2x11"
+    ],
+    "metoda": "ε: max z",
+    "status": "optimal",
+    "zrodlo_rozwiazania": "front ε-ograniczeń, rozwiązanie nr 3",
+    "nowo_objeci": 9825,
+    "pokrycie_calkowite": 0.7439,
+    "min_udzial_dzielnicy": 0.0322,
+    "najslabsza_dzielnica": "Wzgórza Krzesławickie",
+    "naklad_pkt": 26,
+    "niezweryfikowane_C": 0
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          19.953252,
+          50.059809
+        ]
+      },
+      "properties": {
+        "id": "OSM_w152330208",
+        "parking": "Parking Wesoła",
+        "dzielnica": "Grzegórzki",
+        "wariant": "ac2x11",
+        "typ inwestycji": "nowa instalacja",
+        "klasa screeningu": "B",
+        "nakład [pkt]": 13,
+        "źródło": "OpenStreetMap w152330208"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.014878,
+          50.084364
+        ]
+      },
+      "properties": {
+        "id": "OSM_w26000611",
+        "parking": "Parking Bieńczyce (OSM w26000611, bez nazwy)",
+        "dzielnica": "Bieńczyce",
+        "wariant": "ac2x11",
+        "typ inwestycji": "nowa instalacja",
+        "klasa screeningu": "B",
+        "nakład [pkt]": 13,
+        "źródło": "OpenStreetMap w26000611"
+      }
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+# Wariant DEMO – dane syntetyczne (wyraźnie oznaczane w GUI i eksportach)
+dataset: demo
+paths:
+  raw: data/demo
+  processed: data/processed/demo
+  exports: reports/exports/demo
+  figures: reports/figures/demo
+optimization:
+  epsilon:
+    budget_levels: [10, 20, 30, 40, 50]
+    equity_steps: 8
+experiments:
+  variant_sensitivity: true

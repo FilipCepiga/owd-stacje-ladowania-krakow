@@ -1,0 +1,13 @@
+zbior_danych,scenariusz,P,budzet,opcje,milp_pokrycie,enum_pokrycie,milp_naklad,enum_naklad,zgodne,czas_milp_s,czas_enum_s
+REAL – dane rzeczywiste (patrz rejestr danych),S0_ignoruj,1,brak,12,8304,8304,10,10,True,0.01,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S0_ignoruj,1,30,12,8304,8304,10,10,True,0.008,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S0_ignoruj,2,brak,12,15940,15940,20,20,True,0.009,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S0_ignoruj,2,30,12,15940,15940,20,20,True,0.012,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S0_ignoruj,3,brak,12,18868,18868,30,30,True,0.012,0.001
+REAL – dane rzeczywiste (patrz rejestr danych),S0_ignoruj,3,30,12,18868,18868,30,30,True,0.015,0.001
+REAL – dane rzeczywiste (patrz rejestr danych),S2_limit_niezweryfikowanych,1,brak,12,8304,8304,15,15,True,0.01,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S2_limit_niezweryfikowanych,1,30,12,8304,8304,15,15,True,0.009,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S2_limit_niezweryfikowanych,2,brak,12,15940,15940,28,28,True,0.027,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S2_limit_niezweryfikowanych,2,30,12,15940,15940,28,28,True,0.015,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S2_limit_niezweryfikowanych,3,brak,12,18129,18129,41,41,True,0.008,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S2_limit_niezweryfikowanych,3,30,12,15940,15940,28,28,True,0.011,0.0

@@ -1,0 +1,25 @@
+Metadata-Version: 2.4
+Name: ev-krakow
+Version: 1.0.0
+Summary: Wielokryterialne rozmieszczenie stacji ładowania EV w Krakowie (OWD, AGH)
+Requires-Python: >=3.10
+Requires-Dist: geopandas>=1.0
+Requires-Dist: shapely>=2.0
+Requires-Dist: pyproj>=3.6
+Requires-Dist: pyogrio>=0.9
+Requires-Dist: pyarrow>=15
+Requires-Dist: osmium>=3.7
+Requires-Dist: scipy>=1.11
+Requires-Dist: numpy>=1.26
+Requires-Dist: pandas>=2.1
+Requires-Dist: pulp>=2.8
+Requires-Dist: highspy>=1.7
+Requires-Dist: pyyaml>=6
+Requires-Dist: matplotlib>=3.8
+Requires-Dist: streamlit>=1.40
+Requires-Dist: pydeck>=0.9
+Requires-Dist: plotly>=5.20
+Provides-Extra: dev
+Requires-Dist: pytest>=7; extra == "dev"
+Requires-Dist: networkx>=3.2; extra == "dev"
+Requires-Dist: playwright>=1.45; extra == "dev"

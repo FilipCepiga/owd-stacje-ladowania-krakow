@@ -1,0 +1,217 @@
+zbior_danych,scenariusz,P,prog_m,dzielnica,ludnosc,udzial_bazowy,udzial_po,przyrost_pp
+REAL – dane rzeczywiste (patrz rejestr danych),S0_ignoruj,1,1500,Stare Miasto,33039.0,0.62662,0.62662,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S0_ignoruj,1,1500,Grzegórzki,37033.0,0.83447,0.83447,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S0_ignoruj,1,1500,Prądnik Czerwony,51542.0,0.6731,0.6731,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S0_ignoruj,1,1500,Prądnik Biały,83395.0,0.88895,0.88895,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S0_ignoruj,1,1500,Krowodrza,36675.0,1.0,1.0,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S0_ignoruj,1,1500,Bronowice,28465.0,0.60021,0.60021,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S0_ignoruj,1,1500,Zwierzyniec,23516.0,0.48006,0.48006,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S0_ignoruj,1,1500,Dębniki,76958.0,0.74945,0.74945,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S0_ignoruj,1,1500,Łagiewniki-Borek Fałęcki,16471.0,0.92399,0.92399,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S0_ignoruj,1,1500,Swoszowice,33224.0,0.51794,0.51794,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S0_ignoruj,1,1500,Podgórze Duchackie,58331.0,0.86511,0.86511,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S0_ignoruj,1,1500,Bieżanów-Prokocim,67865.0,0.85319,0.85319,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S0_ignoruj,1,1500,Podgórze,49030.0,0.68024,0.68024,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S0_ignoruj,1,1500,Czyżyny,38948.0,0.8848,0.94765,6.285
+REAL – dane rzeczywiste (patrz rejestr danych),S0_ignoruj,1,1500,Mistrzejowice,52525.0,0.88663,0.88663,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S0_ignoruj,1,1500,Bieńczyce,40067.0,0.59847,0.59847,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S0_ignoruj,1,1500,Wzgórza Krzesławickie,21802.0,0.0322,0.0322,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S0_ignoruj,1,1500,Nowa Huta,52410.0,0.44346,0.5552,11.173
+REAL – dane rzeczywiste (patrz rejestr danych),S0_ignoruj,3,1500,Stare Miasto,33039.0,0.62662,0.62662,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S0_ignoruj,3,1500,Grzegórzki,37033.0,0.83447,0.83447,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S0_ignoruj,3,1500,Prądnik Czerwony,51542.0,0.6731,0.6731,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S0_ignoruj,3,1500,Prądnik Biały,83395.0,0.88895,0.90176,1.281
+REAL – dane rzeczywiste (patrz rejestr danych),S0_ignoruj,3,1500,Krowodrza,36675.0,1.0,1.0,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S0_ignoruj,3,1500,Bronowice,28465.0,0.60021,0.66555,6.534
+REAL – dane rzeczywiste (patrz rejestr danych),S0_ignoruj,3,1500,Zwierzyniec,23516.0,0.48006,0.48006,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S0_ignoruj,3,1500,Dębniki,76958.0,0.74945,0.74945,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S0_ignoruj,3,1500,Łagiewniki-Borek Fałęcki,16471.0,0.92399,0.92399,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S0_ignoruj,3,1500,Swoszowice,33224.0,0.51794,0.51794,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S0_ignoruj,3,1500,Podgórze Duchackie,58331.0,0.86511,0.86511,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S0_ignoruj,3,1500,Bieżanów-Prokocim,67865.0,0.85319,0.85319,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S0_ignoruj,3,1500,Podgórze,49030.0,0.68024,0.68024,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S0_ignoruj,3,1500,Czyżyny,38948.0,0.8848,0.94765,6.285
+REAL – dane rzeczywiste (patrz rejestr danych),S0_ignoruj,3,1500,Mistrzejowice,52525.0,0.88663,0.88663,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S0_ignoruj,3,1500,Bieńczyce,40067.0,0.59847,0.78905,19.058
+REAL – dane rzeczywiste (patrz rejestr danych),S0_ignoruj,3,1500,Wzgórza Krzesławickie,21802.0,0.0322,0.0322,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S0_ignoruj,3,1500,Nowa Huta,52410.0,0.44346,0.5552,11.173
+REAL – dane rzeczywiste (patrz rejestr danych),S0_ignoruj,5,1500,Stare Miasto,33039.0,0.62662,0.62662,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S0_ignoruj,5,1500,Grzegórzki,37033.0,0.83447,0.89358,5.911
+REAL – dane rzeczywiste (patrz rejestr danych),S0_ignoruj,5,1500,Prądnik Czerwony,51542.0,0.6731,0.6731,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S0_ignoruj,5,1500,Prądnik Biały,83395.0,0.88895,0.90176,1.281
+REAL – dane rzeczywiste (patrz rejestr danych),S0_ignoruj,5,1500,Krowodrza,36675.0,1.0,1.0,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S0_ignoruj,5,1500,Bronowice,28465.0,0.60021,0.66555,6.534
+REAL – dane rzeczywiste (patrz rejestr danych),S0_ignoruj,5,1500,Zwierzyniec,23516.0,0.48006,0.48006,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S0_ignoruj,5,1500,Dębniki,76958.0,0.74945,0.77211,2.266
+REAL – dane rzeczywiste (patrz rejestr danych),S0_ignoruj,5,1500,Łagiewniki-Borek Fałęcki,16471.0,0.92399,0.92399,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S0_ignoruj,5,1500,Swoszowice,33224.0,0.51794,0.51794,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S0_ignoruj,5,1500,Podgórze Duchackie,58331.0,0.86511,0.86511,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S0_ignoruj,5,1500,Bieżanów-Prokocim,67865.0,0.85319,0.85319,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S0_ignoruj,5,1500,Podgórze,49030.0,0.68024,0.68024,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S0_ignoruj,5,1500,Czyżyny,38948.0,0.8848,0.94765,6.285
+REAL – dane rzeczywiste (patrz rejestr danych),S0_ignoruj,5,1500,Mistrzejowice,52525.0,0.88663,0.88663,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S0_ignoruj,5,1500,Bieńczyce,40067.0,0.59847,0.78905,19.058
+REAL – dane rzeczywiste (patrz rejestr danych),S0_ignoruj,5,1500,Wzgórza Krzesławickie,21802.0,0.0322,0.0322,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S0_ignoruj,5,1500,Nowa Huta,52410.0,0.44346,0.5552,11.173
+REAL – dane rzeczywiste (patrz rejestr danych),S1_naklad,1,1500,Stare Miasto,33039.0,0.62662,0.62662,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S1_naklad,1,1500,Grzegórzki,37033.0,0.83447,0.83447,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S1_naklad,1,1500,Prądnik Czerwony,51542.0,0.6731,0.6731,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S1_naklad,1,1500,Prądnik Biały,83395.0,0.88895,0.88895,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S1_naklad,1,1500,Krowodrza,36675.0,1.0,1.0,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S1_naklad,1,1500,Bronowice,28465.0,0.60021,0.60021,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S1_naklad,1,1500,Zwierzyniec,23516.0,0.48006,0.48006,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S1_naklad,1,1500,Dębniki,76958.0,0.74945,0.74945,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S1_naklad,1,1500,Łagiewniki-Borek Fałęcki,16471.0,0.92399,0.92399,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S1_naklad,1,1500,Swoszowice,33224.0,0.51794,0.51794,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S1_naklad,1,1500,Podgórze Duchackie,58331.0,0.86511,0.86511,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S1_naklad,1,1500,Bieżanów-Prokocim,67865.0,0.85319,0.85319,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S1_naklad,1,1500,Podgórze,49030.0,0.68024,0.68024,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S1_naklad,1,1500,Czyżyny,38948.0,0.8848,0.94765,6.285
+REAL – dane rzeczywiste (patrz rejestr danych),S1_naklad,1,1500,Mistrzejowice,52525.0,0.88663,0.88663,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S1_naklad,1,1500,Bieńczyce,40067.0,0.59847,0.59847,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S1_naklad,1,1500,Wzgórza Krzesławickie,21802.0,0.0322,0.0322,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S1_naklad,1,1500,Nowa Huta,52410.0,0.44346,0.5552,11.173
+REAL – dane rzeczywiste (patrz rejestr danych),S1_naklad,3,1500,Stare Miasto,33039.0,0.62662,0.62662,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S1_naklad,3,1500,Grzegórzki,37033.0,0.83447,0.83447,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S1_naklad,3,1500,Prądnik Czerwony,51542.0,0.6731,0.6731,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S1_naklad,3,1500,Prądnik Biały,83395.0,0.88895,0.90176,1.281
+REAL – dane rzeczywiste (patrz rejestr danych),S1_naklad,3,1500,Krowodrza,36675.0,1.0,1.0,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S1_naklad,3,1500,Bronowice,28465.0,0.60021,0.66555,6.534
+REAL – dane rzeczywiste (patrz rejestr danych),S1_naklad,3,1500,Zwierzyniec,23516.0,0.48006,0.48006,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S1_naklad,3,1500,Dębniki,76958.0,0.74945,0.74945,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S1_naklad,3,1500,Łagiewniki-Borek Fałęcki,16471.0,0.92399,0.92399,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S1_naklad,3,1500,Swoszowice,33224.0,0.51794,0.51794,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S1_naklad,3,1500,Podgórze Duchackie,58331.0,0.86511,0.86511,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S1_naklad,3,1500,Bieżanów-Prokocim,67865.0,0.85319,0.85319,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S1_naklad,3,1500,Podgórze,49030.0,0.68024,0.68024,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S1_naklad,3,1500,Czyżyny,38948.0,0.8848,0.94765,6.285
+REAL – dane rzeczywiste (patrz rejestr danych),S1_naklad,3,1500,Mistrzejowice,52525.0,0.88663,0.88663,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S1_naklad,3,1500,Bieńczyce,40067.0,0.59847,0.78905,19.058
+REAL – dane rzeczywiste (patrz rejestr danych),S1_naklad,3,1500,Wzgórza Krzesławickie,21802.0,0.0322,0.0322,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S1_naklad,3,1500,Nowa Huta,52410.0,0.44346,0.5552,11.173
+REAL – dane rzeczywiste (patrz rejestr danych),S1_naklad,5,1500,Stare Miasto,33039.0,0.62662,0.62662,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S1_naklad,5,1500,Grzegórzki,37033.0,0.83447,0.89358,5.911
+REAL – dane rzeczywiste (patrz rejestr danych),S1_naklad,5,1500,Prądnik Czerwony,51542.0,0.6731,0.6731,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S1_naklad,5,1500,Prądnik Biały,83395.0,0.88895,0.90176,1.281
+REAL – dane rzeczywiste (patrz rejestr danych),S1_naklad,5,1500,Krowodrza,36675.0,1.0,1.0,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S1_naklad,5,1500,Bronowice,28465.0,0.60021,0.66555,6.534
+REAL – dane rzeczywiste (patrz rejestr danych),S1_naklad,5,1500,Zwierzyniec,23516.0,0.48006,0.48006,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S1_naklad,5,1500,Dębniki,76958.0,0.74945,0.77211,2.266
+REAL – dane rzeczywiste (patrz rejestr danych),S1_naklad,5,1500,Łagiewniki-Borek Fałęcki,16471.0,0.92399,0.92399,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S1_naklad,5,1500,Swoszowice,33224.0,0.51794,0.51794,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S1_naklad,5,1500,Podgórze Duchackie,58331.0,0.86511,0.86511,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S1_naklad,5,1500,Bieżanów-Prokocim,67865.0,0.85319,0.85319,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S1_naklad,5,1500,Podgórze,49030.0,0.68024,0.68024,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S1_naklad,5,1500,Czyżyny,38948.0,0.8848,0.94765,6.285
+REAL – dane rzeczywiste (patrz rejestr danych),S1_naklad,5,1500,Mistrzejowice,52525.0,0.88663,0.88663,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S1_naklad,5,1500,Bieńczyce,40067.0,0.59847,0.78905,19.058
+REAL – dane rzeczywiste (patrz rejestr danych),S1_naklad,5,1500,Wzgórza Krzesławickie,21802.0,0.0322,0.0322,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S1_naklad,5,1500,Nowa Huta,52410.0,0.44346,0.5552,11.173
+REAL – dane rzeczywiste (patrz rejestr danych),S2_limit_niezweryfikowanych,1,1500,Stare Miasto,33039.0,0.62662,0.62662,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S2_limit_niezweryfikowanych,1,1500,Grzegórzki,37033.0,0.83447,0.83447,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S2_limit_niezweryfikowanych,1,1500,Prądnik Czerwony,51542.0,0.6731,0.6731,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S2_limit_niezweryfikowanych,1,1500,Prądnik Biały,83395.0,0.88895,0.88895,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S2_limit_niezweryfikowanych,1,1500,Krowodrza,36675.0,1.0,1.0,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S2_limit_niezweryfikowanych,1,1500,Bronowice,28465.0,0.60021,0.60021,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S2_limit_niezweryfikowanych,1,1500,Zwierzyniec,23516.0,0.48006,0.48006,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S2_limit_niezweryfikowanych,1,1500,Dębniki,76958.0,0.74945,0.74945,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S2_limit_niezweryfikowanych,1,1500,Łagiewniki-Borek Fałęcki,16471.0,0.92399,0.92399,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S2_limit_niezweryfikowanych,1,1500,Swoszowice,33224.0,0.51794,0.51794,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S2_limit_niezweryfikowanych,1,1500,Podgórze Duchackie,58331.0,0.86511,0.86511,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S2_limit_niezweryfikowanych,1,1500,Bieżanów-Prokocim,67865.0,0.85319,0.85319,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S2_limit_niezweryfikowanych,1,1500,Podgórze,49030.0,0.68024,0.68024,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S2_limit_niezweryfikowanych,1,1500,Czyżyny,38948.0,0.8848,0.94765,6.285
+REAL – dane rzeczywiste (patrz rejestr danych),S2_limit_niezweryfikowanych,1,1500,Mistrzejowice,52525.0,0.88663,0.88663,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S2_limit_niezweryfikowanych,1,1500,Bieńczyce,40067.0,0.59847,0.59847,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S2_limit_niezweryfikowanych,1,1500,Wzgórza Krzesławickie,21802.0,0.0322,0.0322,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S2_limit_niezweryfikowanych,1,1500,Nowa Huta,52410.0,0.44346,0.5552,11.173
+REAL – dane rzeczywiste (patrz rejestr danych),S2_limit_niezweryfikowanych,3,1500,Stare Miasto,33039.0,0.62662,0.62662,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S2_limit_niezweryfikowanych,3,1500,Grzegórzki,37033.0,0.83447,0.89358,5.911
+REAL – dane rzeczywiste (patrz rejestr danych),S2_limit_niezweryfikowanych,3,1500,Prądnik Czerwony,51542.0,0.6731,0.6731,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S2_limit_niezweryfikowanych,3,1500,Prądnik Biały,83395.0,0.88895,0.88895,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S2_limit_niezweryfikowanych,3,1500,Krowodrza,36675.0,1.0,1.0,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S2_limit_niezweryfikowanych,3,1500,Bronowice,28465.0,0.60021,0.60021,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S2_limit_niezweryfikowanych,3,1500,Zwierzyniec,23516.0,0.48006,0.48006,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S2_limit_niezweryfikowanych,3,1500,Dębniki,76958.0,0.74945,0.74945,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S2_limit_niezweryfikowanych,3,1500,Łagiewniki-Borek Fałęcki,16471.0,0.92399,0.92399,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S2_limit_niezweryfikowanych,3,1500,Swoszowice,33224.0,0.51794,0.51794,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S2_limit_niezweryfikowanych,3,1500,Podgórze Duchackie,58331.0,0.86511,0.86511,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S2_limit_niezweryfikowanych,3,1500,Bieżanów-Prokocim,67865.0,0.85319,0.85319,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S2_limit_niezweryfikowanych,3,1500,Podgórze,49030.0,0.68024,0.68024,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S2_limit_niezweryfikowanych,3,1500,Czyżyny,38948.0,0.8848,0.94765,6.285
+REAL – dane rzeczywiste (patrz rejestr danych),S2_limit_niezweryfikowanych,3,1500,Mistrzejowice,52525.0,0.88663,0.88663,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S2_limit_niezweryfikowanych,3,1500,Bieńczyce,40067.0,0.59847,0.78905,19.058
+REAL – dane rzeczywiste (patrz rejestr danych),S2_limit_niezweryfikowanych,3,1500,Wzgórza Krzesławickie,21802.0,0.0322,0.0322,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S2_limit_niezweryfikowanych,3,1500,Nowa Huta,52410.0,0.44346,0.5552,11.173
+REAL – dane rzeczywiste (patrz rejestr danych),S2_limit_niezweryfikowanych,5,1500,Stare Miasto,33039.0,0.62662,0.62662,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S2_limit_niezweryfikowanych,5,1500,Grzegórzki,37033.0,0.83447,0.93476,10.029
+REAL – dane rzeczywiste (patrz rejestr danych),S2_limit_niezweryfikowanych,5,1500,Prądnik Czerwony,51542.0,0.6731,0.6731,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S2_limit_niezweryfikowanych,5,1500,Prądnik Biały,83395.0,0.88895,0.88895,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S2_limit_niezweryfikowanych,5,1500,Krowodrza,36675.0,1.0,1.0,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S2_limit_niezweryfikowanych,5,1500,Bronowice,28465.0,0.60021,0.62884,2.863
+REAL – dane rzeczywiste (patrz rejestr danych),S2_limit_niezweryfikowanych,5,1500,Zwierzyniec,23516.0,0.48006,0.48006,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S2_limit_niezweryfikowanych,5,1500,Dębniki,76958.0,0.74945,0.74945,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S2_limit_niezweryfikowanych,5,1500,Łagiewniki-Borek Fałęcki,16471.0,0.92399,0.92399,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S2_limit_niezweryfikowanych,5,1500,Swoszowice,33224.0,0.51794,0.51794,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S2_limit_niezweryfikowanych,5,1500,Podgórze Duchackie,58331.0,0.86511,0.86511,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S2_limit_niezweryfikowanych,5,1500,Bieżanów-Prokocim,67865.0,0.85319,0.85319,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S2_limit_niezweryfikowanych,5,1500,Podgórze,49030.0,0.68024,0.68024,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S2_limit_niezweryfikowanych,5,1500,Czyżyny,38948.0,0.8848,0.94765,6.285
+REAL – dane rzeczywiste (patrz rejestr danych),S2_limit_niezweryfikowanych,5,1500,Mistrzejowice,52525.0,0.88663,0.88663,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S2_limit_niezweryfikowanych,5,1500,Bieńczyce,40067.0,0.59847,0.78905,19.058
+REAL – dane rzeczywiste (patrz rejestr danych),S2_limit_niezweryfikowanych,5,1500,Wzgórza Krzesławickie,21802.0,0.0322,0.0322,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S2_limit_niezweryfikowanych,5,1500,Nowa Huta,52410.0,0.44346,0.5552,11.173
+REAL – dane rzeczywiste (patrz rejestr danych),S3_tylko_udokumentowane,1,1500,Stare Miasto,33039.0,0.62662,0.62662,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S3_tylko_udokumentowane,1,1500,Grzegórzki,37033.0,0.83447,0.83447,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S3_tylko_udokumentowane,1,1500,Prądnik Czerwony,51542.0,0.6731,0.6731,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S3_tylko_udokumentowane,1,1500,Prądnik Biały,83395.0,0.88895,0.88895,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S3_tylko_udokumentowane,1,1500,Krowodrza,36675.0,1.0,1.0,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S3_tylko_udokumentowane,1,1500,Bronowice,28465.0,0.60021,0.60021,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S3_tylko_udokumentowane,1,1500,Zwierzyniec,23516.0,0.48006,0.48006,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S3_tylko_udokumentowane,1,1500,Dębniki,76958.0,0.74945,0.74945,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S3_tylko_udokumentowane,1,1500,Łagiewniki-Borek Fałęcki,16471.0,0.92399,0.92399,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S3_tylko_udokumentowane,1,1500,Swoszowice,33224.0,0.51794,0.51794,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S3_tylko_udokumentowane,1,1500,Podgórze Duchackie,58331.0,0.86511,0.86511,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S3_tylko_udokumentowane,1,1500,Bieżanów-Prokocim,67865.0,0.85319,0.85319,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S3_tylko_udokumentowane,1,1500,Podgórze,49030.0,0.68024,0.68024,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S3_tylko_udokumentowane,1,1500,Czyżyny,38948.0,0.8848,0.8848,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S3_tylko_udokumentowane,1,1500,Mistrzejowice,52525.0,0.88663,0.88663,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S3_tylko_udokumentowane,1,1500,Bieńczyce,40067.0,0.59847,0.78905,19.058
+REAL – dane rzeczywiste (patrz rejestr danych),S3_tylko_udokumentowane,1,1500,Wzgórza Krzesławickie,21802.0,0.0322,0.0322,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S3_tylko_udokumentowane,1,1500,Nowa Huta,52410.0,0.44346,0.44346,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S3_tylko_udokumentowane,3,1500,Stare Miasto,33039.0,0.62662,0.62662,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S3_tylko_udokumentowane,3,1500,Grzegórzki,37033.0,0.83447,0.93476,10.029
+REAL – dane rzeczywiste (patrz rejestr danych),S3_tylko_udokumentowane,3,1500,Prądnik Czerwony,51542.0,0.6731,0.6731,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S3_tylko_udokumentowane,3,1500,Prądnik Biały,83395.0,0.88895,0.88895,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S3_tylko_udokumentowane,3,1500,Krowodrza,36675.0,1.0,1.0,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S3_tylko_udokumentowane,3,1500,Bronowice,28465.0,0.60021,0.60021,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S3_tylko_udokumentowane,3,1500,Zwierzyniec,23516.0,0.48006,0.48006,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S3_tylko_udokumentowane,3,1500,Dębniki,76958.0,0.74945,0.74945,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S3_tylko_udokumentowane,3,1500,Łagiewniki-Borek Fałęcki,16471.0,0.92399,0.92399,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S3_tylko_udokumentowane,3,1500,Swoszowice,33224.0,0.51794,0.51794,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S3_tylko_udokumentowane,3,1500,Podgórze Duchackie,58331.0,0.86511,0.86511,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S3_tylko_udokumentowane,3,1500,Bieżanów-Prokocim,67865.0,0.85319,0.85319,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S3_tylko_udokumentowane,3,1500,Podgórze,49030.0,0.68024,0.68024,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S3_tylko_udokumentowane,3,1500,Czyżyny,38948.0,0.8848,0.8848,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S3_tylko_udokumentowane,3,1500,Mistrzejowice,52525.0,0.88663,0.88663,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S3_tylko_udokumentowane,3,1500,Bieńczyce,40067.0,0.59847,0.78905,19.058
+REAL – dane rzeczywiste (patrz rejestr danych),S3_tylko_udokumentowane,3,1500,Wzgórza Krzesławickie,21802.0,0.0322,0.0322,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S3_tylko_udokumentowane,3,1500,Nowa Huta,52410.0,0.44346,0.44346,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S3_tylko_udokumentowane,5,1500,Stare Miasto,33039.0,0.62662,0.62662,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S3_tylko_udokumentowane,5,1500,Grzegórzki,37033.0,0.83447,0.93476,10.029
+REAL – dane rzeczywiste (patrz rejestr danych),S3_tylko_udokumentowane,5,1500,Prądnik Czerwony,51542.0,0.6731,0.68791,1.48
+REAL – dane rzeczywiste (patrz rejestr danych),S3_tylko_udokumentowane,5,1500,Prądnik Biały,83395.0,0.88895,0.88895,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S3_tylko_udokumentowane,5,1500,Krowodrza,36675.0,1.0,1.0,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S3_tylko_udokumentowane,5,1500,Bronowice,28465.0,0.60021,0.62884,2.863
+REAL – dane rzeczywiste (patrz rejestr danych),S3_tylko_udokumentowane,5,1500,Zwierzyniec,23516.0,0.48006,0.48006,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S3_tylko_udokumentowane,5,1500,Dębniki,76958.0,0.74945,0.74945,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S3_tylko_udokumentowane,5,1500,Łagiewniki-Borek Fałęcki,16471.0,0.92399,0.92399,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S3_tylko_udokumentowane,5,1500,Swoszowice,33224.0,0.51794,0.51794,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S3_tylko_udokumentowane,5,1500,Podgórze Duchackie,58331.0,0.86511,0.86511,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S3_tylko_udokumentowane,5,1500,Bieżanów-Prokocim,67865.0,0.85319,0.85319,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S3_tylko_udokumentowane,5,1500,Podgórze,49030.0,0.68024,0.68024,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S3_tylko_udokumentowane,5,1500,Czyżyny,38948.0,0.8848,0.8848,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S3_tylko_udokumentowane,5,1500,Mistrzejowice,52525.0,0.88663,0.88663,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S3_tylko_udokumentowane,5,1500,Bieńczyce,40067.0,0.59847,0.78905,19.058
+REAL – dane rzeczywiste (patrz rejestr danych),S3_tylko_udokumentowane,5,1500,Wzgórza Krzesławickie,21802.0,0.0322,0.0322,0.0
+REAL – dane rzeczywiste (patrz rejestr danych),S3_tylko_udokumentowane,5,1500,Nowa Huta,52410.0,0.44346,0.44346,0.0

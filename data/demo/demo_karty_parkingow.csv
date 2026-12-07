@@ -1,0 +1,3 @@
+parking_id,parking_name,typ_inwestycji,zrodlo_informacji,data_informacji,istniejace_urzadzenia,zrodlo_urzadzen,infrastruktura_typ,infrastruktura_zrodlo,infrastruktura_odleglosc_m,potwierdzona_dodatkowa_moc_kw,status_weryfikacji,zalozenia,uwagi
+DEMO_P02,DEMO parking B,brak danych,DEMO (syntetyczne warunki przyłączenia),brak danych,brak danych,brak danych,DEMO złącze kablowe nN,brak danych,brak danych,50,DEMO potwierdzony,brak danych,brak danych
+DEMO_P03,DEMO parking C,brak danych,DEMO (syntetyczne warunki przyłączenia),brak danych,brak danych,brak danych,DEMO złącze kablowe nN,brak danych,brak danych,22,DEMO potwierdzony,brak danych,brak danych
