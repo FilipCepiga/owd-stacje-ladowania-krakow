@@ -61,7 +61,11 @@ ev-krakow import-eipa ~/Pobrane/eipa --copy && ev-krakow preprocess
 # karty parkingów (screening)
 ev-krakow cards-template --out data/raw/manual/karty_parkingow_szablon.csv
 
-# GUI
+# GUI – każda zmiana parametru od razu przelicza model; pasek wyników pokazuje zmianę vs poprzedni przebieg.
+#   Panel boczny: próg R (0,5–2 km co 100 m), P, limit nakładu, scenariusz (także własny), metoda
+#   (MILP leksykograficzny / jednocelowy / suma ważona z wagami / zachłanny), ε – minimalny udział dzielnicy,
+#   skala nakładu, wymuszenie i wykluczenie lokalizacji (również przyciskami w karcie parkingu).
+#   Zakładka „Laboratorium”: porównanie metod, wrażliwość na żywo, historia przebiegów z przywracaniem.
 streamlit run app/streamlit_app.py
 
 # testy

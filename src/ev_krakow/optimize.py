@@ -221,21 +221,35 @@ def _status(prob: pulp.LpProblem) -> str:
 def solve_milp(inst: Instance, max_investments: int, budget: float | None = None,
                min_share: float | None = None, lexicographic: bool = True,
                equity_stage: bool = True, primary: str = "coverage", solver: str = "HiGHS",
-               time_limit: float = 60.0, gap: float = 0.0, method: str = "MILP") -> Solution:
+               time_limit: float = 60.0, gap: float = 0.0, method: str = "MILP",
+               force: tuple[str, ...] = (), weights: dict | None = None) -> Solution:
     """Rozwiązuje model leksykograficznie.
 
     ``primary='coverage'``: (1) max f1, (2) max z przy f1 = f1*, (3) min nakład + deterministyczny
     rozstrzygacz remisów (najmniejsze indeksy opcji).
     ``primary='equity'``: (1) max z, (2) max f1 przy z = z*, (3) jw.
     ``equity_stage=False`` pomija etap (2) – jednocelowa metoda odniesienia.
+    ``force`` – identyfikatory kandydatów, którzy muszą znaleźć się w planie (dokładnie jeden wariant).
+    ``weights`` – zamiast etapów leksykograficznych jedna funkcja celu (suma ważona znormalizowanych
+    kryteriów), patrz :func:`solve_weighted`; klucze: w_cov, w_eq, w_eff, n_cov, n_eq, n_eff, z_base.
     """
     params = {"P": max_investments, "budzet": budget if budget is not None else "brak",
               "eps_min_udzial": min_share if min_share is not None else "brak"}
     t0 = time.time()
     O, I, K = inst.options, len(inst.pop), len(inst.D)
+    if force:
+        params["wymuszone"] = ";".join(force)
     if not O:
         return _empty(inst, method, "infeasible", time.time() - t0, params,
                       "brak dopuszczalnych opcji (wykluczenia scenariusza / limity mocy)")
+    have = {o.cand_id for o in O}
+    missing = [c for c in force if c not in have]
+    if missing:
+        return _empty(inst, method, "infeasible", time.time() - t0, params,
+                      f"wymuszona lokalizacja nie ma dopuszczalnej opcji: {', '.join(missing)}")
+    if len(set(force)) > max_investments:
+        return _empty(inst, method, "infeasible", time.time() - t0, params,
+                      f"wymuszono {len(set(force))} lokalizacji przy limicie {max_investments} inwestycji")
     prob = pulp.LpProblem("mclp", pulp.LpMaximize)
     x = [_var(prob, f"x_{n}", cat="Binary") for n in range(len(O))]
     y = [_var(prob, f"y_{i}", cat="Binary") for i in range(I)]
@@ -252,6 +266,8 @@ def solve_milp(inst: Instance, max_investments: int, budget: float | None = None
     for j, ns in by_cand.items():
         if len(ns) > 1:
             prob += pulp.lpSum(x[n] for n in ns) <= 1, f"one_variant_{j}"
+    for c in dict.fromkeys(force):
+        prob += pulp.lpSum(x[n] for n, o in enumerate(O) if o.cand_id == c) == 1, f"force_{c}"
     prob += pulp.lpSum(x) <= max_investments, "n_invest"
     effort = pulp.lpSum(o.effort * x[n] for n, o in enumerate(O))
     if budget is not None:
@@ -280,6 +296,21 @@ def solve_milp(inst: Instance, max_investments: int, budget: float | None = None
         st = _status(prob)
         optimal = optimal and st == "optimal"
         return st
+
+    if weights is not None:
+        w = weights
+        M = len(O) + 1
+        tie = pulp.lpSum((n + 1) * x[n] for n in range(len(O))) * (1e-6 / (M * M))
+        obj = (w["w_cov"] / w["n_cov"]) * newcov - (w["w_eff"] / w["n_eff"]) * effort - tie
+        if w["n_eq"] > 0:
+            obj = obj + (w["w_eq"] / w["n_eq"]) * (z - w["z_base"])
+        st = run(obj, pulp.LpMaximize)
+        if st not in ("optimal", "feasible"):
+            return _empty(inst, method, st, time.time() - t0, params)
+        sel = [O[n] for n in range(len(O)) if (x[n].value() or 0) > 0.5]
+        status = "optimal" if optimal else "feasible"
+        params.update({k: weights[k] for k in ("w_cov", "w_eq", "w_eff")})
+        return evaluate(inst, sel, method, status=status, runtime=time.time() - t0, optimal=optimal, params=params)
 
     order = ["coverage", "equity"] if primary == "coverage" else ["equity", "coverage"]
     if not equity_stage:
@@ -312,13 +343,62 @@ def solve_single_objective(inst: Instance, max_investments: int, budget: float |
     return solve_milp(inst, max_investments, budget, equity_stage=False, method="MILP jednocelowy", **kw)
 
 
-def solve_greedy(inst: Instance, max_investments: int, budget: float | None) -> Solution:
-    """Zachłanny: kolejno opcja o największym przyroście (remis: mniejszy nakład, mniejszy indeks)."""
+def solve_weighted(inst: Instance, max_investments: int, budget: float | None,
+                   w_cov: float = 1.0, w_eq: float = 0.0, w_eff: float = 0.0,
+                   min_share: float | None = None, force: tuple[str, ...] = (), **kw) -> Solution:
+    """Suma ważona znormalizowanych kryteriów (skalaryzacja), jedno rozwiązanie MILP.
+
+    max  w_cov·f1/f1* + w_eq·(z − z_bazowe)/(z* − z_bazowe) − w_eff·nakład/nakład_max,
+    gdzie f1* i z* to wartości idealne (osobne MILP przy tych samych ograniczeniach), a nakład_max to suma
+    P największych nakładów opcji. Suma ważona znajduje tylko rozwiązania wspierane (leżące na wypukłej
+    otoczce frontu) – rozwiązania niewspierane wymagają metody ε-ograniczeń.
+    """
+    t0 = time.time()
+    base = dict(budget=budget, min_share=min_share, force=force, **kw)
+    s1 = solve_milp(inst, max_investments, equity_stage=False, method="ideal f1", **base)
+    if not s1.feasible:
+        s1.method = "suma ważona"
+        return s1
+    s2 = solve_milp(inst, max_investments, primary="equity", equity_stage=False, method="ideal z", **base)
+    zb = inst.base_min_share()
+    eff = sorted((o.effort for o in inst.options), reverse=True)[:max_investments]
+    weights = {"w_cov": w_cov, "w_eq": w_eq, "w_eff": w_eff, "n_cov": max(s1.new_covered, 1.0),
+               "n_eq": max(s2.min_share - zb, 0.0) if s2.feasible else 0.0, "n_eff": float(max(sum(eff), 1)),
+               "z_base": zb}
+    if weights["n_eq"] < 1e-9:
+        weights["n_eq"] = 0.0
+    sol = solve_milp(inst, max_investments, method="suma ważona", weights=weights, **base)
+    sol.runtime_s = time.time() - t0
+    sol.params.update({"ideal_f1": s1.new_covered, "ideal_z": s2.min_share if s2.feasible else None})
+    return sol
+
+
+def solve_greedy(inst: Instance, max_investments: int, budget: float | None,
+                 force: tuple[str, ...] = ()) -> Solution:
+    """Zachłanny: kolejno opcja o największym przyroście (remis: mniejszy nakład, mniejszy indeks).
+
+    Lokalizacje z ``force`` są dodawane na początku (najtańszy dopuszczalny wariant).
+    """
     t0 = time.time()
     cov = np.zeros(len(inst.pop), dtype=bool)
     sel: list[Option] = []
     used_c, spent, n_c = set(), 0, 0
     U = inst.scenario.get("max_unverified")
+    params = {"P": max_investments, "budzet": budget if budget is not None else "brak", "eps_min_udzial": "brak"}
+    for c in dict.fromkeys(force):
+        cand_opts = sorted((o for o in inst.options if o.cand_id == c), key=lambda o: o.effort)
+        if not cand_opts:
+            return _empty(inst, "zachłanny", "infeasible", time.time() - t0, params,
+                          f"wymuszona lokalizacja nie ma dopuszczalnej opcji: {c}")
+        o = cand_opts[0]
+        sel.append(o)
+        used_c.add(o.cand_idx)
+        spent += o.effort
+        n_c += o.cls == "C"
+        cov[inst.cand_cover[o.cand_idx]] = True
+    if len(sel) > max_investments or (budget is not None and spent > budget) or (U is not None and n_c > U):
+        return _empty(inst, "zachłanny", "infeasible", time.time() - t0, params,
+                      "wymuszone lokalizacje naruszają limit inwestycji, nakładu lub klasy C")
     while len(sel) < max_investments:
         best, best_key = None, None
         for n, o in enumerate(inst.options):
@@ -340,7 +420,6 @@ def solve_greedy(inst: Instance, max_investments: int, budget: float | None) -> 
         spent += best.effort
         n_c += best.cls == "C"
         cov[inst.cand_cover[best.cand_idx]] = True
-    params = {"P": max_investments, "budzet": budget if budget is not None else "brak", "eps_min_udzial": "brak"}
     return evaluate(inst, sel, "zachłanny", runtime=time.time() - t0, optimal=False, params=params,
                     message="Heurystyka – brak gwarancji optymalności")
 

@@ -15,7 +15,7 @@ SCEN_COL = {"S0_ignoruj": "#257de0", "S1_naklad": "#f47230", "S2_limit_niezweryf
 
 
 def show(p: sv.Params, sol) -> None:
-    inst = sv.instance(p.dataset, p.threshold, p.scenario, p.variants)
+    inst = sv.instance(p)
     s = sv.settings(p.dataset)
     st.markdown("#### Sieć bazowa → plan rozbudowy")
     c = st.columns(4)
@@ -25,15 +25,17 @@ def show(p: sv.Params, sol) -> None:
     kpi(c[3], "Najsłabsza dzielnica: po", fmt_pct(sol.min_share), sol.worst_district)
 
     st.markdown("#### Wpływ screeningu energetycznego na rekomendację")
-    st.caption("Te same parametry (próg, liczba inwestycji, limit nakładu, warianty) – zmienia się tylko scenariusz. "
+    st.caption("Te same parametry (próg, liczba inwestycji, limit nakładu, warianty, metoda, skala nakładu, wymuszenia "
+               "i wykluczenia) – zmienia się tylko scenariusz. "
                "**Wspólne ograniczenia:** liczba inwestycji, limit nakładu, jeden wariant na parking, potwierdzony limit "
                "mocy (klasa A). **Zależne od scenariusza:** składnik przyłączeniowy nakładu, limit/wykluczenie klasy C.")
     rows, sols = [], {}
-    for sid in s["energy_scenarios"]:
+    sids = list(s["energy_scenarios"]) + ([sv.CUSTOM] if p.scenario == sv.CUSTOM else [])
+    for sid in sids:
         q = dataclasses.replace(p, scenario=sid)
         r = sv.solve(q)
         sols[sid] = r
-        rows.append({"scenariusz": s.scenario(sid)["label"], "id": sid, "status": r.status,
+        rows.append({"scenariusz": sv.scenario_label(p.dataset, sid), "id": sid, "status": r.status,
                      "nowo objęci": int(round(r.new_covered)), "pokrycie [%]": round(100 * r.total_covered_share, 2),
                      "najsłabsza dzielnica [%]": round(100 * r.min_share, 2), "nakład [pkt]": r.effort,
                      "klasa C": r.n_unverified,
@@ -48,8 +50,8 @@ def show(p: sv.Params, sol) -> None:
     st.dataframe(df.drop(columns="id"), hide_index=True, use_container_width=True)
 
     st.markdown("#### Udział mieszkańców w zasięgu w dzielnicach")
-    d = sv.district_table(p.dataset, p.threshold, p.scenario, p.variants, sol).sort_values("udział bazowy [%]")
-    d0 = sv.district_table(p.dataset, p.threshold, "S0_ignoruj", p.variants, sols["S0_ignoruj"]).set_index("dzielnica")
+    d = sv.district_table(p, sol).sort_values("udział bazowy [%]")
+    d0 = sv.district_table(dataclasses.replace(p, scenario="S0_ignoruj"), sols["S0_ignoruj"]).set_index("dzielnica")
     fig = go.Figure()
     fig.add_bar(y=d["dzielnica"], x=d["udział bazowy [%]"], orientation="h", name="sieć bazowa",
                 marker_color="#c9d9ee", hovertemplate="%{y}: %{x:.1f}%<extra>sieć bazowa</extra>")

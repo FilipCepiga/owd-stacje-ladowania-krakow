@@ -11,8 +11,7 @@ import pydeck as pdk
 import streamlit as st
 
 import services as sv
-from views.common import (C_BASE, C_CAND, C_CAND_LINE, C_DIST, C_EXIST, C_NEW, C_REC, fmt_int, fmt_pct, kpi,
-                          legend, status_box)
+from views.common import C_BASE, C_CAND, C_CAND_LINE, C_DIST, C_EXIST, C_NEW, C_REC, fmt_int, legend
 
 # styl MapLibre z samym tłem, przekazany jako data-URL (działa bez dostępu do sieci)
 BLANK_STYLE = "data:application/json;charset=utf-8," + urllib.parse.quote(json.dumps(
@@ -31,7 +30,7 @@ def build_deck(p: sv.Params, sol, layers_on: dict, basemap: bool) -> pdk.Deck:
         layers.append(pdk.Layer("PolygonLayer", id="dzielnice", data=sv.districts_layer(ds), get_polygon="polygon",
                                 stroked=True, filled=False, get_line_color=C_DIST + [200], line_width_min_pixels=1.2,
                                 pickable=False))
-    base, new = sv.covered_cells(ds, p.threshold, p.scenario, p.variants, sol)
+    base, new = sv.covered_cells(p, sol)
     cells = sv.cell_polygons(ds)
     if layers_on["base_cells"]:
         b = cells[base & (cells["pop"] > 0)]
@@ -52,15 +51,19 @@ def build_deck(p: sv.Params, sol, layers_on: dict, basemap: bool) -> pdk.Deck:
                                 get_line_color=[255, 255, 255], stroked=True, line_width_min_pixels=1.5, pickable=True))
     if layers_on["candidates"]:
         c = cand[~cand["rec"]]
-        c = c.assign(tooltip=[f"<b>{html.escape(n)}</b><br/>Kandydat · {t} · klasa {k}<br/>Kliknij, aby zobaczyć kartę"
-                              for n, t, k in zip(c["name"], c["investment_type"], c["screening_class"])])
+        c = c.assign(tooltip=[f"<b>{html.escape(n)}</b><br/>Kandydat · {t} · klasa {k}"
+                              f"{'<br/><b>WYKLUCZONY przez użytkownika</b>' if i in p.exclude else ''}"
+                              f"<br/>Kliknij, aby zobaczyć kartę"
+                              for i, n, t, k in zip(c["cand_id"], c["name"], c["investment_type"], c["screening_class"])])
+        c = c.assign(fill=[[150, 150, 150, 200] if i in p.exclude else C_CAND + [235] for i in c["cand_id"]])
         layers.append(pdk.Layer("ScatterplotLayer", id="kandydaci", data=c, get_position=["lon", "lat"],
-                                get_radius=70, radius_min_pixels=5, radius_max_pixels=11, get_fill_color=C_CAND + [235],
+                                get_radius=70, radius_min_pixels=5, radius_max_pixels=11, get_fill_color="fill",
                                 get_line_color=C_CAND_LINE, stroked=True, line_width_min_pixels=2, pickable=True))
     if layers_on["recommended"]:
         r = cand[cand["rec"]]
-        r = r.assign(tooltip=[f"<b>{html.escape(n)}</b><br/>REKOMENDACJA · {t} · klasa {k}"
-                              for n, t, k in zip(r["name"], r["investment_type"], r["screening_class"])])
+        r = r.assign(tooltip=[f"<b>{html.escape(n)}</b><br/>{'WYMUSZONA przez użytkownika' if i in p.force else 'REKOMENDACJA'}"
+                              f" · {t} · klasa {k}"
+                              for i, n, t, k in zip(r["cand_id"], r["name"], r["investment_type"], r["screening_class"])])
         layers.append(pdk.Layer("ScatterplotLayer", id="rekomendowane", data=r, get_position=["lon", "lat"],
                                 get_radius=110, radius_min_pixels=8, radius_max_pixels=16, get_fill_color=C_REC + [255],
                                 get_line_color=[255, 255, 255], stroked=True, line_width_min_pixels=2.5, pickable=True))
@@ -75,6 +78,13 @@ def build_deck(p: sv.Params, sol, layers_on: dict, basemap: bool) -> pdk.Deck:
                                                             "color": "white"}})
 
 
+def toggle_pick(key: str, other: str, cand_id: str) -> None:
+    """Callback: dodaje/usuwa kandydata z listy wymuszonych lub wykluczonych (widżety panelu bocznego)."""
+    cur = list(st.session_state.get(key, []))
+    st.session_state[key] = [c for c in cur if c != cand_id] if cand_id in cur else cur + [cand_id]
+    st.session_state[other] = [c for c in st.session_state.get(other, []) if c != cand_id]
+
+
 def render_card(p: sv.Params, cand_id: str, sol) -> None:
     ds = p.dataset
     t = sv.candidates_table(ds).set_index("cand_id")
@@ -82,7 +92,7 @@ def render_card(p: sv.Params, cand_id: str, sol) -> None:
         return
     r = t.loc[cand_id]
     c = sv.card(ds, cand_id)
-    gain = sv.marginal_gain(ds, p.threshold, p.scenario, p.variants, cand_id)
+    gain = sv.marginal_gain(p, cand_id)
     in_plan = cand_id in {o.cand_id for o in sol.selected}
     rows = [
         ("Status w planie", "✅ rekomendowany" if in_plan else "nie wybrany"),
@@ -99,6 +109,14 @@ def render_card(p: sv.Params, cand_id: str, sol) -> None:
         ("Źródło", f'{r["source"]} ({r["source_date"]})'),
         ("Uwagi", c.get("uwagi", "")),
     ]
+    forced, excluded = cand_id in st.session_state.get("force_ids", []), cand_id in st.session_state.get("excl_ids", [])
+    b1, b2 = st.columns(2)
+    b1.button("✖ Cofnij wymuszenie" if forced else "📌 Wymuś", key=f"f_{cand_id}", use_container_width=True,
+              on_click=toggle_pick, args=("force_ids", "excl_ids", cand_id), disabled=excluded,
+              help="Model musi uwzględnić tę lokalizację (pozostałe wybiera optymalnie).")
+    b2.button("↩ Przywróć" if excluded else "🚫 Wyklucz", key=f"x_{cand_id}", use_container_width=True,
+              on_click=toggle_pick, args=("excl_ids", "force_ids", cand_id), disabled=forced,
+              help="Model nie może wybrać tej lokalizacji.")
     trs = "".join(f'<tr><td class="k">{html.escape(k)}</td><td>{html.escape(str(v))}</td></tr>' for k, v in rows)
     link = f'<a href="{r["source_url"]}" target="_blank">otwórz źródło</a>' if str(r["source_url"]).startswith("http") else ""
     st.markdown(f'<div class="card"><h4>{html.escape(r["name"])}</h4><table>{trs}</table>'
@@ -109,17 +127,8 @@ def render_card(p: sv.Params, cand_id: str, sol) -> None:
 
 
 def show(p: sv.Params, sol, active_note: str | None) -> None:
-    inst = sv.instance(p.dataset, p.threshold, p.scenario, p.variants)
     if active_note:
         st.info(active_note, icon="📌")
-    status_box(sol)
-    c1, c2, c3, c4, c5 = st.columns(5)
-    kpi(c1, "Nowo objęci mieszkańcy", fmt_int(sol.new_covered), f"próg {p.threshold / 1000:g} km po drogach")
-    kpi(c2, "Mieszkańcy w zasięgu", fmt_pct(sol.total_covered_share),
-        f"sieć bazowa {fmt_pct(inst.base_covered / inst.total_pop)}")
-    kpi(c3, "Najsłabsza dzielnica", fmt_pct(sol.min_share), sol.worst_district)
-    kpi(c4, "Nakład", f"{sol.effort} pkt", f"{len(sol.selected)} z {p.P} inwestycji")
-    kpi(c5, "Bez danych o zasilaniu", str(sol.n_unverified), "wybrane lokalizacje klasy C")
 
     names = {"existing": "Istniejące stacje", "candidates": "Kandydaci", "recommended": "Rekomendowane",
              "districts": "Dzielnice", "new_cells": "Komórki nowo objęte", "base_cells": "Komórki objęte bazowo"}
@@ -164,7 +173,7 @@ def show(p: sv.Params, sol, active_note: str | None) -> None:
     else:
         st.dataframe(t.drop(columns=["lon", "lat"]), hide_index=True, use_container_width=True)
     with st.expander("Widok danych bez mapy (tabela komórek nowo objętych)"):
-        base, new = sv.covered_cells(p.dataset, p.threshold, p.scenario, p.variants, sol)
+        base, new = sv.covered_cells(p, sol)
         P = sv.processed(p.dataset)
         cells = P.cells.loc[new, ["cell_id", "pop", "district_id"]].merge(
             P.districts[["district_id", "district"]], on="district_id")

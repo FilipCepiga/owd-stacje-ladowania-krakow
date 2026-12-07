@@ -26,6 +26,9 @@ CSS = """
   .kpi .l {font-size: .78rem; color: #555; text-transform: none; margin-bottom: .1rem;}
   .kpi .v {font-size: 1.35rem; font-weight: 650; color: #191919; line-height: 1.2;}
   .kpi .d {font-size: .78rem; color: #555;}
+  .kpi .c {font-size: .78rem; color: #555; margin-top: .15rem; font-weight: 600;}
+  .kpi .c.up {color: #0a7a5c;}
+  .kpi .c.down {color: #b3261e;}
   .legend {display:flex; flex-wrap: wrap; gap: .9rem; font-size: .82rem; color: #333; margin: .3rem 0 .4rem 0;}
   .legend span.sw {display:inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: .35rem;
                    vertical-align: -1px; border: 1px solid #555;}
@@ -55,9 +58,12 @@ def header(dataset: str, label: str) -> None:
                    "nie przedstawiają rzeczywistej ludności, stacji ani parkingów.", icon="⚠️")
 
 
-def kpi(col, label: str, value: str, delta: str = "") -> None:
+def kpi(col, label: str, value: str, delta: str = "", change: str = "", good: bool | None = None) -> None:
+    """Karta wskaźnika; ``change`` – zmiana względem poprzedniego przebiegu (zielona = korzystna)."""
+    cls = "" if good is None else ("up" if good else "down")
+    ch = f'<div class="c {cls}">{change}</div>' if change else ""
     col.markdown(f'<div class="kpi"><div class="l">{label}</div><div class="v">{value}</div>'
-                 f'<div class="d">{delta}</div></div>', unsafe_allow_html=True)
+                 f'<div class="d">{delta}</div>{ch}</div>', unsafe_allow_html=True)
 
 
 def legend(items: list[tuple[str, list[int], bool]]) -> None:

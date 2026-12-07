@@ -144,6 +144,54 @@ def main():
         pg.screenshot(path=OUT / "09_bez_podkladu.png")
         log["kroki"].append("mapa bez podkładu: OK")
 
+        # laboratorium: porównanie metod, wrażliwość, historia
+        pg.get_by_role("tab", name="Laboratorium").click()
+        wait_idle(pg, 6)
+        assert pg.locator("text=Porównanie metod dla bieżących parametrów").count() > 0
+        assert pg.locator("text=Wrażliwość na żywo").count() > 0
+        pg.screenshot(path=OUT / "11_laboratorium.png", full_page=True)
+        log["kroki"].append("laboratorium: porównanie metod + wrażliwość: OK")
+
+        # metoda sumy ważonej i zmiana P suwakiem – wskaźnik zmiany względem poprzedniego przebiegu
+        pg.locator("[data-testid='stSidebar']").get_by_text("Suma ważona (MILP)").click()
+        wait_idle(pg, 5)
+        assert pg.locator("text=Waga: nowe pokrycie").count() > 0
+        v0 = pg.locator(".kpi .v").first.inner_text()
+        thumb = pg.locator("[data-testid='stSidebar'] [data-testid='stSlider']").filter(
+            has_text="Liczba nowych inwestycji").locator("input")
+        thumb.focus()
+        pg.keyboard.press("ArrowRight")
+        pg.keyboard.press("ArrowRight")
+        wait_idle(pg, 6)
+        v1 = pg.locator(".kpi .v").first.inner_text()
+        change = pg.locator(".kpi .c").first.inner_text()
+        assert "vs poprzedni" in change or "bez zmian" in change
+        log["kroki"].append(f"suma ważona, P 3->5: nowo objęci {v0} -> {v1} ({change})")
+
+        # przywrócenie pierwszego przebiegu z historii
+        hp = pg.locator("[data-testid='stSelectbox']").filter(has_text="Przebieg")
+        hp.locator("input").click()
+        pg.keyboard.type("nr 1:")
+        pg.keyboard.press("Enter")
+        wait_idle(pg, 2)
+        pg.get_by_role("button", name="Przywróć ustawienia tego przebiegu").click()
+        wait_idle(pg, 6)
+        restored = pg.locator(".kpi .v").first.inner_text()
+        pg.screenshot(path=OUT / "12_historia_przywrocona.png", full_page=True)
+        log["kroki"].append(f"historia: przywrócono przebieg nr 1, nowo objęci {restored}")
+
+        # wymuszenie lokalizacji z karty parkingu
+        pg.get_by_role("tab", name="Mapa i rekomendacja").click()
+        wait_idle(pg, 3)
+        pg.get_by_role("button", name="Wymuś").first.click()
+        wait_idle(pg, 5)
+        assert pg.get_by_role("button", name="Cofnij wymuszenie").count() > 0
+        forced = pg.locator(".kpi .v").first.inner_text()
+        pg.screenshot(path=OUT / "13_wymuszenie.png")
+        log["kroki"].append(f"wymuszenie z karty parkingu: nowo objęci {restored} -> {forced}")
+        pg.get_by_role("button", name="Cofnij wymuszenie").first.click()
+        wait_idle(pg, 4)
+
         # tryb DEMO
         pg.get_by_text("DEMO – dane syntetyczne").first.click()
         wait_idle(pg, 6)

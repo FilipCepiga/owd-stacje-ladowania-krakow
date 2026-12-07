@@ -8,19 +8,19 @@ import streamlit as st
 import services as sv
 
 
-def front_key(p: sv.Params) -> tuple:
-    return (p.dataset, p.threshold, p.scenario, p.P, p.variants)
+front_key = sv.front_key
 
 
 def show(p: sv.Params) -> None:
-    f, runs = sv.front(p.dataset, p.threshold, p.scenario, p.P, p.variants)
+    f, runs = sv.front(p)
     eps = sv.settings(p.dataset)["optimization"]["epsilon"]
     st.markdown("#### Front niezdominowany: nowe pokrycie × najsłabsza dzielnica × nakład")
     st.caption(f"Metoda ε-ograniczeń: max nowego pokrycia przy nakładzie ≤ E (E ∈ {eps['budget_levels']}) i "
                f"udziale każdej dzielnicy ≥ τ ({eps['equity_steps']} progów od wartości bazowej do maksimum "
                f"osiągalnego przy danym E). Remisy rozstrzygane leksykograficznie (pokrycie → min. udział → nakład → "
                f"indeks). Usunięto duplikaty i rozwiązania zdominowane. **Wynik dotyczy przebadanej siatki progów.** "
-               f"Liczba przebiegów: {len(runs)}, punkty frontu: {len(f)}.")
+               f"Liczba przebiegów: {len(runs)}, punkty frontu: {len(f)}. Front uwzględnia bieżący scenariusz, skalę "
+               f"nakładu, wymuszenia i wykluczenia z panelu bocznego (bez limitu nakładu i ε z panelu).")
     if not f:
         st.error("Brak rozwiązań dopuszczalnych dla bieżących ustawień.")
         return

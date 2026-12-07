@@ -154,3 +154,54 @@ def test_epsilon_front_is_nondominated():
                 continue
             assert not (t.new_covered >= s.new_covered and t.min_share >= s.min_share and t.effort <= s.effort
                         and (t.new_covered > s.new_covered or t.min_share > s.min_share or t.effort < s.effort))
+
+
+# --------------------------------------------------------------------------- interaktywne rozszerzenia (GUI)
+def _three_sites():
+    # C0 obejmuje 100 os., C1 60 os., C2 40 os. (rozłączne). Dzielnica 0 ma już 40 os. w zasięgu (20%),
+    # dzielnica 1 – nikogo, więc tylko C2 podnosi minimalny udział.
+    return make_instance([100, 60, 40], [0, 0, 1], [[0], [1], [2]], [opt(0, 10), opt(1, 10), opt(2, 10)],
+                         D=[200, 40], B=[40, 0])
+
+
+def test_forced_site_is_selected_by_milp_and_greedy():
+    inst = _three_sites()
+    assert {o.cand_id for o in op.solve_milp(inst, 1, None).selected} == {"C0"}
+    for sol in (op.solve_milp(inst, 1, None, force=("C2",)), op.solve_greedy(inst, 1, None, force=("C2",))):
+        assert {o.cand_id for o in sol.selected} == {"C2"}
+        assert sol.new_covered == 40
+
+
+def test_forcing_more_sites_than_P_or_unknown_site_is_infeasible():
+    inst = _three_sites()
+    assert op.solve_milp(inst, 1, None, force=("C0", "C1")).status == "infeasible"
+    s = op.solve_milp(inst, 2, None, force=("C9",))
+    assert s.status == "infeasible" and "C9" in s.message
+    assert op.solve_greedy(inst, 1, None, force=("C9",)).status == "infeasible"
+
+
+def test_weighted_sum_extremes():
+    inst = _three_sites()
+    cov = op.solve_weighted(inst, 1, None, w_cov=1, w_eq=0, w_eff=0)
+    assert {o.cand_id for o in cov.selected} == {"C0"}
+    eq = op.solve_weighted(inst, 1, None, w_cov=0.1, w_eq=1, w_eff=0)
+    assert {o.cand_id for o in eq.selected} == {"C2"}       # jedyny poprawia dzielnicę 1
+    cheap = op.solve_weighted(inst, 1, None, w_cov=0.1, w_eq=0, w_eff=1)
+    assert cheap.selected == [] and cheap.status == "optimal"   # kara za nakład przeważa
+
+
+def test_instance_overrides_exclude_and_effort(tmp_demo_settings):
+    from ev_krakow.data import load_processed
+    from ev_krakow.demo import run_demo
+    run_demo(tmp_demo_settings)
+    P = load_processed(tmp_demo_settings)
+    base = P.instance(1500, "S1_naklad")
+    ex = P.instance(1500, "S1_naklad", exclude=("DEMO_P02",))
+    assert all(o.cand_id != "DEMO_P02" for o in ex.options)
+    assert len(ex.options) == len(base.options) - sum(o.cand_id == "DEMO_P02" for o in base.options)
+    eff = P.instance(1500, "S1_naklad", effort={"extension_discount": 0, "connection_by_class": {"A": 0, "B": 0, "C": 0}},
+                     variant_points={"ac2x11": 7})
+    assert {o.effort for o in eff.options} == {7}
+    custom = P.instance(1500, "S1_naklad", scenario={"use_connection_effort": False, "exclude_unverified": True,
+                                                     "max_unverified": 0})
+    assert all(o.cls != "C" for o in custom.options)

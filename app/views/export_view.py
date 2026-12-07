@@ -14,7 +14,12 @@ def show(p: sv.Params, sol, source_note: str) -> None:
     meta = {"zbior_danych": lab, "wygenerowano": dt.datetime.now().isoformat(timespec="seconds"),
             "prog_m": p.threshold, "scenariusz": p.scenario, "P": p.P,
             "budzet_pkt": p.budget if p.budget is not None else "brak", "warianty": list(p.variants),
-            "metoda": sol.method, "status": sol.status, "zrodlo_rozwiazania": source_note,
+            "metoda": sol.method, "status": sol.status,
+            "eps_min_udzial": p.min_share if p.min_share is not None else "brak",
+            "wagi_suma_wazona": list(p.weights) if p.method == "Suma ważona (MILP)" else "nie dotyczy",
+            "skala_nakladu": dict(p.effort_pts) if p.effort_pts else "konfiguracja",
+            "scenariusz_wlasny": list(p.custom_scenario) if p.custom_scenario else "nie dotyczy",
+            "wymuszone": list(p.force), "wykluczone": list(p.exclude), "zrodlo_rozwiazania": source_note,
             "nowo_objeci": round(sol.new_covered), "pokrycie_calkowite": round(sol.total_covered_share, 5),
             "min_udzial_dzielnicy": round(sol.min_share, 5), "najslabsza_dzielnica": sol.worst_district,
             "naklad_pkt": sol.effort, "niezweryfikowane_C": sol.n_unverified}
@@ -24,7 +29,7 @@ def show(p: sv.Params, sol, source_note: str) -> None:
     t.insert(0, "zbior_danych", lab)
     st.dataframe(t, hide_index=True, use_container_width=True)
     m = pd.DataFrame([meta])
-    d = sv.district_table(p.dataset, p.threshold, p.scenario, p.variants, sol)
+    d = sv.district_table(p, sol)
     d.insert(0, "zbior_danych", lab)
     stamp = f"{p.dataset}_{p.scenario}_R{p.threshold}_P{p.P}"
     c1, c2, c3, c4 = st.columns(4)

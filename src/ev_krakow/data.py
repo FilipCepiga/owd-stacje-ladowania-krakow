@@ -1,8 +1,9 @@
 """Wczytywanie przetworzonych danych (wspólne dla CLI, eksperymentów i GUI)."""
 from __future__ import annotations
 
+import copy
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 import geopandas as gpd
@@ -27,12 +28,26 @@ class Processed:
     manifest: dict
     settings: Settings
 
-    def instance(self, threshold_m: float, scenario_id: str, variant_ids: list[str] | None = None) -> Instance:
+    def instance(self, threshold_m: float, scenario_id: str, variant_ids: list[str] | None = None, *,
+                 scenario: dict | None = None, effort: dict | None = None,
+                 variant_points: dict[str, int] | None = None, exclude: tuple[str, ...] = ()) -> Instance:
+        """Instancja modelu. Parametry nazwane nadpisują konfigurację (GUI: scenariusz własny, skala nakładu,
+        wykluczone lokalizacje) bez zmiany plików konfiguracyjnych."""
         s = self.settings
         vids = variant_ids or s["base_variants"]
-        return build_instance(self.cells, self.candidates, self.dist_existing, self.dist_candidates,
-                              self.cards, self.districts, threshold_m, scenario_id, s.scenario(scenario_id),
-                              [s.variant(v) for v in vids], s["effort"])
+        variants = [copy.deepcopy(s.variant(v)) for v in vids]
+        for v in variants:
+            if variant_points and v["id"] in variant_points:
+                v["effort_points"] = int(variant_points[v["id"]])
+        inst = build_instance(self.cells, self.candidates, self.dist_existing, self.dist_candidates,
+                              self.cards, self.districts, threshold_m, scenario_id,
+                              scenario if scenario is not None else s.scenario(scenario_id),
+                              variants, effort if effort is not None else s["effort"])
+        if exclude:
+            ex = set(exclude)
+            opts = [o for o in inst.options if o.cand_id not in ex]
+            inst = replace(inst, options=opts, meta={**inst.meta, "n_options": len(opts), "wykluczone": sorted(ex)})
+        return inst
 
 
 def missing_files(directory: Path) -> list[str]:

@@ -7,9 +7,13 @@
     "porównanie: OK",
     "front -> mapa: OK (rozwiązanie nr 3)",
     "eksport Lokalizacje (CSV): lokalizacje_real_S3_tylko_udokumentowane_R1500_P3.csv (465 B)",
-    "eksport Lokalizacje (GeoJSON): lokalizacje_real_S3_tylko_udokumentowane_R1500_P3.geojson (1695 B)",
+    "eksport Lokalizacje (GeoJSON): lokalizacje_real_S3_tylko_udokumentowane_R1500_P3.geojson (1884 B)",
     "GeoJSON: 2 obiektów, zbiór: REAL – dane rzeczywiste (patrz rejestr danych)",
     "mapa bez podkładu: OK",
+    "laboratorium: porównanie metod + wrażliwość: OK",
+    "suma ważona, P 3->5: nowo objęci 9 825 -> 12 928 (▲ +3 103 vs poprzedni)",
+    "historia: przywrócono przebieg nr 1, nowo objęci 18 868",
+    "wymuszenie z karty parkingu: nowo objęci 18 868 -> 15 950",
     "DEMO: baner widoczny"
   ],
   "wyjatki": []

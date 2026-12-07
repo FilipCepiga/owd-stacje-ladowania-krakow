@@ -24,15 +24,27 @@ from ev_krakow.data import load_processed, missing_files  # noqa: E402
 DATASETS = {"real": ("default", "Dane rzeczywiste – Kraków"), "demo": ("demo", "DEMO – dane syntetyczne")}
 
 
+METHODS = ["MILP (leksykograficzny)", "MILP jednocelowy", "Suma ważona (MILP)", "zachłanny"]
+CUSTOM = "WLASNY"
+
+
 @dataclass(frozen=True)
 class Params:
+    """Pełny, haszowalny opis jednego przebiegu – klucz buforowania i wpis historii."""
     dataset: str
     threshold: int
-    scenario: str
+    scenario: str                      # id scenariusza z konfiguracji albo CUSTOM
     P: int
     budget: float | None
     variants: tuple[str, ...]
     method: str
+    custom_scenario: tuple = ()        # (składnik przyłączeniowy, wyklucz C, limit C | None) dla CUSTOM
+    effort_pts: tuple = ()             # ((klucz, punkty), ...) – nadpisanie skali nakładu; () = konfiguracja
+    exclude: tuple[str, ...] = ()      # lokalizacje wykluczone przez użytkownika
+    force: tuple[str, ...] = ()        # lokalizacje wymuszone przez użytkownika
+    min_share: float | None = None     # ε: wymagany udział każdej dzielnicy (metody MILP)
+    weights: tuple[float, float, float] = (1.0, 0.0, 0.0)   # suma ważona: pokrycie, równość, nakład
+    time_limit: float = 60.0
 
 
 def available_datasets() -> dict[str, bool]:
@@ -52,32 +64,111 @@ def label(dataset: str) -> str:
     return dataset_label(settings(dataset))
 
 
-@st.cache_resource(show_spinner=False)
-def instance(dataset: str, threshold: int, scenario: str, variants: tuple[str, ...]):
-    return processed(dataset).instance(threshold, scenario, list(variants))
+def scenario_cfg(p: Params) -> dict:
+    if p.scenario != CUSTOM:
+        return settings(p.dataset).scenario(p.scenario)
+    conn, excl, lim = p.custom_scenario
+    return {"label": "Scenariusz własny", "use_connection_effort": bool(conn), "exclude_unverified": bool(excl),
+            "max_unverified": 0 if excl else lim,
+            "description": "Ustawiony w panelu bocznym."}
 
 
-def _kw(dataset: str) -> dict:
-    o = settings(dataset)["optimization"]
-    return dict(solver=o["solver"], time_limit=o["time_limit_s"], gap=o["mip_gap"])
+def scenario_label(dataset: str, sid: str) -> str:
+    return "Własny" if sid == CUSTOM else f"{sid.split('_')[0]} · {settings(dataset).scenario(sid)['label']}"
 
 
-@st.cache_resource(show_spinner="Optymalizacja…")
+def default_effort(dataset: str) -> dict:
+    s = settings(dataset)
+    d = {v["id"]: int(v["effort_points"]) for v in s["variants"]}
+    d["rozbudowa"] = int(s["effort"].get("extension_discount", 0))
+    d.update({k: int(v) for k, v in s["effort"]["connection_by_class"].items()})
+    return d
+
+
+def _effort_override(dataset: str, effort_pts: tuple) -> tuple[dict | None, dict | None]:
+    if not effort_pts:
+        return None, None
+    e = dict(effort_pts)
+    vids = {v["id"] for v in settings(dataset)["variants"]}
+    cfg = {"extension_discount": e["rozbudowa"], "connection_by_class": {k: e[k] for k in ("A", "B", "C")}}
+    return cfg, {k: v for k, v in e.items() if k in vids}
+
+
+@st.cache_resource(show_spinner=False, max_entries=64)
+def _instance(dataset, threshold, scenario, custom, variants, effort_pts, exclude):
+    p = Params(dataset, threshold, scenario, 1, None, variants, METHODS[0], custom, effort_pts, exclude)
+    eff, vp = _effort_override(dataset, effort_pts)
+    return processed(dataset).instance(threshold, scenario if scenario != CUSTOM else "S1_naklad", list(variants),
+                                       scenario=scenario_cfg(p), effort=eff, variant_points=vp, exclude=exclude)
+
+
+def instance(p: Params):
+    return _instance(p.dataset, p.threshold, p.scenario, p.custom_scenario, p.variants, p.effort_pts, p.exclude)
+
+
+def _kw(p: Params) -> dict:
+    o = settings(p.dataset)["optimization"]
+    return dict(solver=o["solver"], time_limit=p.time_limit, gap=o["mip_gap"])
+
+
+def run_method(p: Params, method: str):
+    """Jedno rozwiązanie dla parametrów ``p`` wybraną metodą (bez buforowania)."""
+    inst = instance(p)
+    kw = _kw(p)
+    if method == "MILP (leksykograficzny)":
+        return op.solve_milp(inst, p.P, p.budget, min_share=p.min_share, force=p.force, **kw)
+    if method == "MILP jednocelowy":
+        return op.solve_single_objective(inst, p.P, p.budget, min_share=p.min_share, force=p.force, **kw)
+    if method == "Suma ważona (MILP)":
+        w = p.weights
+        return op.solve_weighted(inst, p.P, p.budget, w_cov=w[0], w_eq=w[1], w_eff=w[2], min_share=p.min_share,
+                                 force=p.force, **kw)
+    if method == "enumeracja":
+        return op.solve_enumeration(inst, p.P, p.budget)
+    return op.solve_greedy(inst, p.P, p.budget, force=p.force)
+
+
+@st.cache_resource(show_spinner="Optymalizacja…", max_entries=256)
 def solve(p: Params):
-    inst = instance(p.dataset, p.threshold, p.scenario, p.variants)
-    if p.method == "MILP (leksykograficzny)":
-        return op.solve_milp(inst, p.P, p.budget, **_kw(p.dataset))
-    if p.method == "MILP jednocelowy":
-        return op.solve_single_objective(inst, p.P, p.budget, **_kw(p.dataset))
-    return op.solve_greedy(inst, p.P, p.budget)
+    return run_method(p, p.method)
 
 
-@st.cache_resource(show_spinner="Wyznaczanie frontu metodą ε-ograniczeń…")
-def front(dataset: str, threshold: int, scenario: str, P: int, variants: tuple[str, ...]):
-    inst = instance(dataset, threshold, scenario, variants)
-    eps = settings(dataset)["optimization"]["epsilon"]
-    f, runs = op.epsilon_front(inst, P, eps["budget_levels"], eps["equity_steps"], **_kw(dataset))
-    return f, runs
+def front_key(p: Params) -> tuple:
+    return (p.dataset, p.threshold, p.scenario, p.custom_scenario, p.variants, p.effort_pts, p.exclude, p.force, p.P)
+
+
+@st.cache_resource(show_spinner="Wyznaczanie frontu metodą ε-ograniczeń…", max_entries=32)
+def _front(key: tuple, _p: Params):
+    eps = settings(_p.dataset)["optimization"]["epsilon"]
+    return op.epsilon_front(instance(_p), _p.P, eps["budget_levels"], eps["equity_steps"], force=_p.force, **_kw(_p))
+
+
+def front(p: Params):
+    return _front(front_key(p), p)
+
+
+@st.cache_data(show_spinner="Analiza wrażliwości…", max_entries=64)
+def sweep(p: Params, param: str, values: tuple, methods: tuple[str, ...]) -> pd.DataFrame:
+    """Przelicza model dla kolejnych wartości jednego parametru (pozostałe jak w ``p``)."""
+    import dataclasses
+    rows = []
+    for v in values:
+        if param == "w_eq":
+            q = dataclasses.replace(p, weights=(round(1 - v, 3), v, p.weights[2]))
+        else:
+            q = dataclasses.replace(p, **{param: v})
+        for m in methods:
+            s = solve(dataclasses.replace(q, method=m))
+            rows.append({"wartość": v, "metoda": m, "status": s.status, "nowo objęci": round(s.new_covered),
+                         "min. udział [%]": round(100 * s.min_share, 2) if s.feasible else None,
+                         "nakład [pkt]": s.effort if s.feasible else None, "klasa C": s.n_unverified,
+                         "liczba lokalizacji": len(s.selected), "czas [s]": round(s.runtime_s, 3)})
+    return pd.DataFrame(rows)
+
+
+def metrics(sol) -> dict:
+    return {"nowo objęci": float(sol.new_covered), "pokrycie": float(sol.total_covered_share),
+            "min. udział": float(sol.min_share), "nakład": int(sol.effort), "klasa C": int(sol.n_unverified)}
 
 
 # --------------------------------------------------------------------------- warstwy mapy (WGS84)
@@ -137,20 +228,20 @@ def card(dataset: str, cand_id: str) -> dict:
     return c.loc[cand_id].to_dict() if cand_id in c.index else {}
 
 
-def marginal_gain(dataset: str, threshold: int, scenario: str, variants: tuple[str, ...], cand_id: str) -> float:
+def marginal_gain(p: Params, cand_id: str) -> float:
     """Przyrost pokrycia kandydata względem sieci bazowej (bez innych nowych stacji)."""
-    inst = instance(dataset, threshold, scenario, variants)
+    inst = instance(p)
     j = inst.cand_ids.index(cand_id)
     return float(inst.pop[inst.cand_cover[j]].sum())
 
 
-def covered_cells(dataset: str, threshold: int, scenario: str, variants: tuple[str, ...], sol) -> tuple[np.ndarray, np.ndarray]:
+def covered_cells(p: Params, sol) -> tuple[np.ndarray, np.ndarray]:
     """(maska bazowo objętych, maska nowo objętych) w indeksach cells.parquet."""
-    P = processed(dataset)
-    inst = instance(dataset, threshold, scenario, variants)
+    P = processed(p.dataset)
+    inst = instance(p)
     base = np.zeros(len(P.cells), dtype=bool)
     de = P.dist_existing
-    base[de.loc[de["dist_m"] <= threshold, "cell_idx"].to_numpy()] = True
+    base[de.loc[de["dist_m"] <= p.threshold, "cell_idx"].to_numpy()] = True
     new = np.zeros(len(P.cells), dtype=bool)
     for o in sol.selected:
         new[inst.cell_global[inst.cand_cover[o.cand_idx]]] = True
@@ -168,8 +259,8 @@ def selection_table(dataset: str, sol) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-def district_table(dataset: str, threshold: int, scenario: str, variants: tuple[str, ...], sol) -> pd.DataFrame:
-    inst = instance(dataset, threshold, scenario, variants)
+def district_table(p: Params, sol) -> pd.DataFrame:
+    inst = instance(p)
     return pd.DataFrame({"dzielnica": inst.district_names, "ludność": inst.D.astype(int),
                          "udział bazowy [%]": np.round(100 * inst.B / inst.D, 2),
                          "udział po [%]": np.round(100 * sol.district_share, 2),
