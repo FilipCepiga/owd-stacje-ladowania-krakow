@@ -1,0 +1,167 @@
+% Konspekt: wprowadzenie do aplikacji. Kompilacja: tectonic reports/konspekt/konspekt.tex
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec}
+\usepackage[polish]{babel}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,tabularx,array}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\setlist{itemsep=2pt,topsep=4pt}
+\renewcommand{\arraystretch}{1.15}
+\sloppy
+\input{../tex/generated/makra.tex}
+
+\title{Wielokryterialne rozmieszczenie stacji ładowania pojazdów elektrycznych w~Krakowie\\[4pt]
+\large Konspekt – wprowadzenie do aplikacji}
+\author{Laboratorium „Optymalizacja Wielokryterialna”}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{Wstęp}
+
+\subsection{Problem badawczy}
+
+\paragraph{Cel.}
+Aplikacja wspiera decyzję, \textbf{na których parkingach w~Krakowie zainstalować lub rozbudować $P$ publicznych
+stacji ładowania AC} (wariant bazowy 2×11\,kW). Decyzja ma trzy cele, które się wykluczają:
+\begin{itemize}
+  \item objąć zasięgiem jak najwięcej mieszkańców, którzy dziś nie mają stacji w~pobliżu;
+  \item nie pomijać dzielnic najsłabiej obsłużonych;
+  \item ograniczyć nakład i~ryzyko wyboru miejsc o~nieznanych warunkach przyłączenia do sieci.
+\end{itemize}
+Narzędzie nie wskazuje jednego „najlepszego” planu. Pokazuje decydentowi rozwiązania kompromisowe i~koszt
+przesunięcia się między nimi.
+
+\paragraph{Stan wyjściowy.}
+Istniejąca sieć stacji jest stanem bazowym. Mieszkańca uznajemy za objętego, jeżeli najbliższa stacja jest
+w~odległości $R$ \emph{po sieci drogowej}. Przy $R=1{,}5$\,km sieć bazowa obejmuje już \wPokrycieBazPoltora{}
+mieszkańców, więc zysk liczy się wyłącznie wśród pozostałych.
+
+\paragraph{Zmienne decyzyjne i~zbiór dopuszczalny.}
+Niech $J$ będzie zbiorem kandydatów (parkingów), a~$V_j$ zbiorem dopuszczalnych wariantów stacji na parkingu $j$.
+Decyzją jest wektor binarny $x=(x_{jv})$, gdzie $x_{jv}=1$ oznacza instalację wariantu $v$ na parkingu $j$.
+Zbiór dopuszczalny $X$ tworzą plany spełniające:
+\begin{itemize}
+  \item najwyżej $P$ inwestycji i~najwyżej jeden wariant na parking;
+  \item opcjonalny limit nakładu $E$;
+  \item twardy limit potwierdzonej mocy przyłączeniowej (jeśli jest znany);
+  \item ograniczenia scenariusza energetycznego dotyczące lokalizacji bez danych o~zasilaniu: limit ich liczby albo
+    wykluczenie.
+\end{itemize}
+
+\paragraph{Kryteria.}
+Każdemu planowi $x\in X$ przypisujemy wektor ocen $F(x)=\big(f_1(x),f_2(x),f_3(x)\big)$:
+\begin{align*}
+  f_1(x) &= \textstyle\sum_{i\in I\setminus I^0} a_i\,y_i(x) && \text{nowo objęci} \to \max,\\
+  f_2(x) &= \min_{k\in K}\ \dfrac{\text{mieszkańcy dzielnicy } k \text{ w zasięgu}}{\text{ludność dzielnicy } k}
+         && \text{najsłabsza dzielnica} \to \max,\\
+  f_3(x) &= \textstyle\sum_{j,v} e_{jv}\,x_{jv} && \text{nakład [pkt]} \to \min.
+\end{align*}
+Oznaczenia:
+\begin{itemize}
+  \item $I$ – komórki siatki ludności, $a_i$ – liczba ich mieszkańców;
+  \item $I^0$ – komórki już objęte przez sieć bazową;
+  \item $y_i(x)=1$, gdy komórka $i$ ma w~planie $x$ stację w~odległości $R$;
+  \item $K$ – dzielnice;
+  \item $e_{jv}$ – nakład opcji w~jawnej skali punktowej (to nie są koszty w~złotych).
+\end{itemize}
+Mieszkaniec objęty przez kilka nowych stacji liczy się raz. Pokrycie bazowe nie jest zyskiem.
+
+\paragraph{Problem wielokryterialny.}
+\[
+  \text{„max”}_{x\in X}\ \big(f_1(x),\; f_2(x),\; -f_3(x)\big).
+\]
+Plan $x^\ast$ jest \emph{niezdominowany} (optymalny w~sensie Pareto), jeśli nie istnieje $x\in X$, który jest
+nie gorszy w~każdym kryterium i~lepszy w~co najmniej jednym. Kryteria są sprzeczne. Lokalizacje, które dają
+największy przyrost $f_1$, leżą w~gęsto zaludnionych osiedlach, które są już dość dobrze obsłużone. Z~kolei poprawa
+$f_2$ wymaga inwestycji na peryferiach, które obejmują mało osób. Dla $R=1{,}5$\,km jedna lokalizacja na Wzgórzach
+Krzesławickich podnosi $f_2$ z~3,2\% do 6,1\%, ale zmniejsza $f_1$ o~około 1,2 tys.\ osób. Dlatego
+w~aplikacji wyznaczamy zbiór rozwiązań niezdominowanych metodą $\varepsilon$-ograniczeń \cite{mavrotas2009}.
+Jako uzupełnienie dostępne są: porządek leksykograficzny ($f_1\succ f_2\succ f_3$), suma ważona
+znormalizowanych kryteriów oraz metody odniesienia (MILP jednocelowy, heurystyka zachłanna). Model jest
+wariantem problemu maksymalnego pokrycia (MCLP) \cite{church1974}, rozszerzonym o~kryterium równości
+i~nakładu, podobnie jak w~pracach o~lokalizacji stacji ładowania z~użyciem GIS \cite{soczowka2024,klos2023}.
+
+\paragraph{Niepewność przyłączeniowa.}
+Dla większości parkingów nie wiadomo, czy sieć ma wolną moc. Każdy kandydat dostaje więc klasę screeningu:
+\begin{itemize}
+  \item \textbf{A} – moc potwierdzona;
+  \item \textbf{B} – udokumentowana infrastruktura w~promieniu 100\,m;
+  \item \textbf{C} – brak danych.
+\end{itemize}
+Brak danych nie oznacza zerowej mocy. O~tym, jak traktować lokalizacje klasy C, decyduje jeden z~czterech
+scenariuszy S0–S3, który wybiera użytkownik. Aplikacja nie szacuje mocy w~kW na podstawie odległości od sieci.
+
+\subsection{Baza danych i~zbiór decyzyjny}
+
+\paragraph{Źródła danych.}
+Model zasilają wyłącznie dane publiczne. Szczegółowy rejestr (adresy URL, daty, licencje, pola) znajduje się
+w~pliku \texttt{data/data\_registry.csv}.
+
+\begin{center}\small
+\begin{tabularx}{\textwidth}{>{\raggedright}p{3.6cm}>{\raggedright}X>{\raggedright\arraybackslash}p{3.1cm}}\toprule
+źródło (nazwa) & rola w~modelu & stan \\\midrule
+GUS – Narodowy Spis Powszechny 2021, siatka 250\,m & ludność $a_i$ w~komórkach; podstawa $f_1$ i~$f_2$ & pobrane; stan na 31.03.2021 \\
+OpenStreetMap (ekstrakt Geofabrik, woj.\ małopolskie) & sieć drogowa do odległości $R$; parkingi-kandydaci; stacje istniejące; transformatory (klasa B) & pobrane 06.12.2026, MD5 zweryfikowane \\
+ZTP Kraków – warstwa „P+R Kraków” & 10 parkingów P+R: lokalizacja, pojemność & pobrane \\
+BIP Kraków – opis zamówienia na ładowanie na P+R (zid 592987) & istniejące urządzenia na P+R (rozbudowa, klasa B) & pobrane; przepisane z~PDF \\
+MSIP Kraków – podział na dzielnice (zbiór 1483) & 18 dzielnic; podstawa $f_2$ & pobrane \\
+EIPA (UDT) – ewidencja infrastruktury ładowania & docelowe źródło stacji istniejących & \textbf{nie pozyskano} (wymaga konta) \\
+GESUT (MSIP, zbiór 221) & infrastruktura podziemna & \textbf{niedostępne} (HTTP 522) \\
+TAURON Dystrybucja & procedura przyłączenia (kontekst klasy A) & bez danych w~kW dla parkingów \\
+\bottomrule\end{tabularx}
+\end{center}
+
+\paragraph{Przestrzeń ocen.}
+Ocenę kryteriów liczymy na danych:
+\begin{itemize}
+  \item \wKomorki{} komórek siatki, w~których mieszka \wLudnosc{} osób, w~18 dzielnicach;
+  \item graf drogowy: \wWezlyGlowne{} węzłów i~\wDlugoscSieci{}\,km dróg z~uwzględnieniem jednokierunkowości;
+  \item sieć bazowa: \wStacjeRazem{} lokalizacji stacji (OSM i~BIP).
+\end{itemize}
+Pokrycie bazowe wynosi \wPokrycieBazJeden{}, \wPokrycieBazPoltora{} i~\wPokrycieBazDwa{} mieszkańców przy
+$R=1$, $1{,}5$ i~$2$\,km.
+
+\paragraph{Zbiór decyzyjny.}
+Zbiór kandydatów $J$ liczy \textbf{\wKandydaci{} parkingów}:
+\begin{itemize}
+  \item \wKandydaciPR{} parkingów P+R z~warstwy ZTP, zweryfikowanych urzędowo;
+  \item \wKandydaciOSM{} dużych parkingów publicznych z~OSM. Muszą mieć co najmniej 80 miejsc albo 2500\,m²,
+    a~każda dzielnica ma przynajmniej jednego kandydata. Te parkingi zweryfikowano tylko technicznie.
+\end{itemize}
+
+\begin{center}\small
+\begin{tabular}{lr}\toprule
+cecha zbioru decyzyjnego & wartość \\\midrule
+kandydaci: P+R (ZTP) / parkingi OSM & \wKandydaciPR{} / \wKandydaciOSM \\
+typ inwestycji: rozbudowa / nowa instalacja & \wKandydaciRozbudowa{} / 26 \\
+klasa screeningu: A / B / C & \wKlasaA{} / \wKlasaB{} / \wKlasaC \\
+opcje decyzyjne (wariant 2×11\,kW): S0–S2 / S3 & 40 / 22 \\
+możliwe plany przy $P\le5$: S0–S2 / S3 & 760\,098 / 35\,442 \\
+kandydaci bez przyrostu pokrycia przy $R=1{,}5$\,km & \wZeroPrzyrost{} (w~tym \wZeroPrzyrostRozb{} rozbudów) \\
+\bottomrule\end{tabular}
+\end{center}
+
+Liczba możliwych planów to $\sum_{k=1}^{5}\binom{n}{k}$, gdzie $n$ to liczba dopuszczalnych opcji. Przy
+760 tys.\ kombinacji przegląd zupełny jest jeszcze wykonalny, ale przy zmianie parametrów na żywo potrzebny jest
+dokładny model MILP. Rozwiązuje się on w~setnych częściach sekundy (solver HiGHS). Pełna enumeracja służy tylko do
+weryfikacji na zawężonych instancjach.
+
+\paragraph{Zbiór DEMO.}
+Aplikacja zawiera też syntetyczny zbiór DEMO: 400 komórek, 4 dzielnice i~12 kandydatów. Służy on wyłącznie do
+pokazania funkcji, których dane rzeczywiste nie pozwalają zilustrować (np.\ potwierdzonego limitu mocy, który
+wyklucza wariant 2×22\,kW). Wyniki z~tego zbioru są w~aplikacji wyraźnie oznaczone i~nie opisują Krakowa.
+
+\paragraph{Główne ograniczenia danych.}
+\begin{itemize}
+  \item Bez EIPA sieć bazowa pochodzi z~OSM i~BIP, więc przyrosty pokrycia mogą być zawyżone.
+  \item Żaden kandydat nie ma potwierdzonej mocy (klasa A jest pusta).
+  \item Ludność pochodzi ze spisu z~2021 roku.
+\end{itemize}
+
+\bibliographystyle{unsrt}
+\bibliography{../tex/bibliografia}
+\end{document}

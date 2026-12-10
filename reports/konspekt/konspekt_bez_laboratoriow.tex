@@ -1,0 +1,72 @@
+% Konspekt – propozycja tematu (wersja bez odniesienia do laboratoriów). Kompilacja: tectonic reports/konspekt/konspekt_bez_laboratoriow.tex
+\documentclass[10pt,a4paper]{article}
+\usepackage{fontspec}
+\usepackage[polish]{babel}
+\usepackage[margin=2.1cm,top=1.8cm]{geometry}
+\usepackage{parskip}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,tabularx,array}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\setlist{itemsep=2pt,topsep=4pt}
+\renewcommand{\arraystretch}{1.15}
+\sloppy
+
+\title{\vspace{-1.2cm}Wielokryterialne rozmieszczenie stacji ładowania pojazdów elektrycznych w~Krakowie\\[4pt]
+\large Konspekt projektu – propozycja tematu}
+\author{Laboratorium „Optymalizacja Wielokryterialna”}
+\date{\vspace{-0.8cm}}
+
+\begin{document}
+\maketitle
+
+\section{Wstęp}
+
+\subsection{Problem badawczy}
+Liczba samochodów elektrycznych rośnie, a~publiczne stacje ładowania w~Krakowie są rozmieszczone nierównomiernie.
+Chcemy zbudować narzędzie wspomagające decyzję, \textbf{na których parkingach publicznych w~mieście warto
+zainstalować nowe stacje ładowania AC} (w~tym na parkingach P+R).
+
+Decyzja ta jest z~natury wielokryterialna. Proponujemy trzy kryteria:
+\begin{enumerate}
+  \item \textbf{dostępność} – liczba mieszkańców, którzy dzięki nowym stacjom będą mieli stację w~zadanej
+    odległości dojazdu (maksymalizacja);
+  \item \textbf{równość} – poziom obsługi w~najsłabiej obsłużonej dzielnicy (maksymalizacja);
+  \item \textbf{nakład} – umowny koszt realizacji, uwzględniający także trudność przyłączenia do sieci
+    elektroenergetycznej (minimalizacja).
+\end{enumerate}
+Kryteria są sprzeczne. Lokalizacje w~gęsto zaludnionych osiedlach obejmują najwięcej osób. Poprawa sytuacji
+słabo obsłużonych dzielnic wymaga z~kolei inwestycji na peryferiach. Nie ma więc jednego najlepszego planu.
+
+Formalnie decyzją jest wybór co najwyżej $P$ lokalizacji ze zbioru kandydatów, a~zadanie ma postać
+\[
+  \text{„max”}_{x\in X}\ \big(f_1(x),\ f_2(x),\ -f_3(x)\big),
+\]
+gdzie $X$ to zbiór planów dopuszczalnych (limit liczby inwestycji, opcjonalny limit nakładu). Celem projektu
+jest wyznaczenie \textbf{rozwiązań niezdominowanych (optymalnych w~sensie Pareto)} i~pokazanie decydentowi
+kompromisów między kryteriami. Planujemy model typu problemu maksymalnego pokrycia (MCLP) zapisany jako
+zadanie programowania całkowitoliczbowego. Front Pareto chcemy wyznaczać metodą $\varepsilon$-ograniczeń,
+a~dla porównania użyć prostych metod odniesienia, np.\ sumy ważonej i~heurystyki zachłannej. Wyniki ma
+prezentować aplikacja z~mapą, w~której użytkownik może zmieniać parametry.
+
+\subsection{Baza danych i~zbiór decyzyjny}
+Projekt będzie oparty na publicznych, otwartych źródłach danych:
+
+\begin{center}\small
+\begin{tabularx}{\textwidth}{>{\raggedright}p{5.6cm}>{\raggedright\arraybackslash}X}\toprule
+źródło & zastosowanie \\\midrule
+GUS – Narodowy Spis Powszechny 2021, siatka 250\,m × 250\,m & rozmieszczenie mieszkańców (kryteria 1 i~2) \\
+OpenStreetMap & sieć drogowa (odległość dojazdu), parkingi, istniejące stacje ładowania \\
+ZTP Kraków – parkingi P+R & lokalizacje i~pojemność parkingów P+R \\
+MSIP Kraków – granice dzielnic & przypisanie mieszkańców do dzielnic (kryterium 2) \\
+EIPA (UDT) – ewidencja infrastruktury ładowania & istniejące stacje ładowania \\
+BIP Kraków, dane operatora sieci (TAURON Dystrybucja) & informacje o~istniejących urządzeniach i~warunkach przyłączenia (kryterium 3) \\
+\bottomrule\end{tabularx}
+\end{center}
+
+\textbf{Zbiór decyzyjny} będą tworzyć parkingi-kandydaci, czyli około 25–40 lokalizacji: parkingi P+R oraz
+większe parkingi publiczne w~różnych dzielnicach Krakowa. Dla każdego kandydata rozważamy nową instalację albo
+rozbudowę istniejącej stacji. Wariantem bazowym będzie stacja 2×11\,kW AC. Stan istniejącej sieci ładowania
+przyjmujemy jako punkt wyjścia: liczy się tylko przyrost dostępności. Tam, gdzie brakuje danych o~możliwości
+przyłączenia, planujemy analizę scenariuszową zamiast przyjmowania nieuzasadnionych wartości.
+\end{document}
