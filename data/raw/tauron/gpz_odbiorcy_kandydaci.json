@@ -1,0 +1,494 @@
+{
+ "source": "TAURON Dystrybucja – mapa dostępnych mocy przyłączeniowych",
+ "url": "https://dostepnemoce.tauron-dystrybucja.pl/#mapa",
+ "endpoint": "https://dostepnemoce.tauron-dystrybucja.pl/wp-json/tauron-connector/v1/gpz/resolve",
+ "layer_type": "odbiorcy",
+ "retrieved_utc": "2026-12-14T10:23:42+00:00",
+ "note": "Moc SN na poziomie GPZ (MW), dane orientacyjne operatora; nie jest to moc dostępna w punkcie przyłączenia parkingu.",
+ "points": {
+  "PR_KURDWANOW": {
+   "point": {
+    "lat": 50.0127982139143,
+    "lng": 19.9490354907911
+   },
+   "response": {
+    "data": {
+     "status": "nearest_available",
+     "nearest": {
+      "gpz_id": "1647",
+      "group_id": "143",
+      "distance_m": 1756.24549685137,
+      "name": "Bonarka",
+      "group_name": "Kraków 2",
+      "location": {
+       "lat": 50.0282334,
+       "lng": 19.9542476
+      },
+      "sn_power_current_mw": 6,
+      "is_active": true
+     },
+     "nearest_available": null,
+     "selected": {
+      "gpz_id": "1647",
+      "group_id": "143",
+      "distance_m": 1756.24549685137,
+      "name": "Bonarka",
+      "group_name": "Kraków 2",
+      "location": {
+       "lat": 50.0282334,
+       "lng": 19.9542476
+      },
+      "sn_power_current_mw": 6,
+      "is_active": true
+     }
+    },
+    "meta": {
+     "request_id": "f855b291de2339efa8c200f9610c4eef",
+     "engine_version": "0.4.0",
+     "schema_version": 1,
+     "dataset_version": "7ca46657c51b5d38b8c2aab6b16941bc6b5ad9aaf014a354081540f672216486"
+    }
+   }
+  },
+  "PR_NOWY_BIEZANOW": {
+   "point": {
+    "lat": 50.01535710457149,
+    "lng": 20.0242327229105
+   },
+   "response": {
+    "data": {
+     "status": "nearest_available",
+     "nearest": {
+      "gpz_id": "1649",
+      "group_id": "143",
+      "distance_m": 180.99624139334915,
+      "name": "Bieżanów",
+      "group_name": "Kraków 2",
+      "location": {
+       "lat": 50.0137437,
+       "lng": 20.0238973
+      },
+      "sn_power_current_mw": 9,
+      "is_active": true
+     },
+     "nearest_available": null,
+     "selected": {
+      "gpz_id": "1649",
+      "group_id": "143",
+      "distance_m": 180.99624139334915,
+      "name": "Bieżanów",
+      "group_name": "Kraków 2",
+      "location": {
+       "lat": 50.0137437,
+       "lng": 20.0238973
+      },
+      "sn_power_current_mw": 9,
+      "is_active": true
+     }
+    },
+    "meta": {
+     "request_id": "906932edc7411005668350447798ccae",
+     "engine_version": "0.4.0",
+     "schema_version": 1,
+     "dataset_version": "7ca46657c51b5d38b8c2aab6b16941bc6b5ad9aaf014a354081540f672216486"
+    }
+   }
+  },
+  "PR_MALY_PLASZOW": {
+   "point": {
+    "lat": 50.03885582799341,
+    "lng": 20.0006691841898
+   },
+   "response": {
+    "data": {
+     "status": "nearest_available",
+     "nearest": {
+      "gpz_id": "1656",
+      "group_id": "143",
+      "distance_m": 743.3291860144017,
+      "name": "Płaszów",
+      "group_name": "Kraków 2",
+      "location": {
+       "lat": 50.0345151,
+       "lng": 20.0085844
+      },
+      "sn_power_current_mw": 6,
+      "is_active": true
+     },
+     "nearest_available": null,
+     "selected": {
+      "gpz_id": "1656",
+      "group_id": "143",
+      "distance_m": 743.3291860144017,
+      "name": "Płaszów",
+      "group_name": "Kraków 2",
+      "location": {
+       "lat": 50.0345151,
+       "lng": 20.0085844
+      },
+      "sn_power_current_mw": 6,
+      "is_active": true
+     }
+    },
+    "meta": {
+     "request_id": "ceafc0f945ed86a94e669f389ad8c415",
+     "engine_version": "0.4.0",
+     "schema_version": 1,
+     "dataset_version": "7ca46657c51b5d38b8c2aab6b16941bc6b5ad9aaf014a354081540f672216486"
+    }
+   }
+  },
+  "PR_CZERWONE_MAKI": {
+   "point": {
+    "lat": 50.0186324079317,
+    "lng": 19.8902382139561
+   },
+   "response": {
+    "data": {
+     "status": "nearest_available",
+     "nearest": {
+      "gpz_id": "1650",
+      "group_id": "143",
+      "distance_m": 312.5084900150305,
+      "name": "Kampus",
+      "group_name": "Kraków 2",
+      "location": {
+       "lat": 50.0191975,
+       "lng": 19.8945229
+      },
+      "sn_power_current_mw": 5,
+      "is_active": true
+     },
+     "nearest_available": null,
+     "selected": {
+      "gpz_id": "1650",
+      "group_id": "143",
+      "distance_m": 312.5084900150305,
+      "name": "Kampus",
+      "group_name": "Kraków 2",
+      "location": {
+       "lat": 50.0191975,
+       "lng": 19.8945229
+      },
+      "sn_power_current_mw": 5,
+      "is_active": true
+     }
+    },
+    "meta": {
+     "request_id": "23b09b0f88b0f33b4c73010c33b5bb20",
+     "engine_version": "0.4.0",
+     "schema_version": 1,
+     "dataset_version": "7ca46657c51b5d38b8c2aab6b16941bc6b5ad9aaf014a354081540f672216486"
+    }
+   }
+  },
+  "PR_MYDLNIKI_WAPIENNIK": {
+   "point": {
+    "lat": 50.09090788154721,
+    "lng": 19.8399634267384
+   },
+   "response": {
+    "data": {
+     "status": "nearest_available",
+     "nearest": {
+      "gpz_id": "1646",
+      "group_id": "143",
+      "distance_m": 2974.541788307106,
+      "name": "Balicka",
+      "group_name": "Kraków 2",
+      "location": {
+       "lat": 50.0812446,
+       "lng": 19.8788396
+      },
+      "sn_power_current_mw": 9,
+      "is_active": true
+     },
+     "nearest_available": null,
+     "selected": {
+      "gpz_id": "1646",
+      "group_id": "143",
+      "distance_m": 2974.541788307106,
+      "name": "Balicka",
+      "group_name": "Kraków 2",
+      "location": {
+       "lat": 50.0812446,
+       "lng": 19.8788396
+      },
+      "sn_power_current_mw": 9,
+      "is_active": true
+     }
+    },
+    "meta": {
+     "request_id": "51b14686d2c5048db2194fdad2d95de9",
+     "engine_version": "0.4.0",
+     "schema_version": 1,
+     "dataset_version": "7ca46657c51b5d38b8c2aab6b16941bc6b5ad9aaf014a354081540f672216486"
+    }
+   }
+  },
+  "PR_SWOSZOWICE": {
+   "point": {
+    "lat": 50.000119879049194,
+    "lng": 19.9284226265907
+   },
+   "response": {
+    "data": {
+     "status": "nearest_available",
+     "nearest": {
+      "gpz_id": "1650",
+      "group_id": "143",
+      "distance_m": 3220.0158592217026,
+      "name": "Kampus",
+      "group_name": "Kraków 2",
+      "location": {
+       "lat": 50.0191975,
+       "lng": 19.8945229
+      },
+      "sn_power_current_mw": 5,
+      "is_active": true
+     },
+     "nearest_available": null,
+     "selected": {
+      "gpz_id": "1650",
+      "group_id": "143",
+      "distance_m": 3220.0158592217026,
+      "name": "Kampus",
+      "group_name": "Kraków 2",
+      "location": {
+       "lat": 50.0191975,
+       "lng": 19.8945229
+      },
+      "sn_power_current_mw": 5,
+      "is_active": true
+     }
+    },
+    "meta": {
+     "request_id": "7019a1a1629314f72178b36cb0d20644",
+     "engine_version": "0.4.0",
+     "schema_version": 1,
+     "dataset_version": "7ca46657c51b5d38b8c2aab6b16941bc6b5ad9aaf014a354081540f672216486"
+    }
+   }
+  },
+  "PR_KROWODRZA_GORKA": {
+   "point": {
+    "lat": 50.08904690931399,
+    "lng": 19.9333396653334
+   },
+   "response": {
+    "data": {
+     "status": "nearest_available",
+     "nearest": {
+      "gpz_id": "1657",
+      "group_id": "143",
+      "distance_m": 177.3566771655905,
+      "name": "Prądnik sekcja 1",
+      "group_name": "Kraków 2",
+      "location": {
+       "lat": 50.0874544,
+       "lng": 19.9332006
+      },
+      "sn_power_current_mw": 3,
+      "is_active": true
+     },
+     "nearest_available": null,
+     "selected": {
+      "gpz_id": "1657",
+      "group_id": "143",
+      "distance_m": 177.3566771655905,
+      "name": "Prądnik sekcja 1",
+      "group_name": "Kraków 2",
+      "location": {
+       "lat": 50.0874544,
+       "lng": 19.9332006
+      },
+      "sn_power_current_mw": 3,
+      "is_active": true
+     }
+    },
+    "meta": {
+     "request_id": "f2d60d19dc165ab39a6ac4d8f6c97c68",
+     "engine_version": "0.4.0",
+     "schema_version": 1,
+     "dataset_version": "7ca46657c51b5d38b8c2aab6b16941bc6b5ad9aaf014a354081540f672216486"
+    }
+   }
+  },
+  "PR_PACHONSKIEGO": {
+   "point": {
+    "lat": 50.094186088248605,
+    "lng": 19.930354481308
+   },
+   "response": {
+    "data": {
+     "status": "nearest_available",
+     "nearest": {
+      "gpz_id": "1657",
+      "group_id": "143",
+      "distance_m": 775.578610658817,
+      "name": "Prądnik sekcja 1",
+      "group_name": "Kraków 2",
+      "location": {
+       "lat": 50.0874544,
+       "lng": 19.9332006
+      },
+      "sn_power_current_mw": 3,
+      "is_active": true
+     },
+     "nearest_available": null,
+     "selected": {
+      "gpz_id": "1657",
+      "group_id": "143",
+      "distance_m": 775.578610658817,
+      "name": "Prądnik sekcja 1",
+      "group_name": "Kraków 2",
+      "location": {
+       "lat": 50.0874544,
+       "lng": 19.9332006
+      },
+      "sn_power_current_mw": 3,
+      "is_active": true
+     }
+    },
+    "meta": {
+     "request_id": "5199fe5e1ac8eef9e76375be519dcc40",
+     "engine_version": "0.4.0",
+     "schema_version": 1,
+     "dataset_version": "7ca46657c51b5d38b8c2aab6b16941bc6b5ad9aaf014a354081540f672216486"
+    }
+   }
+  },
+  "PR_GORKA_NARODOWA": {
+   "point": {
+    "lat": 50.1052095267904,
+    "lng": 19.9627258743068
+   },
+   "response": {
+    "data": {
+     "status": "nearest_available",
+     "nearest": {
+      "gpz_id": "1652",
+      "group_id": "143",
+      "distance_m": 1233.2807446546747,
+      "name": "Górka",
+      "group_name": "Kraków 2",
+      "location": {
+       "lat": 50.0941186,
+       "lng": 19.9626137
+      },
+      "sn_power_current_mw": 3,
+      "is_active": true
+     },
+     "nearest_available": null,
+     "selected": {
+      "gpz_id": "1652",
+      "group_id": "143",
+      "distance_m": 1233.2807446546747,
+      "name": "Górka",
+      "group_name": "Kraków 2",
+      "location": {
+       "lat": 50.0941186,
+       "lng": 19.9626137
+      },
+      "sn_power_current_mw": 3,
+      "is_active": true
+     }
+    },
+    "meta": {
+     "request_id": "7d4708b90de73a01455c4efc1da52ca4",
+     "engine_version": "0.4.0",
+     "schema_version": 1,
+     "dataset_version": "7ca46657c51b5d38b8c2aab6b16941bc6b5ad9aaf014a354081540f672216486"
+    }
+   }
+  },
+  "PR_PRADNIK_CZERWONY": {
+   "point": {
+    "lat": 50.0968803261613,
+    "lng": 19.9751724069379
+   },
+   "response": {
+    "data": {
+     "status": "nearest_available",
+     "nearest": {
+      "gpz_id": "1652",
+      "group_id": "143",
+      "distance_m": 947.0184256074866,
+      "name": "Górka",
+      "group_name": "Kraków 2",
+      "location": {
+       "lat": 50.0941186,
+       "lng": 19.9626137
+      },
+      "sn_power_current_mw": 3,
+      "is_active": true
+     },
+     "nearest_available": null,
+     "selected": {
+      "gpz_id": "1652",
+      "group_id": "143",
+      "distance_m": 947.0184256074866,
+      "name": "Górka",
+      "group_name": "Kraków 2",
+      "location": {
+       "lat": 50.0941186,
+       "lng": 19.9626137
+      },
+      "sn_power_current_mw": 3,
+      "is_active": true
+     }
+    },
+    "meta": {
+     "request_id": "db5917f891e11888224e4d2d5698c390",
+     "engine_version": "0.4.0",
+     "schema_version": 1,
+     "dataset_version": "7ca46657c51b5d38b8c2aab6b16941bc6b5ad9aaf014a354081540f672216486"
+    }
+   }
+  },
+  "OSM_w26393442": {
+   "point": {
+    "lat": 50.06857335293904,
+    "lng": 19.94781220411726
+   },
+   "response": {
+    "data": {
+     "status": "nearest_available",
+     "nearest": {
+      "gpz_id": "1627",
+      "group_id": "142",
+      "distance_m": 168.69474049369185,
+      "name": "Krakowskie Centrum Komunikacyjne",
+      "group_name": "Kraków 1",
+      "location": {
+       "lat": 50.0698703,
+       "lng": 19.9490385
+      },
+      "sn_power_current_mw": 9,
+      "is_active": true
+     },
+     "nearest_available": null,
+     "selected": {
+      "gpz_id": "1627",
+      "group_id": "142",
+      "distance_m": 168.69474049369185,
+      "name": "Krakowskie Centrum Komunikacyjne",
+      "group_name": "Kraków 1",
+      "location": {
+       "lat": 50.0698703,
+       "lng": 19.9490385
+      },
+      "sn_power_current_mw": 9,
+      "is_active": true
+     }
+    },
+    "meta": {
+     "request_id": "48151f4919df935146016b20d09ad201",
+     "engine_version": "0.4.0",
+     "schema_version": 1,
+     "dataset_version": "7ca46657c51b5d38b8c2aab6b16941bc6b5ad9aaf014a354081540f672216486"
+    }
+   }
+  }
+ }
+}

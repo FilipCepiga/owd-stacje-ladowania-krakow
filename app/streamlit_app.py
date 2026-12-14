@@ -125,10 +125,10 @@ with st.sidebar:
                    "wspierane – pełniejszy obraz daje front ε-ograniczeń.")
     init("eps_on", False)
     init("eps", 5.0)
-    eps_on = st.toggle("ε: wymagany udział każdej dzielnicy", key="eps_on", disabled=method == "zachłanny",
+    eps_on = st.toggle("ε: wymagany udział każdej dzielnicy", key="eps_on", disabled=method in sv.NO_EPS,
                        help="Ograniczenie: w każdej dzielnicy co najmniej τ mieszkańców w zasięgu (metody MILP).")
     min_share = None
-    if eps_on and method != "zachłanny":
+    if eps_on and method not in sv.NO_EPS:
         min_share = st.slider("τ – minimalny udział [%]", 0.0, 60.0, step=0.1, key="eps") / 100
 
     # ---------------------------------------------------------------- skala nakładu

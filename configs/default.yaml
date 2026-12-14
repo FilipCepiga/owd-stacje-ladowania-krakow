@@ -13,8 +13,8 @@ crs:
 area:
   # bufor wokół granicy Krakowa: graf dróg i istniejące stacje spoza miasta,
   # które mogą obsługiwać mieszkańców obrzeży (>= maks. próg dojazdu)
-  graph_buffer_m: 3000
-  station_buffer_m: 2000
+  graph_buffer_m: 5000
+  station_buffer_m: 5000
   # reguła przypisania komórki do dzielnicy: centroid (jawna i deterministyczna)
   cell_assignment: centroid
 
@@ -30,8 +30,10 @@ network:
   include_snap_distance: true
 
 coverage:
-  thresholds_m: [1000, 1500, 2000]
-  default_threshold_m: 1500
+  # szybkie ładowanie DC: kierowcy dojeżdżają dalej niż do ładowarki AC przy domu/pracy;
+  # 3 km po drogach = założenie modelu (suwak 1–5 km w aplikacji, wrażliwość w raporcie)
+  thresholds_m: [1000, 1500, 2000, 2500, 3000, 3500, 4000, 4500, 5000]
+  default_threshold_m: 3000
 
 candidates:
   target_min: 25
@@ -48,26 +50,30 @@ baseline:
   prefer: eipa
   include_bip_devices: true   # urządzenia z dokumentacji BIP traktowane jako istniejące (status do potwierdzenia w EIPA)
   osm_require_public: true
+  # sieć bazowa = tylko istniejące ładowarki DC (gniazdo CCS / CHAdeMO / Tesla wg OSM);
+  # ładowarki AC (np. wallboxy P+R z BIP) nie konkurują z szybkim ładowaniem, ale nadal
+  # wyznaczają typ inwestycji „rozbudowa” (istniejące przyłącze na parkingu)
+  dc_only: true
 
 variants:
-  # konfiguracje AC (jedna porównywalna konfiguracja w wariancie podstawowym)
-  - id: ac2x11
-    label: "2 × 11 kW AC"
-    power_kw: 22
-    effort_points: 10
-  - id: ac2x22
-    label: "2 × 22 kW AC"
-    power_kw: 44
-    effort_points: 13
-base_variants: [ac2x11]
+  # szybkie ładowarki DC (AC 11/22 kW są już standardem w domach i na nowych osiedlach)
+  - id: dc50
+    label: "DC 50 kW"
+    power_kw: 50
+    effort_points: 20
+  - id: dc100
+    label: "DC 100 kW"
+    power_kw: 100
+    effort_points: 28
+base_variants: [dc100]
 
 effort:
   # jawna skala nakładu (punkty) – NIE są to koszty w zł; patrz docs/metodologia.md
-  extension_discount: -3        # rozbudowa parkingu z istniejącymi urządzeniami (istniejące zasilanie/okablowanie)
+  extension_discount: -2        # parking z istniejącymi ładowarkami (przyłącze, okablowanie, zgody)
   connection_by_class:
-    A: 1        # potwierdzona dodatkowa moc wystarczająca dla wariantu
-    B: 3        # udokumentowana infrastruktura w otoczeniu
-    C: 5        # brak danych przyłączeniowych (wartość scenariuszowa)
+    A: 2        # potwierdzona dodatkowa moc wystarczająca dla wariantu
+    B: 5        # infrastruktura udokumentowana w otoczeniu i wolna moc w najbliższym GPZ (TAURON)
+    C: 10       # brak udokumentowanej infrastruktury albo GPZ bez wolnej mocy (wartość scenariuszowa)
 
 energy_scenarios:
   S0_ignoruj:
@@ -90,7 +96,7 @@ energy_scenarios:
     exclude_unverified: false
   S3_tylko_udokumentowane:
     label: "Tylko lokalizacje z udokumentowaną infrastrukturą"
-    description: "Jak S1 oraz wykluczenie lokalizacji klasy C."
+    description: "Jak S1 oraz wykluczenie lokalizacji klasy C (bez udokumentowanej infrastruktury albo z GPZ bez wolnej mocy)."
     use_connection_effort: true
     max_unverified: 0
     exclude_unverified: true
@@ -99,24 +105,39 @@ screening:
   # promień, w którym udokumentowana infrastruktura (np. transformator/stacja SN/nN w OSM,
   # istniejące przyłącze ładowarek wg BIP) liczy się jako "w otoczeniu" (klasa B)
   infra_radius_m: 100
+  # mapa dostępnych mocy TAURON Dystrybucja: wolna moc SN dla odbiorców w GPZ (poziom 110 kV/SN, MW);
+  # parking przypisany do najbliższego GPZ w linii prostej (ta sama reguła co mapa operatora).
+  # GPZ z 0 MW -> klasa C. Moc GPZ NIE jest przeliczana na kW dostępne na parkingu.
+  tauron_file: tauron/gpz_malopolskie_odbiorcy_2026.json
+  gpz_min_mw: 0
 
 optimization:
   solver: HiGHS          # darmowy (MIT); zapasowo PULP_CBC_CMD
   time_limit_s: 60
   mip_gap: 0.0
   epsilon:
-    budget_levels: [10, 20, 30, 40, 50, 60, 75]
+    budget_levels: [25, 50, 75, 100, 125, 150, 200]
     equity_steps: 12
 
 experiments:
   investments: [1, 3, 5]
-  thresholds_m: [1000, 1500, 2000]
-  budgets: [30, 50, null]       # null = bez limitu nakładu (tylko limit liczby inwestycji)
+  thresholds_m: [1500, 3000, 5000]
+  budgets: [60, 100, null]       # null = bez limitu nakładu (tylko limit liczby inwestycji)
   scenarios: [S0_ignoruj, S1_naklad, S2_limit_niezweryfikowanych, S3_tylko_udokumentowane]
-  # 2×22 kW tylko gdy dane odróżniają warianty (karty klasy A z potwierdzoną mocą);
+  # DC 100 vs 50 kW różnicuje się w danych dopiero przy kartach klasy A (potwierdzona moc);
   # w danych rzeczywistych brak takich kart -> analiza wariantu mocy tylko w DEMO
   variant_sensitivity: false
-  front_threshold_m: 1500
+  front_threshold_m: 3000
   front_investments: 5
   front_scenarios: [S0_ignoruj, S1_naklad, S2_limit_niezweryfikowanych, S3_tylko_udokumentowane]
   enumeration_top_candidates: 12
+
+mcda:
+  # metody rankingowe (punkt odniesienia z zajęć): każda lokalizacja oceniana osobno na kryteriach
+  # g1 przyrost pokrycia, g2 najsłabsza dzielnica, g3 nakład – plan = P najlepszych pozycji rankingu
+  topsis_weights: [0.5, 0.3, 0.2]
+  # UTA*: PRZYKŁADOWY ranking referencyjny decydenta (od najlepszej), do zastąpienia ocenami rzeczywistego
+  # decydenta. Uzasadnienie przykładu: udokumentowana sieć i duży przyrost > poprawa najsłabszej dzielnicy
+  # > duży przyrost bez udokumentowanej sieci > mały przyrost.
+  uta_reference: [PR_NOWY_BIEZANOW, OSM_w1210390148, OSM_w1184847975, PR_SWOSZOWICE, OSM_w55987822, PR_MALY_PLASZOW]
+  uta_segments: 3

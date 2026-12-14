@@ -61,10 +61,10 @@ def test_greedy_can_be_suboptimal_and_is_flagged():
 
 
 def test_one_variant_per_parking():
-    o = [opt(0, effort=10, variant="ac2x11"), opt(0, effort=13, variant="ac2x22", kw=44.0)]
+    o = [opt(0, effort=20, variant="dc50"), opt(0, effort=28, variant="dc100", kw=100.0)]
     inst = make_instance([100], [0], [[0]], o)
     s = op.solve_milp(inst, 5, None)
-    assert len(s.selected) == 1 and s.selected[0].variant == "ac2x11"   # tańszy przy tym samym pokryciu
+    assert len(s.selected) == 1 and s.selected[0].variant == "dc50"   # tańszy przy tym samym pokryciu
 
 
 def test_unverified_limit_and_exclusion():
@@ -200,8 +200,33 @@ def test_instance_overrides_exclude_and_effort(tmp_demo_settings):
     assert all(o.cand_id != "DEMO_P02" for o in ex.options)
     assert len(ex.options) == len(base.options) - sum(o.cand_id == "DEMO_P02" for o in base.options)
     eff = P.instance(1500, "S1_naklad", effort={"extension_discount": 0, "connection_by_class": {"A": 0, "B": 0, "C": 0}},
-                     variant_points={"ac2x11": 7})
+                     variant_points={"dc100": 7})
     assert {o.effort for o in eff.options} == {7}
     custom = P.instance(1500, "S1_naklad", scenario={"use_connection_effort": False, "exclude_unverified": True,
                                                      "max_unverified": 0})
     assert all(o.cls != "C" for o in custom.options)
+
+
+# --------------------------------------------------------------------------- MCDA (TOPSIS, UTA)
+def test_topsis_and_uta_basics():
+    import numpy as np
+    from ev_krakow import mcda
+    X = np.array([[10, 0.5, 20], [5, 0.2, 10], [10, 0.5, 30], [0, 0.0, 40]], dtype=float)
+    c = mcda.topsis(X, (1, 1, 1))
+    assert c[0] > c[2] > c[3]                        # przy równych g1, g2 tańsza wygrywa; najgorsza na końcu
+    assert 0 <= c.min() and c.max() <= 1
+    u, info = mcda.uta(X, [0, 1, 3])
+    assert u[0] > u[1] > u[3] and info["blad_dopasowania"] < 1e-6   # ranking referencyjny odtworzony
+    assert abs(sum(info["wagi_kryteriow"]) - 1) < 1e-6
+
+
+def test_ranking_ignores_overlap_and_dominance():
+    """Dwie lokalizacje o największym przyroście obsługują tych samych mieszkańców: ranking wybiera obie,
+    model zbioru wybiera uzupełniające się – i dominuje plan z rankingu."""
+    from ev_krakow import mcda
+    inst = make_instance([100, 100, 100, 60], [0, 0, 0, 1], [[0, 1, 2], [0, 1, 2], [3]], [opt(0), opt(1), opt(2)])
+    r = mcda.solve_topsis(inst, 2, None, (1, 0, 0))
+    m = op.solve_milp(inst, 2, None)
+    assert r.new_covered == 300 and m.new_covered == 360
+    d = op.solve_milp(inst, 2, float(r.effort), min_share=r.min_share)
+    assert d.new_covered > r.new_covered

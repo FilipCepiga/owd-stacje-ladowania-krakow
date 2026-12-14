@@ -58,7 +58,8 @@ def cmd_solve(a) -> None:
     from .data import load_processed
     s = _settings(a.config)
     P = load_processed(s)
-    inst = P.instance(a.threshold, a.scenario, a.variants.split(",") if a.variants else None)
+    thr = a.threshold if a.threshold is not None else s["coverage"]["default_threshold_m"]
+    inst = P.instance(thr, a.scenario, a.variants.split(",") if a.variants else None)
     kw = dict(solver=s["optimization"]["solver"], time_limit=s["optimization"]["time_limit_s"])
     if a.method == "milp":
         sol = op.solve_milp(inst, a.P, a.budget, min_share=a.min_share, **kw)
@@ -108,12 +109,12 @@ def main(argv=None) -> None:
 
     s = sub.add_parser("solve", help="pojedyncze rozwiązanie")
     s.add_argument("--config", default="default")
-    s.add_argument("--threshold", type=float, default=1500)
+    s.add_argument("--threshold", type=float, default=None, help="m; domyślnie coverage.default_threshold_m")
     s.add_argument("--scenario", default="S1_naklad")
     s.add_argument("--P", type=int, default=3)
     s.add_argument("--budget", type=float, default=None)
     s.add_argument("--min-share", type=float, default=None)
-    s.add_argument("--variants", default=None, help="np. ac2x11,ac2x22")
+    s.add_argument("--variants", default=None, help="np. dc50,dc100")
     s.add_argument("--method", choices=["milp", "single", "greedy", "enum"], default="milp")
     s.set_defaults(fn=cmd_solve)
 

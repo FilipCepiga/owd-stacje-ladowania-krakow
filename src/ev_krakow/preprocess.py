@@ -27,8 +27,8 @@ from . import network as net
 from . import screening as scr
 from .config import NO_DATA, Settings, dataset_label
 
-GESUT_NOTE = ("GESUT (MSIP, WMS) – warstwa przeglądowa do weryfikacji w QGIS; "
-              "podczas pozyskania (2026-12-07) usługa zwracała błąd 522.")
+GESUT_NOTE = ("Sieć lokalna nN/SN: GESUT dostępny do podglądu w Geoportalu (KIUT, GUGiK); w modelu nie "
+              "inwentaryzowany automatycznie – do weryfikacji przed inwestycją razem z warunkami przyłączenia.")
 
 
 class Manifest:
@@ -59,6 +59,7 @@ def _osm_cache(settings: Settings, bbox_wgs84) -> dict:
     stamp = cache / "osm_source.json"
     names = ["road_nodes", "road_edges", "charging", "parking", "parking_entrances", "power"]
     if stamp.exists() and json.loads(stamp.read_text())["pbf"] == pbf.name and \
+            [round(v, 5) for v in json.loads(stamp.read_text()).get("bbox", [])] == [round(v, 5) for v in bbox_wgs84] and \
             all((cache / f"osm_{n}.parquet").exists() for n in names):
         out = {}
         for n in names:
@@ -156,8 +157,14 @@ def run_preprocess(settings: Settings) -> dict:
         osm["charging"], eipa, bip, pr, sbuf, crs, settings["baseline"]["include_bip_devices"])
     osm_date = _osm_date(osm["pbf"])
     ztp_date = "2026-01-30 (dataLastEditDate warstwy); pobrano 2026-12-07"
+    # typ inwestycji („rozbudowa”) – względem WSZYSTKICH istniejących ładowarek (AC i DC)
     cand, crep = cand_mod.build_candidates(pr, osm["parking"], bip, baseline, city, districts, crs,
                                            settings["candidates"], osm_date, ztp_date)
+    n_all = len(baseline)
+    if settings["baseline"].get("dc_only"):
+        baseline = baseline[baseline["dc"]].reset_index(drop=True)
+    brep["siec_bazowa"] = (f"tylko DC: {len(baseline)} z {n_all} lokalizacji"
+                           if settings["baseline"].get("dc_only") else f"wszystkie: {n_all}")
     man.stage(4, "deduplikacja; stacje vs punkty", {**brep, **crep,
               "stacje_z_znana_liczba_punktow": int(baseline["n_points_known"].notna().sum()),
               "suma_znanych_punktow": float(baseline["n_points_known"].sum())},
@@ -173,19 +180,23 @@ def run_preprocess(settings: Settings) -> dict:
     manual_path = raw / "manual/karty_parkingow.csv"
     manual = scr.load_cards(manual_path) if manual_path.exists() else None
     scr.write_template(raw / "manual/karty_parkingow_szablon.csv")
+    sc = settings["screening"]
+    gpz = scr.load_tauron_gpz(raw / sc["tauron_file"], crs) if sc.get("tauron_file") and \
+        (raw / sc["tauron_file"]).exists() else None
     sources = {"osm_pbf": osm["pbf"], "eipa": eipa_rep,
+               "tauron": gpz.attrs["source"] if gpz is not None else "brak pliku – screening bez GPZ",
                "gus": "NSP2021_TOT_GRID250m (ATOM GUS, aktualizacja 2026-01-26)",
                "msip_dzielnice": "Dzielnice_SHP.zip (wygenerowano 2025-12-05)",
                "ztp": ztp_date, "bip": "zid=592987, PDF 2025-07-07"}
     return run_core(settings, man, cells, districts, baseline, cand, osm["road_nodes"], osm["road_edges"],
-                    power, manual, GESUT_NOTE, sources)
+                    power, manual, GESUT_NOTE, sources, gpz=gpz)
 
 
 
 def run_core(settings: Settings, man: "Manifest", cells: gpd.GeoDataFrame, districts: gpd.GeoDataFrame,
              baseline: gpd.GeoDataFrame, cand: gpd.GeoDataFrame, road_nodes: pd.DataFrame,
              road_edges: pd.DataFrame, power: pd.DataFrame, manual: pd.DataFrame | None,
-             gesut_note: str, sources: dict) -> dict:
+             gesut_note: str, sources: dict, gpz: pd.DataFrame | None = None) -> dict:
     """Etapy 5–8 wspólne dla danych rzeczywistych i wariantu demo."""
     crs = settings["crs"]["work"]
     out_dir = settings.processed_dir
@@ -245,11 +256,15 @@ def run_core(settings: Settings, man: "Manifest", cells: gpd.GeoDataFrame, distr
     dc.to_parquet(out_dir / "dist_candidates.parquet")
     man.stage(7, "macierz odległości po drogach", {
         "pary_komorka_stacja": len(de), "pary_komorka_kandydat": len(dc), "max_prog_m": rmax,
-        "kandydaci_bez_zadnej_komorki_w_2km": int(len(cand) - dc["site_idx"].nunique())},
+        f"kandydaci_bez_zadnej_komorki_w_{rmax / 1000:g}km": int(len(cand) - dc["site_idx"].nunique())},
         notes="Zapis rzadki (parquet): tylko pary z odległością <= maks. progu.")
 
     # ------------------------------------------------------------------ screening
-    cards = scr.build_screening(cand, power, manual, settings["screening"]["infra_radius_m"], gesut_note)
+    cards = scr.build_screening(cand, power, manual, settings["screening"]["infra_radius_m"], gesut_note,
+                                gpz=gpz, gpz_min_mw=float(settings["screening"].get("gpz_min_mw", 0)))
+    if gpz is not None:
+        man.data["tauron_gpz"] = {"plik": settings["screening"]["tauron_file"], "gpz": len(gpz),
+                                  "kandydaci_GPZ_bez_wolnej_mocy": int(cards["gpz_bez_wolnej_mocy"].sum())}
     cand = cand.merge(cards[["parking_id", "screening_class", "confirmed_kw"]],
                       left_on="cand_id", right_on="parking_id", how="left").drop(columns="parking_id")
 

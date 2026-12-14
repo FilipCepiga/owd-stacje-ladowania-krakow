@@ -77,6 +77,8 @@ def legend(items: list[tuple[str, list[int], bool]]) -> None:
 def status_box(sol) -> None:
     if sol.status == "optimal":
         st.success(f"{sol.message} · czas {sol.runtime_s:.2f} s", icon="✅")
+    elif sol.status == "feasible" and sol.method in ("TOPSIS", "UTA"):
+        st.info(sol.message)
     elif sol.status == "feasible":
         st.warning(sol.message, icon="⏱️")
     elif sol.method == "zachłanny":

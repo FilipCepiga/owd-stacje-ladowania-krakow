@@ -44,6 +44,10 @@ def main() -> None:
     summ = json.loads((EX / "podsumowanie.json").read_text(encoding="utf-8"))
     cands = pd.read_parquet(ROOT / "data/processed/real/candidates.parquet")
     cards = pd.read_csv(ROOT / "data/processed/real/screening_cards.csv")
+    gpz_meta = json.loads((ROOT / "data/raw/tauron/gpz_malopolskie_odbiorcy_2026.json").read_text(encoding="utf-8"))
+    gpz = pd.json_normalize(gpz_meta["matches"])
+    gpz_k = gpz[gpz["group_name"].isin(["Kraków 1", "Kraków 2"])]
+    mc = pd.read_csv(EX / "porownanie_mcda.csv")
 
     # ---------------------------------------------------------------- makra
     mac = {
@@ -70,8 +74,18 @@ def main() -> None:
         "ParyStacje": n(st[7]["pary_komorka_stacja"]), "ParyKandydaci": n(st[7]["pary_komorka_kandydat"]),
         "PokrycieBazJeden": pct(st[8]["pokrycie_bazowe_1000m"]), "PokrycieBazPoltora": pct(st[8]["pokrycie_bazowe_1500m"]),
         "PokrycieBazDwa": pct(st[8]["pokrycie_bazowe_2000m"]),
-        "ZeroPrzyrost": n(st[8]["kandydaci_z_zerowym_przyrostem_1500m"]),
-        "ZeroPrzyrostRozb": n(st[8]["rozbudowy_z_zerowym_przyrostem_1500m"]),
+        "PokrycieBazTrzy": pct(st[8]["pokrycie_bazowe_3000m"]), "PokrycieBazPiec": pct(st[8]["pokrycie_bazowe_5000m"]),
+        "ZeroPrzyrost": n(st[8]["kandydaci_z_zerowym_przyrostem_3000m"]),
+        "ZeroPrzyrostRozb": n(st[8]["rozbudowy_z_zerowym_przyrostem_3000m"]),
+        "StacjeDC": n(st[4]["stacje_DC_w_obszarze"]),
+        "GPZMalopolska": n(len(gpz)), "GPZZero": n(int((gpz["value_mw"] <= 0).sum())),
+        "GPZKrakow": n(len(gpz_k)), "GPZKrakowZero": n(int((gpz_k["value_mw"] <= 0).sum())),
+        "GPZDataPobrania": gpz_meta["retrieved_utc"][:10],
+        "KandydaciGPZZero": n(int(cards["gpz_bez_wolnej_mocy"].fillna(False).astype(bool).sum())),
+        "MCDAPlany": n(summ["mcda_planow"]), "MCDAZdominowane": n(summ["mcda_zdominowanych"]),
+        "MCDAMediana": n(summ["mcda_mediana_przewagi_milp_proc"], 1) + "\\%",
+        "MCDAMax": n(mc["przewaga_milp_proc"].max(), 1) + "\\%",
+        "UTABlad": n(mc["uta_blad_dopasowania"].max(), 3),
         "PrzebiegiSiatki": n(summ["liczba_przebiegow_siatki"]), "PunktyFrontu": n(summ["punkty_frontu"]),
         "PrzebiegiEps": n(summ["przebiegi_epsilon"]), "CzasCalkowity": n(summ["czas_calkowity_s"], 1),
         "CzasMax": n(g["czas_s"].max(), 3), "DataEksperymentu": summ["wykonano"][:10],
@@ -102,9 +116,9 @@ def main() -> None:
 
     # ---------------------------------------------------------------- budżet
     rows = []
-    bb = m[(m["prog_m"] == 1500) & (m["P"] == 5)]
+    bb = m[(m["prog_m"] == 3000) & (m["P"] == 5)]
     for sc in SC:
-        for E in ["30", "50", "brak"]:
+        for E in ["60", "100", "brak"]:
             r = bb[(bb["scenariusz"] == sc) & (bb["budzet"].astype(str) == E)].iloc[0]
             rows.append(f"{SC[sc]} & {E} & {r.liczba_wybranych} & {n(r.nowo_objeci)} & {r.naklad_pkt} & "
                         f"{r.niezweryfikowane_C} & {pct(r.min_udzial_dzielnicy, 1)}\\\\")
@@ -113,7 +127,7 @@ def main() -> None:
 
     # ---------------------------------------------------------------- wpływ energetyki: zmiany planu
     c = pd.read_csv(EX / "porownanie_energetyczne.csv")
-    c = c[(c["prog_m"] == 1500) & (c["budzet"] == "brak")]
+    c = c[(c["prog_m"] == 3000) & (c["budzet"] == "brak")]
     nm = cands.set_index("cand_id")["name"]
     rows = []
     for _, r in c.iterrows():
@@ -148,7 +162,7 @@ def main() -> None:
     rows = []
     for sc in ["S1_naklad", "S3_tylko_udokumentowane"]:
         for r in fr[fr["scenariusz"] == sc].itertuples():
-            names = "; ".join(esc(nm[x.split("[")[0]]) for x in str(r.wybrane).split(";") if x)
+            names = "; ".join(esc(nm[x.split("[")[0]]) for x in str(r.wybrane).split(";") if x and x != "nan") or "(brak inwestycji)"
             rows.append(f"{SC[sc]} & {r.naklad_pkt} & {n(r.nowo_objeci)} & {pct(r.min_udzial_dzielnicy, 1)} & "
                         f"{r.niezweryfikowane_C} & {names}\\\\")
     write("tab_front.tex", "\\begin{tabularx}{\\textwidth}{lrrrrX}\\toprule\nscen. & nakład & nowo objęci & min. dzielnica & C & "
@@ -161,12 +175,49 @@ def main() -> None:
           "nakład enum. & zgodne\\\\\\midrule\n" + "\n".join(rows) + "\n\\bottomrule\\end{tabular}\n")
 
     # ---------------------------------------------------------------- kandydaci (lista)
-    cc = cands.merge(cards[["parking_id", "infrastruktura_typ"]], left_on="cand_id", right_on="parking_id", how="left")
+    cc = cands.merge(cards[["parking_id", "infrastruktura_typ", "gpz_nazwa", "gpz_wolna_moc_sn_mw"]],
+                     left_on="cand_id", right_on="parking_id", how="left")
     rows = [f"{esc(r.name)} & {esc(r.district)} & {esc(r.investment_type)} & {r.screening_class} & "
-            f"{'' if pd.isna(r.capacity) else int(r.capacity)} & {esc(str(r.kind).split('(')[0].strip())}\\\\"
+            f"{'' if pd.isna(r.capacity) else int(r.capacity)} & {esc(str(r.gpz_nazwa).split('(')[0].strip())} & "
+            f"{n(r.gpz_wolna_moc_sn_mw, 0 if float(r.gpz_wolna_moc_sn_mw).is_integer() else 1)}\\\\"
             for r in cc.itertuples()]
-    write("tab_kandydaci.tex", "\\begin{longtable}{>{\\raggedright}p{5.4cm}>{\\raggedright}p{2.9cm}>{\\raggedright}p{2.1cm}lr>{\\raggedright\\arraybackslash}p{1.9cm}}\\toprule\nparking & dzielnica & typ & kl. & "
-          "miejsca & źródło\\\\\\midrule\\endhead\n" + "\n".join(rows) + "\n\\bottomrule\\end{longtable}\n")
+    write("tab_kandydaci.tex", "\\begin{longtable}{>{\\raggedright}p{4.6cm}>{\\raggedright}p{2.6cm}>{\\raggedright}p{1.9cm}lr>{\\raggedright}p{2.2cm}r}\\toprule\nparking & dzielnica & typ & kl. & "
+          "miejsca & GPZ & MW\\\\\\midrule\\endhead\n" + "\n".join(rows) + "\n\\bottomrule\\end{longtable}\n")
+
+    # ---------------------------------------------------------------- GPZ przypisane kandydatom
+    gg2 = cards.groupby(["gpz_nazwa", "gpz_wolna_moc_sn_mw"]).agg(
+        k=("parking_id", "size"), b=("screening_class", lambda x: int((x == "B").sum())),
+        dmin=("gpz_odleglosc_m", "min"), dmax=("gpz_odleglosc_m", "max")).reset_index()
+    gg2 = gg2.sort_values(["gpz_wolna_moc_sn_mw", "gpz_nazwa"])
+    rows = [f"{esc(r.gpz_nazwa)} & {n(r.gpz_wolna_moc_sn_mw, 0)} & {r.k} & {r.b} & {n(r.dmin / 1000, 1)}–{n(r.dmax / 1000, 1)}\\\\"
+            for r in gg2.itertuples()]
+    write("tab_gpz.tex", "\\begin{tabular}{lrrrr}\\toprule\nGPZ (TAURON) & wolna moc SN [MW] & kand. & kl.~B & odl. [km]"
+          "\\\\\\midrule\n" + "\n".join(rows) + "\n\\bottomrule\\end{tabular}\n")
+
+    # ---------------------------------------------------------------- TOPSIS / UTA a MILP (3 km)
+    rows = []
+    for sc in ["S1_naklad", "S3_tylko_udokumentowane"]:
+        rows.append(f"\\midrule\\multicolumn{{8}}{{l}}{{\\textbf{{{SC[sc]}}}}}\\\\")
+        for P in range(1, 7):
+            t = mc[(mc["prog_m"] == 3000) & (mc["scenariusz"] == sc) & (mc["P"] == P)].set_index("metoda")
+            r0 = t.iloc[0]
+            cells = []
+            for meth in ["TOPSIS", "UTA"]:
+                r = t.loc[meth]
+                mark = f"+{n(r.przewaga_milp_proc, 1)}\\%" if r.zdominowany else "nzd."
+                cells.append(f"{n(r.nowo_objeci)} ({pct(r.min_udzial, 1)}) & {mark}")
+            rows.append(f"{P} & {n(r0.milp_lex_nowo_objeci)} ({pct(r0.milp_lex_min_udzial, 1)}) & " + " & ".join(cells) + "\\\\")
+    write("tab_mcda.tex", "\\begin{tabular}{rrrrrr}\\toprule\n$P$ & MILP leks. & TOPSIS & dominacja & UTA & dominacja\\\\\n"
+          + "\n".join(rows).replace("multicolumn{8}", "multicolumn{6}") + "\n\\bottomrule\\end{tabular}\n")
+
+    # podsumowanie dominacji dla wszystkich progów
+    mcd = mc.assign(pd_=mc["przewaga_milp_proc"].where(mc["zdominowany"].astype(bool)))
+    agg = mcd.groupby(["prog_m", "metoda"]).agg(nn=("zdominowany", "size"), d=("zdominowany", "sum"),
+                                                 med=("pd_", "median"), mx=("przewaga_milp_proc", "max")).reset_index()
+    rows = [f"{n(r.prog_m / 1000, 1 if r.prog_m % 1000 else 0)} km & {r.metoda} & {int(r.d)}/{r.nn} & {n(r.med, 1)}\\% & {n(r.mx, 1)}\\%\\\\"
+            for r in agg.itertuples()]
+    write("tab_mcda_zbiorczo.tex", "\\begin{tabular}{llrrr}\\toprule\npróg & metoda & zdominowane & mediana przewagi & maks.\\\\\\midrule\n"
+          + "\n".join(rows) + "\n\\bottomrule\\end{tabular}\n")
 
     # ---------------------------------------------------------------- DEMO: wariant mocy
     v = EXD / "wrazliwosc_wariant_mocy.csv"

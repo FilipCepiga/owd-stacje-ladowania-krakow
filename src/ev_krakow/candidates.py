@@ -38,6 +38,22 @@ def _nearest(xy_a: np.ndarray, xy_b: np.ndarray) -> tuple[np.ndarray, np.ndarray
     return i, d
 
 
+DC_SOCKETS = ["socket:type2_combo", "socket:chademo", "socket:tesla_supercharger"]
+
+
+def _dc_flag(g: pd.DataFrame) -> pd.Series:
+    """Ładowarka DC = co najmniej jedno gniazdo CCS / CHAdeMO / Tesla SC (OSM) albo moc punktu > 22 kW (EIPA).
+    Moc w kW rzadko jest w OSM – flaga opiera się na typie gniazda."""
+    out = pd.Series(False, index=g.index)
+    for c in DC_SOCKETS:
+        if c in g.columns:
+            n = pd.to_numeric(g[c], errors="coerce")
+            out |= n.fillna(0) > 0
+    if "max_power_kw" in g.columns:
+        out |= pd.to_numeric(g["max_power_kw"], errors="coerce").fillna(0) > 22
+    return out
+
+
 def build_baseline_stations(osm_charging: gpd.GeoDataFrame, eipa: gpd.GeoDataFrame | None,
                             bip: pd.DataFrame, pr: gpd.GeoDataFrame, area_buffer: gpd.GeoSeries,
                             crs: str, include_bip: bool, match_m: float = 150.0
@@ -73,6 +89,7 @@ def build_baseline_stations(osm_charging: gpd.GeoDataFrame, eipa: gpd.GeoDataFra
         g = g.drop(index=list(drop)).reset_index(drop=True)
         g["n_stations"] = 1
         g["n_points_known"] = g["capacity"].map(parse_capacity)  # capacity = liczba pojazdów jednocześnie
+        g["dc"] = _dc_flag(g)
         g["status"] = NO_DATA
         g["source"] = "OpenStreetMap (amenity=charging_station)"
         g["station_uid"] = "osm_" + g["osm_id"].astype(str)
@@ -95,7 +112,7 @@ def build_baseline_stations(osm_charging: gpd.GeoDataFrame, eipa: gpd.GeoDataFra
                 j = d.idxmin()
                 base.loc[j, "bip_match"] = f"P+R {r.parking_name_bip}: {r.liczba_stacji_bip} stacji (BIP)"
                 continue
-            rows.append({"geometry": pt, "name": f"P+R {r.parking_name_bip} (BIP)",
+            rows.append({"geometry": pt, "name": f"P+R {r.parking_name_bip} (BIP)", "dc": False,
                          "n_stations": int(r.liczba_stacji_bip),
                          "n_points_known": float(r.punkty_wnioskowane) if not np.isnan(r.punkty_wnioskowane) else np.nan,
                          "status": "brak danych (dokument zamówienia 2025-07; do zestawienia z EIPA)",
@@ -109,7 +126,11 @@ def build_baseline_stations(osm_charging: gpd.GeoDataFrame, eipa: gpd.GeoDataFra
     base = base.reset_index(drop=True)
     base["x"] = base.geometry.x
     base["y"] = base.geometry.y
-    cols = ["station_uid", "name", "source", "n_stations", "n_points_known", "status", "x", "y", "geometry"]
+    if "dc" not in base.columns:
+        base["dc"] = _dc_flag(base)
+    base["dc"] = base["dc"].fillna(False).astype(bool)
+    rep["stacje_DC_w_obszarze"] = int(base["dc"].sum())
+    cols = ["station_uid", "name", "source", "n_stations", "n_points_known", "status", "dc", "x", "y", "geometry"]
     for c in ["operator", "capacity", "access", "bip_match"]:
         if c in base.columns:
             cols.append(c)

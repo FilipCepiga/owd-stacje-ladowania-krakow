@@ -17,6 +17,7 @@ import streamlit as st
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
+from ev_krakow import mcda  # noqa: E402
 from ev_krakow import optimize as op  # noqa: E402
 from ev_krakow.config import NO_DATA, dataset_label, load_settings  # noqa: E402
 from ev_krakow.data import load_processed, missing_files  # noqa: E402
@@ -24,7 +25,12 @@ from ev_krakow.data import load_processed, missing_files  # noqa: E402
 DATASETS = {"real": ("default", "Dane rzeczywiste – Kraków"), "demo": ("demo", "DEMO – dane syntetyczne")}
 
 
-METHODS = ["MILP (leksykograficzny)", "MILP jednocelowy", "Suma ważona (MILP)", "zachłanny"]
+TOPSIS = "TOPSIS (ranking)"
+UTA = "UTA (ranking)"
+RANKING = (TOPSIS, UTA)
+METHODS = ["MILP (leksykograficzny)", "MILP jednocelowy", "Suma ważona (MILP)", "zachłanny", TOPSIS, UTA]
+#: metody bez ograniczenia ε (min. udział dzielnicy)
+NO_EPS = ("zachłanny", TOPSIS, UTA)
 CUSTOM = "WLASNY"
 
 
@@ -125,7 +131,29 @@ def run_method(p: Params, method: str):
                                  force=p.force, **kw)
     if method == "enumeracja":
         return op.solve_enumeration(inst, p.P, p.budget)
+    mc = settings(p.dataset)["mcda"]
+    if method == TOPSIS:
+        # wagi z panelu (wspólne z sumą ważoną), a gdy panel ich nie ustawia – z konfiguracji
+        w = p.weights if tuple(p.weights) != (1.0, 0.0, 0.0) else tuple(mc["topsis_weights"])
+        return mcda.solve_topsis(inst, p.P, p.budget, w, force=p.force)
+    if method == UTA:
+        return mcda.solve_uta(inst, p.P, p.budget, list(mc["uta_reference"]), force=p.force,
+                              segments=int(mc.get("uta_segments", 3)))
     return op.solve_greedy(inst, p.P, p.budget, force=p.force)
+
+
+def dominance(p: Params, sol) -> dict:
+    """Test dominacji planu (np. z rankingu TOPSIS/UTA): MILP z tym samym P, nakładem ≤ planu i najsłabszą
+    dzielnicą ≥ planu. Jeżeli MILP obejmuje więcej mieszkańców, plan jest zdominowany (Pareto)."""
+    if not sol.feasible or not sol.selected:
+        return {"tested": False}
+    inst = instance(p)
+    d = op.solve_milp(inst, p.P, float(sol.effort), min_share=sol.min_share - 1e-9, force=p.force, **_kw(p))
+    gain = d.new_covered - sol.new_covered if d.feasible else 0.0
+    return {"tested": True, "dominated": bool(d.feasible and gain > 0.5), "milp_new_covered": float(d.new_covered),
+            "milp_min_share": float(d.min_share), "milp_effort": int(d.effort), "gain": float(gain),
+            "gain_pct": float(gain / sol.new_covered) if sol.new_covered else None,
+            "milp_selected": [o.cand_id for o in d.selected]}
 
 
 @st.cache_resource(show_spinner="Optymalizacja…", max_entries=256)
@@ -172,6 +200,22 @@ def metrics(sol) -> dict:
 
 
 # --------------------------------------------------------------------------- warstwy mapy (WGS84)
+@st.cache_data(show_spinner=False)
+def gpz_points(dataset: str) -> list[dict]:
+    """GPZ z mapy dostępnych mocy TAURON w otoczeniu miasta (wolna moc SN dla odbiorców, MW)."""
+    s = settings(dataset)
+    f = s["screening"].get("tauron_file")
+    if not f or not (s.raw_dir / f).exists():
+        return []
+    from ev_krakow.screening import load_tauron_gpz
+    g = load_tauron_gpz(s.raw_dir / f, s["crs"]["work"])
+    b = processed(dataset).districts.to_crs(4326).total_bounds
+    m = g["lng"].between(b[0] - 0.05, b[2] + 0.05) & g["lat"].between(b[1] - 0.03, b[3] + 0.03)
+    return [{"name": r.name, "code": r.gpz_code, "mw": r.mw, "lon": r.lng, "lat": r.lat, "group": r.group}
+            for r in g[m].itertuples()]
+
+
+
 @st.cache_data(show_spinner=False)
 def districts_layer(dataset: str) -> list[dict]:
     d = processed(dataset).districts.to_crs(4326)
