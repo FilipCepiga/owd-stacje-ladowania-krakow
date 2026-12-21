@@ -1,0 +1,37 @@
+zbior_danych,prog_m,scenariusz,P,metoda,sklad,wybrane,nowo_objeci,min_udzial,naklad_pkt,plan_jak_grupa,tau_top15_z_grupa
+REAL – dane rzeczywiste (patrz rejestr danych),3000,S1_naklad,3,ELECTRE III,grupa,PR_NOWY_BIEZANOW;PR_SWOSZOWICE;OSM_w1541067281,15724,0.00261,93,True,1.0
+REAL – dane rzeczywiste (patrz rejestr danych),3000,S1_naklad,3,ELECTRE III,tylko MIASTO,OSM_w29359028;OSM_w1184847975;PR_NOWY_BIEZANOW,34407,0.00261,107,False,0.644
+REAL – dane rzeczywiste (patrz rejestr danych),3000,S1_naklad,3,ELECTRE III,tylko OSD,PR_NOWY_BIEZANOW;PR_SWOSZOWICE;OSM_w1541067281,15724,0.00261,93,True,0.495
+REAL – dane rzeczywiste (patrz rejestr danych),3000,S1_naklad,3,ELECTRE III,tylko DZIELNICE,PR_NOWY_BIEZANOW;OSM_w1086613261;OSM_w1210390148,13060,0.18686,97,False,0.378
+REAL – dane rzeczywiste (patrz rejestr danych),3000,S1_naklad,3,ELECTRE III,tylko CPO,PR_NOWY_BIEZANOW;PR_SWOSZOWICE;PR_GORKA_NARODOWA,17814,0.00261,93,False,0.821
+REAL – dane rzeczywiste (patrz rejestr danych),3000,S1_naklad,3,ELECTRE III,bez MIASTO,PR_NOWY_BIEZANOW;PR_SWOSZOWICE;OSM_w1541067281,15724,0.00261,93,True,0.81
+REAL – dane rzeczywiste (patrz rejestr danych),3000,S1_naklad,3,ELECTRE III,bez OSD,PR_NOWY_BIEZANOW;PR_SWOSZOWICE;OSM_w1541067281,15724,0.00261,93,True,0.636
+REAL – dane rzeczywiste (patrz rejestr danych),3000,S1_naklad,3,ELECTRE III,bez DZIELNICE,PR_NOWY_BIEZANOW;PR_SWOSZOWICE;OSM_w1541067281,15724,0.00261,93,True,0.912
+REAL – dane rzeczywiste (patrz rejestr danych),3000,S1_naklad,3,ELECTRE III,bez CPO,PR_NOWY_BIEZANOW;PR_SWOSZOWICE;OSM_w1541067281,15724,0.00261,93,True,0.89
+REAL – dane rzeczywiste (patrz rejestr danych),3000,S1_naklad,3,RSM,grupa,OSM_w1210390148;PR_NOWY_BIEZANOW;PR_SWOSZOWICE,15575,0.16544,95,True,1.0
+REAL – dane rzeczywiste (patrz rejestr danych),3000,S1_naklad,3,RSM,tylko MIASTO,OSM_w1210390148;PR_NOWY_BIEZANOW;OSM_w29359028,32572,0.16544,102,False,0.924
+REAL – dane rzeczywiste (patrz rejestr danych),3000,S1_naklad,3,RSM,tylko OSD,OSM_w1210390148;PR_NOWY_BIEZANOW;PR_SWOSZOWICE,15575,0.16544,95,True,0.641
+REAL – dane rzeczywiste (patrz rejestr danych),3000,S1_naklad,3,RSM,tylko DZIELNICE,OSM_w1210390148;PR_NOWY_BIEZANOW;OSM_w29359028,32572,0.16544,102,False,0.641
+REAL – dane rzeczywiste (patrz rejestr danych),3000,S1_naklad,3,RSM,tylko CPO,OSM_w1210390148;PR_NOWY_BIEZANOW;PR_SWOSZOWICE,15575,0.16544,95,True,0.818
+REAL – dane rzeczywiste (patrz rejestr danych),3000,S1_naklad,3,RSM,bez MIASTO,OSM_w1210390148;PR_NOWY_BIEZANOW;PR_SWOSZOWICE,15575,0.16544,95,True,0.912
+REAL – dane rzeczywiste (patrz rejestr danych),3000,S1_naklad,3,RSM,bez OSD,OSM_w1210390148;PR_NOWY_BIEZANOW;PR_SWOSZOWICE,15575,0.16544,95,True,1.0
+REAL – dane rzeczywiste (patrz rejestr danych),3000,S1_naklad,3,RSM,bez DZIELNICE,OSM_w1210390148;PR_NOWY_BIEZANOW;PR_SWOSZOWICE,15575,0.16544,95,True,0.886
+REAL – dane rzeczywiste (patrz rejestr danych),3000,S1_naklad,3,RSM,bez CPO,OSM_w1210390148;PR_NOWY_BIEZANOW;PR_SWOSZOWICE,15575,0.16544,95,True,0.905
+REAL – dane rzeczywiste (patrz rejestr danych),3000,S3_tylko_udokumentowane,3,ELECTRE III,grupa,PR_NOWY_BIEZANOW;PR_SWOSZOWICE;OSM_w107380107,18921,0.01055,95,True,1.0
+REAL – dane rzeczywiste (patrz rejestr danych),3000,S3_tylko_udokumentowane,3,ELECTRE III,tylko MIASTO,PR_NOWY_BIEZANOW;OSM_w107380107;PR_SWOSZOWICE,18921,0.01055,95,True,0.758
+REAL – dane rzeczywiste (patrz rejestr danych),3000,S3_tylko_udokumentowane,3,ELECTRE III,tylko OSD,PR_NOWY_BIEZANOW;PR_SWOSZOWICE;OSM_w1541067281,15724,0.00261,93,False,0.295
+REAL – dane rzeczywiste (patrz rejestr danych),3000,S3_tylko_udokumentowane,3,ELECTRE III,tylko DZIELNICE,PR_NOWY_BIEZANOW;PR_SWOSZOWICE;OSM_w1086613261,14795,0.02403,95,False,0.606
+REAL – dane rzeczywiste (patrz rejestr danych),3000,S3_tylko_udokumentowane,3,ELECTRE III,tylko CPO,PR_NOWY_BIEZANOW;PR_SWOSZOWICE;PR_GORKA_NARODOWA,17814,0.00261,93,False,0.802
+REAL – dane rzeczywiste (patrz rejestr danych),3000,S3_tylko_udokumentowane,3,ELECTRE III,bez MIASTO,PR_NOWY_BIEZANOW;PR_SWOSZOWICE;OSM_w1541067281,15724,0.00261,93,False,0.81
+REAL – dane rzeczywiste (patrz rejestr danych),3000,S3_tylko_udokumentowane,3,ELECTRE III,bez OSD,PR_NOWY_BIEZANOW;PR_GORKA_NARODOWA;PR_SWOSZOWICE,17814,0.00261,93,False,0.692
+REAL – dane rzeczywiste (patrz rejestr danych),3000,S3_tylko_udokumentowane,3,ELECTRE III,bez DZIELNICE,PR_NOWY_BIEZANOW;PR_SWOSZOWICE;OSM_w1541067281,15724,0.00261,93,False,0.934
+REAL – dane rzeczywiste (patrz rejestr danych),3000,S3_tylko_udokumentowane,3,ELECTRE III,bez CPO,PR_NOWY_BIEZANOW;PR_SWOSZOWICE;OSM_w1541067281,15724,0.00261,93,False,0.848
+REAL – dane rzeczywiste (patrz rejestr danych),3000,S3_tylko_udokumentowane,3,RSM,grupa,PR_NOWY_BIEZANOW;PR_SWOSZOWICE;OSM_w1541067281,15724,0.00261,93,True,1.0
+REAL – dane rzeczywiste (patrz rejestr danych),3000,S3_tylko_udokumentowane,3,RSM,tylko MIASTO,PR_NOWY_BIEZANOW;PR_SWOSZOWICE;PR_GORKA_NARODOWA,17814,0.00261,93,False,0.943
+REAL – dane rzeczywiste (patrz rejestr danych),3000,S3_tylko_udokumentowane,3,RSM,tylko OSD,PR_NOWY_BIEZANOW;PR_SWOSZOWICE;OSM_w1541067281,15724,0.00261,93,True,0.924
+REAL – dane rzeczywiste (patrz rejestr danych),3000,S3_tylko_udokumentowane,3,RSM,tylko DZIELNICE,PR_NOWY_BIEZANOW;PR_SWOSZOWICE;OSM_w1541067281,15724,0.00261,93,True,0.89
+REAL – dane rzeczywiste (patrz rejestr danych),3000,S3_tylko_udokumentowane,3,RSM,tylko CPO,PR_NOWY_BIEZANOW;PR_SWOSZOWICE;OSM_w1541067281,15724,0.00261,93,True,0.943
+REAL – dane rzeczywiste (patrz rejestr danych),3000,S3_tylko_udokumentowane,3,RSM,bez MIASTO,PR_NOWY_BIEZANOW;PR_SWOSZOWICE;OSM_w1541067281,15724,0.00261,93,True,0.962
+REAL – dane rzeczywiste (patrz rejestr danych),3000,S3_tylko_udokumentowane,3,RSM,bez OSD,PR_NOWY_BIEZANOW;PR_SWOSZOWICE;OSM_w1541067281,15724,0.00261,93,True,0.981
+REAL – dane rzeczywiste (patrz rejestr danych),3000,S3_tylko_udokumentowane,3,RSM,bez DZIELNICE,PR_NOWY_BIEZANOW;PR_SWOSZOWICE;OSM_w1541067281,15724,0.00261,93,True,1.0
+REAL – dane rzeczywiste (patrz rejestr danych),3000,S3_tylko_udokumentowane,3,RSM,bez CPO,PR_NOWY_BIEZANOW;PR_SWOSZOWICE;OSM_w1541067281,15724,0.00261,93,True,1.0

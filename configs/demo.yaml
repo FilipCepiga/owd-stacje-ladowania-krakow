@@ -7,7 +7,7 @@ paths:
   figures: reports/figures/demo
 optimization:
   epsilon:
-    budget_levels: [10, 20, 30, 40, 50]
+    budget_levels: [30, 60, 90, 120, 150]
     equity_steps: 8
 experiments:
   variant_sensitivity: true

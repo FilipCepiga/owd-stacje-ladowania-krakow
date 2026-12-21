@@ -1,6 +1,6 @@
 {
   "zbior_danych": "DEMO – dane syntetyczne, nie przedstawiają rzeczywistości",
-  "wykonano": "2026-12-07T11:17:09",
+  "wykonano": "2026-12-21T10:45:38",
   "python": "3.11.5",
   "pulp": "3.3.2",
   "solver": "HiGHS",
@@ -8,9 +8,13 @@
   "statusy_siatki": {
     "optimal": 324
   },
-  "punkty_frontu": 50,
-  "przebiegi_epsilon": 159,
+  "punkty_frontu": 17,
+  "przebiegi_epsilon": 180,
   "enumeracja_zgodna": true,
+  "mcda_planow": 144,
+  "mcda_zdominowanych": 74,
+  "mcda_mediana_przewagi_milp_proc": 2.9,
+  "eksperci_plan_jak_grupa": "36/36",
   "wykresy": [
     "reports/figures/demo/pokrycie_vs_P.png",
     "reports/figures/demo/pokrycie_dzielnic.png",
@@ -18,8 +22,9 @@
     "reports/figures/demo/front_rownosc.png",
     "reports/figures/demo/czestotliwosc_wyboru.png",
     "reports/figures/demo/scenariusze_energetyczne.png",
-    "reports/figures/demo/wariant_mocy.png"
+    "reports/figures/demo/wariant_mocy.png",
+    "reports/figures/demo/mcda_vs_milp.png"
   ],
-  "czas_calkowity_s": 17.6,
+  "czas_calkowity_s": 16.4,
   "uwaga": "Front Pareto dotyczy przebadanej siatki progów (nakład × min. udział dzielnicy)."
 }

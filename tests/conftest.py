@@ -24,7 +24,7 @@ def make_instance(pop, district, covers, options, D=None, B=None, scenario=None,
                        opts, names or [f"D{k}" for k in range(K)], np.asarray(D, float), np.asarray(B, float))
 
 
-def opt(j, effort=10, cls="B", inv="nowa instalacja", variant="ac2x11", kw=22.0):
+def opt(j, effort=10, cls="B", inv="nowa instalacja", variant="dc50", kw=50.0):
     return (j, f"C{j}", variant, effort, kw, cls, inv)
 
 

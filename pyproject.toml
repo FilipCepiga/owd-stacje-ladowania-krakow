@@ -15,6 +15,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+desktop = ["pywebview>=5.0"]
 dev = ["pytest>=7", "networkx>=3.2", "playwright>=1.45"]
 
 [project.scripts]

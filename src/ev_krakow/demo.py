@@ -89,8 +89,8 @@ def generate(settings: Settings, seed: int = 42) -> dict:
     # kandydaci: 12 parkingów z różnymi klasami informacji przyłączeniowej
     cspec = [  # (kolumna, wiersz, typ, klasa docelowa, potwierdzona moc kW)
         (4.02, 15.0, "rozbudowa", "B", None),   # 5 m od istniejącej stacji (ten sam węzeł) -> brak przyrostu
-        (14, 5, "nowa instalacja", "A", 50),
-        (15, 7, "nowa instalacja", "A", 22),     # 2x22 kW niedopuszczalne
+        (14, 5, "nowa instalacja", "A", 120),
+        (15, 7, "nowa instalacja", "A", 60),     # DC 100 kW niedopuszczalne
         (12, 3, "nowa instalacja", "C", None),
         (17, 4, "nowa instalacja", "B", None),
         (9, 6, "nowa instalacja", "C", None),

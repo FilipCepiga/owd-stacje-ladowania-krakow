@@ -1,0 +1,25 @@
+zbior_danych,rok,prog_m,scenariusz,P,klasa_B,klasa_C,status,nowo_objeci,min_udzial,naklad_pkt,wybrane_C,wybrane
+REAL – dane rzeczywiste (patrz rejestr danych),2026,3000,S1_naklad,3,41,11,optimal,38146,0.01055,109,2,OSM_w107380107;OSM_w1184847975;OSM_w29359028
+REAL – dane rzeczywiste (patrz rejestr danych),2026,3000,S1_naklad,5,41,11,optimal,49220,0.01055,171,2,PR_SWOSZOWICE;PR_GORKA_NARODOWA;OSM_w107380107;OSM_w1184847975;OSM_w29359028
+REAL – dane rzeczywiste (patrz rejestr danych),2026,3000,S3_tylko_udokumentowane,3,41,11,optimal,19425,0.01055,95,0,PR_NOWY_BIEZANOW;PR_GORKA_NARODOWA;OSM_w107380107
+REAL – dane rzeczywiste (patrz rejestr danych),2026,3000,S3_tylko_udokumentowane,5,41,11,optimal,28751,0.01055,159,0,PR_NOWY_BIEZANOW;PR_SWOSZOWICE;PR_GORKA_NARODOWA;OSM_w107380107;OSM_r6089547
+REAL – dane rzeczywiste (patrz rejestr danych),2027,3000,S1_naklad,3,41,11,optimal,38146,0.01055,109,2,OSM_w107380107;OSM_w1184847975;OSM_w29359028
+REAL – dane rzeczywiste (patrz rejestr danych),2027,3000,S1_naklad,5,41,11,optimal,49220,0.01055,171,2,PR_SWOSZOWICE;PR_GORKA_NARODOWA;OSM_w107380107;OSM_w1184847975;OSM_w29359028
+REAL – dane rzeczywiste (patrz rejestr danych),2027,3000,S3_tylko_udokumentowane,3,41,11,optimal,19425,0.01055,95,0,PR_NOWY_BIEZANOW;PR_GORKA_NARODOWA;OSM_w107380107
+REAL – dane rzeczywiste (patrz rejestr danych),2027,3000,S3_tylko_udokumentowane,5,41,11,optimal,28751,0.01055,159,0,PR_NOWY_BIEZANOW;PR_SWOSZOWICE;PR_GORKA_NARODOWA;OSM_w107380107;OSM_r6089547
+REAL – dane rzeczywiste (patrz rejestr danych),2028,3000,S1_naklad,3,44,8,optimal,38146,0.01055,104,1,OSM_w107380107;OSM_w1184847975;OSM_w29359028
+REAL – dane rzeczywiste (patrz rejestr danych),2028,3000,S1_naklad,5,44,8,optimal,49220,0.01055,166,1,PR_SWOSZOWICE;PR_GORKA_NARODOWA;OSM_w107380107;OSM_w1184847975;OSM_w29359028
+REAL – dane rzeczywiste (patrz rejestr danych),2028,3000,S3_tylko_udokumentowane,3,44,8,optimal,35918,0.01055,97,0,PR_NOWY_BIEZANOW;OSM_w107380107;OSM_w29359028
+REAL – dane rzeczywiste (patrz rejestr danych),2028,3000,S3_tylko_udokumentowane,5,44,8,optimal,46992,0.01055,159,0,PR_NOWY_BIEZANOW;PR_SWOSZOWICE;PR_GORKA_NARODOWA;OSM_w107380107;OSM_w29359028
+REAL – dane rzeczywiste (patrz rejestr danych),2029,3000,S1_naklad,3,44,8,optimal,38146,0.01055,104,1,OSM_w107380107;OSM_w1184847975;OSM_w29359028
+REAL – dane rzeczywiste (patrz rejestr danych),2029,3000,S1_naklad,5,44,8,optimal,49220,0.01055,166,1,PR_SWOSZOWICE;PR_GORKA_NARODOWA;OSM_w107380107;OSM_w1184847975;OSM_w29359028
+REAL – dane rzeczywiste (patrz rejestr danych),2029,3000,S3_tylko_udokumentowane,3,44,8,optimal,35918,0.01055,97,0,PR_NOWY_BIEZANOW;OSM_w107380107;OSM_w29359028
+REAL – dane rzeczywiste (patrz rejestr danych),2029,3000,S3_tylko_udokumentowane,5,44,8,optimal,46992,0.01055,159,0,PR_NOWY_BIEZANOW;PR_SWOSZOWICE;PR_GORKA_NARODOWA;OSM_w107380107;OSM_w29359028
+REAL – dane rzeczywiste (patrz rejestr danych),2030,3000,S1_naklad,3,48,4,optimal,38146,0.01055,99,0,OSM_w107380107;OSM_w1184847975;OSM_w29359028
+REAL – dane rzeczywiste (patrz rejestr danych),2030,3000,S1_naklad,5,48,4,optimal,49220,0.01055,161,0,PR_SWOSZOWICE;PR_GORKA_NARODOWA;OSM_w107380107;OSM_w1184847975;OSM_w29359028
+REAL – dane rzeczywiste (patrz rejestr danych),2030,3000,S3_tylko_udokumentowane,3,48,4,optimal,38146,0.01055,99,0,OSM_w107380107;OSM_w1184847975;OSM_w29359028
+REAL – dane rzeczywiste (patrz rejestr danych),2030,3000,S3_tylko_udokumentowane,5,48,4,optimal,49220,0.01055,161,0,PR_SWOSZOWICE;PR_GORKA_NARODOWA;OSM_w107380107;OSM_w1184847975;OSM_w29359028
+REAL – dane rzeczywiste (patrz rejestr danych),2031,3000,S1_naklad,3,48,4,optimal,38146,0.01055,99,0,OSM_w107380107;OSM_w1184847975;OSM_w29359028
+REAL – dane rzeczywiste (patrz rejestr danych),2031,3000,S1_naklad,5,48,4,optimal,49220,0.01055,161,0,PR_SWOSZOWICE;PR_GORKA_NARODOWA;OSM_w107380107;OSM_w1184847975;OSM_w29359028
+REAL – dane rzeczywiste (patrz rejestr danych),2031,3000,S3_tylko_udokumentowane,3,48,4,optimal,38146,0.01055,99,0,OSM_w107380107;OSM_w1184847975;OSM_w29359028
+REAL – dane rzeczywiste (patrz rejestr danych),2031,3000,S3_tylko_udokumentowane,5,48,4,optimal,49220,0.01055,161,0,PR_SWOSZOWICE;PR_GORKA_NARODOWA;OSM_w107380107;OSM_w1184847975;OSM_w29359028

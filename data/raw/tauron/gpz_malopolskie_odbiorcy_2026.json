@@ -1,0 +1,1601 @@
+{
+ "source": "TAURON Dystrybucja – mapa dostępnych mocy przyłączeniowych",
+ "url": "https://dostepnemoce.tauron-dystrybucja.pl/#mapa",
+ "endpoint": "https://dostepnemoce.tauron-dystrybucja.pl/wp-json/tauron-connector/v1/gpz/search",
+ "query": {
+  "layer_type": "odbiorcy",
+  "criteria": {
+   "minimum_mw": 0,
+   "year_from": 2026,
+   "year_to": 2026,
+   "province": "małopolskie"
+  }
+ },
+ "retrieved_utc": "2026-12-14T10:30:12+00:00",
+ "dataset_version": "07f44eae2e5b17b2f9ed1770257c7bd48be3763b3eb0c2e9f99690e20b5b084c",
+ "note": "value_mw = dostępna moc przyłączeniowa na poziomie SN w GPZ dla odbiorców (dane orientacyjne operatora). Nie jest to moc dostępna w punkcie przyłączenia parkingu.",
+ "matches": [
+  {
+   "gpz_id": "1581",
+   "group_id": "135",
+   "matched_year": 2026,
+   "value_mw": 14.851,
+   "is_external": false,
+   "gpz_code": "BOJ3",
+   "name": "Bojszowy",
+   "group_name": "Dwory",
+   "location": {
+    "lat": 50.0070084,
+    "lng": 19.2572127
+   }
+  },
+  {
+   "gpz_id": "1585",
+   "group_id": "135",
+   "matched_year": 2026,
+   "value_mw": 2,
+   "is_external": false,
+   "gpz_code": "CHE3",
+   "name": "Chełmek",
+   "group_name": "Dwory",
+   "location": {
+    "lat": 50.0964517,
+    "lng": 19.2597054
+   }
+  },
+  {
+   "gpz_id": "1586",
+   "group_id": "135",
+   "matched_year": 2026,
+   "value_mw": 0,
+   "is_external": false,
+   "gpz_code": "KCE3",
+   "name": "Klucznikowice",
+   "group_name": "Dwory",
+   "location": {
+    "lat": 50.0427066,
+    "lng": 19.2339198
+   }
+  },
+  {
+   "gpz_id": "1582",
+   "group_id": "135",
+   "matched_year": 2026,
+   "value_mw": 13,
+   "is_external": false,
+   "gpz_code": "PDA3",
+   "name": "PDA",
+   "group_name": "Dwory",
+   "location": {
+    "lat": 49.9682119,
+    "lng": 19.1498848
+   }
+  },
+  {
+   "gpz_id": "1583",
+   "group_id": "135",
+   "matched_year": 2026,
+   "value_mw": 4,
+   "is_external": false,
+   "gpz_code": "PRE3",
+   "name": "Przeciszów",
+   "group_name": "Dwory",
+   "location": {
+    "lat": 49.9955582,
+    "lng": 19.4019985
+   }
+  },
+  {
+   "gpz_id": "1587",
+   "group_id": "135",
+   "matched_year": 2026,
+   "value_mw": 0,
+   "is_external": false,
+   "gpz_code": "ZLE3",
+   "name": "Zasole",
+   "group_name": "Dwory",
+   "location": {
+    "lat": 50.0242743,
+    "lng": 19.1971447
+   }
+  },
+  {
+   "gpz_id": "1584",
+   "group_id": "135",
+   "matched_year": 2026,
+   "value_mw": 4,
+   "is_external": false,
+   "gpz_code": "ZAT3",
+   "name": "Zator",
+   "group_name": "Dwory",
+   "location": {
+    "lat": 49.9993483,
+    "lng": 19.454267
+   }
+  },
+  {
+   "gpz_id": "1677",
+   "group_id": "146",
+   "matched_year": 2026,
+   "value_mw": 9,
+   "is_external": false,
+   "gpz_code": "BIG3",
+   "name": "Biegonice",
+   "group_name": "Gorzków",
+   "location": {
+    "lat": 49.5896289,
+    "lng": 20.6740493
+   }
+  },
+  {
+   "gpz_id": "1674",
+   "group_id": "146",
+   "matched_year": 2026,
+   "value_mw": 17,
+   "is_external": false,
+   "gpz_code": "BLO3",
+   "name": "Błonia",
+   "group_name": "Gorzków",
+   "location": {
+    "lat": 49.5994512,
+    "lng": 20.7026582
+   }
+  },
+  {
+   "gpz_id": "1681",
+   "group_id": "146",
+   "matched_year": 2026,
+   "value_mw": 3,
+   "is_external": false,
+   "gpz_code": "CMR3",
+   "name": "Chomranice",
+   "group_name": "Gorzków",
+   "location": {
+    "lat": 49.6798872,
+    "lng": 20.600947
+   }
+  },
+  {
+   "gpz_id": "1679",
+   "group_id": "146",
+   "matched_year": 2026,
+   "value_mw": 6,
+   "is_external": false,
+   "gpz_code": "KRY3",
+   "name": "Krynica",
+   "group_name": "Gorzków",
+   "location": {
+    "lat": 49.3960488,
+    "lng": 20.9505355
+   }
+  },
+  {
+   "gpz_id": "1685",
+   "group_id": "146",
+   "matched_year": 2026,
+   "value_mw": 0,
+   "is_external": false,
+   "gpz_code": "LSS3",
+   "name": "Łososina",
+   "group_name": "Gorzków",
+   "location": {
+    "lat": 49.7334077,
+    "lng": 20.398053
+   }
+  },
+  {
+   "gpz_id": "1686",
+   "group_id": "146",
+   "matched_year": 2026,
+   "value_mw": 0,
+   "is_external": false,
+   "gpz_code": "MUS3",
+   "name": "Muszyna",
+   "group_name": "Gorzków",
+   "location": {
+    "lat": 49.377801,
+    "lng": 20.885533
+   }
+  },
+  {
+   "gpz_id": "1675",
+   "group_id": "146",
+   "matched_year": 2026,
+   "value_mw": 14,
+   "is_external": false,
+   "gpz_code": "NAS3",
+   "name": "Naściszowska",
+   "group_name": "Gorzków",
+   "location": {
+    "lat": 49.6369258,
+    "lng": 20.6967695
+   }
+  },
+  {
+   "gpz_id": "1684",
+   "group_id": "146",
+   "matched_year": 2026,
+   "value_mw": 1,
+   "is_external": false,
+   "gpz_code": "OLS3",
+   "name": "Olszyny",
+   "group_name": "Gorzków",
+   "location": {
+    "lat": 49.8870421,
+    "lng": 20.8197488
+   }
+  },
+  {
+   "gpz_id": "1682",
+   "group_id": "146",
+   "matched_year": 2026,
+   "value_mw": 3,
+   "is_external": false,
+   "gpz_code": "PIW3",
+   "name": "Piwniczna",
+   "group_name": "Gorzków",
+   "location": {
+    "lat": 49.4515271,
+    "lng": 20.7049284
+   }
+  },
+  {
+   "gpz_id": "1678",
+   "group_id": "146",
+   "matched_year": 2026,
+   "value_mw": 7,
+   "is_external": false,
+   "gpz_code": "RZN3",
+   "name": "Rożnów",
+   "group_name": "Gorzków",
+   "location": {
+    "lat": 49.7636223,
+    "lng": 20.6647881
+   }
+  },
+  {
+   "gpz_id": "1680",
+   "group_id": "146",
+   "matched_year": 2026,
+   "value_mw": 3,
+   "is_external": false,
+   "gpz_code": "STS3",
+   "name": "Stary Sącz",
+   "group_name": "Gorzków",
+   "location": {
+    "lat": 49.5677341,
+    "lng": 20.645154
+   }
+  },
+  {
+   "gpz_id": "1676",
+   "group_id": "146",
+   "matched_year": 2026,
+   "value_mw": 13,
+   "is_external": false,
+   "gpz_code": "STZ3",
+   "name": "Stróża",
+   "group_name": "Gorzków",
+   "location": {
+    "lat": 49.750444,
+    "lng": 20.2017815
+   }
+  },
+  {
+   "gpz_id": "1683",
+   "group_id": "146",
+   "matched_year": 2026,
+   "value_mw": 3,
+   "is_external": false,
+   "gpz_code": "ZRZ3",
+   "name": "Zabrzeż",
+   "group_name": "Gorzków",
+   "location": {
+    "lat": 49.543322,
+    "lng": 20.3952454
+   }
+  },
+  {
+   "gpz_id": "1715",
+   "group_id": "150",
+   "matched_year": 2026,
+   "value_mw": 2,
+   "is_external": false,
+   "gpz_code": "CCE3",
+   "name": "Ciężkowice",
+   "group_name": "Grybów",
+   "location": {
+    "lat": 49.773013,
+    "lng": 20.9783455
+   }
+  },
+  {
+   "gpz_id": "1716",
+   "group_id": "150",
+   "matched_year": 2026,
+   "value_mw": 4.038,
+   "is_external": false,
+   "gpz_code": "GLI3",
+   "name": "Glinik",
+   "group_name": "Grybów",
+   "location": {
+    "lat": 49.6707469,
+    "lng": 21.1692297
+   }
+  },
+  {
+   "gpz_id": "1717",
+   "group_id": "150",
+   "matched_year": 2026,
+   "value_mw": 0.171,
+   "is_external": false,
+   "gpz_code": "GRY3",
+   "name": "Grybów",
+   "group_name": "Grybów",
+   "location": {
+    "lat": 49.6427046,
+    "lng": 20.969207
+   }
+  },
+  {
+   "gpz_id": "1718",
+   "group_id": "150",
+   "matched_year": 2026,
+   "value_mw": 12,
+   "is_external": false,
+   "gpz_code": "STK3",
+   "name": "Stróżówka",
+   "group_name": "Grybów",
+   "location": {
+    "lat": 49.6747381,
+    "lng": 21.140706
+   }
+  },
+  {
+   "gpz_id": "1617",
+   "group_id": "140",
+   "matched_year": 2026,
+   "value_mw": 0,
+   "is_external": false,
+   "gpz_code": "AND3",
+   "name": "Andrychów",
+   "group_name": "Kęty",
+   "location": {
+    "lat": 49.8584601,
+    "lng": 19.3295168
+   }
+  },
+  {
+   "gpz_id": "1615",
+   "group_id": "140",
+   "matched_year": 2026,
+   "value_mw": 11,
+   "is_external": false,
+   "gpz_code": "KET3",
+   "name": "Kęty",
+   "group_name": "Kęty",
+   "location": {
+    "lat": 49.8662952,
+    "lng": 19.2347496
+   }
+  },
+  {
+   "gpz_id": "1618",
+   "group_id": "140",
+   "matched_year": 2026,
+   "value_mw": 0,
+   "is_external": false,
+   "gpz_code": "WAD3",
+   "name": "Wadowice",
+   "group_name": "Kęty",
+   "location": {
+    "lat": 49.8835854,
+    "lng": 19.4799555
+   }
+  },
+  {
+   "gpz_id": "1630",
+   "group_id": "142",
+   "matched_year": 2026,
+   "value_mw": 5,
+   "is_external": false,
+   "gpz_code": "BCC3",
+   "name": "Bieńczyce",
+   "group_name": "Kraków 1",
+   "location": {
+    "lat": 50.0848632,
+    "lng": 20.0142662
+   }
+  },
+  {
+   "gpz_id": "1631",
+   "group_id": "142",
+   "matched_year": 2026,
+   "value_mw": 5,
+   "is_external": false,
+   "gpz_code": "CZY3",
+   "name": "Czyżyny",
+   "group_name": "Kraków 1",
+   "location": {
+    "lat": 50.0712996,
+    "lng": 20.027089
+   }
+  },
+  {
+   "gpz_id": "1636",
+   "group_id": "142",
+   "matched_year": 2026,
+   "value_mw": 1,
+   "is_external": false,
+   "gpz_code": "DAJ3",
+   "name": "Dajwór",
+   "group_name": "Kraków 1",
+   "location": {
+    "lat": 50.0502556,
+    "lng": 19.9510414
+   }
+  },
+  {
+   "gpz_id": "1637",
+   "group_id": "142",
+   "matched_year": 2026,
+   "value_mw": 1,
+   "is_external": false,
+   "gpz_code": "KTR3",
+   "name": "Kotlarska",
+   "group_name": "Kraków 1",
+   "location": {
+    "lat": 50.0541301,
+    "lng": 19.9651043
+   }
+  },
+  {
+   "gpz_id": "1627",
+   "group_id": "142",
+   "matched_year": 2026,
+   "value_mw": 9,
+   "is_external": false,
+   "gpz_code": "KCK3",
+   "name": "Krakowskie Centrum Komunikacyjne",
+   "group_name": "Kraków 1",
+   "location": {
+    "lat": 50.0698703,
+    "lng": 19.9490385
+   }
+  },
+  {
+   "gpz_id": "1628",
+   "group_id": "142",
+   "matched_year": 2026,
+   "value_mw": 8,
+   "is_external": false,
+   "gpz_code": "LOB3-2",
+   "name": "Łobzów sekcja 2",
+   "group_name": "Kraków 1",
+   "location": {
+    "lat": 50.0701397,
+    "lng": 19.9318006
+   }
+  },
+  {
+   "gpz_id": "1634",
+   "group_id": "142",
+   "matched_year": 2026,
+   "value_mw": 3,
+   "is_external": false,
+   "gpz_code": "LUA3",
+   "name": "Lubocza",
+   "group_name": "Kraków 1",
+   "location": {
+    "lat": 50.0950985,
+    "lng": 20.0966897
+   }
+  },
+  {
+   "gpz_id": "1629",
+   "group_id": "142",
+   "matched_year": 2026,
+   "value_mw": 7,
+   "is_external": false,
+   "gpz_code": "NIM3",
+   "name": "Niepołomice MAN",
+   "group_name": "Kraków 1",
+   "location": {
+    "lat": 50.0347181,
+    "lng": 20.1904924
+   }
+  },
+  {
+   "gpz_id": "1633",
+   "group_id": "142",
+   "matched_year": 2026,
+   "value_mw": 3,
+   "is_external": false,
+   "gpz_code": "PSR3",
+   "name": "Pasternik",
+   "group_name": "Kraków 1",
+   "location": {
+    "lat": 50.1093839,
+    "lng": 19.8839359
+   }
+  },
+  {
+   "gpz_id": "1626",
+   "group_id": "142",
+   "matched_year": 2026,
+   "value_mw": 10,
+   "is_external": false,
+   "gpz_code": "POL3",
+   "name": "Politechnika",
+   "group_name": "Kraków 1",
+   "location": {
+    "lat": 50.081778,
+    "lng": 19.9928805
+   }
+  },
+  {
+   "gpz_id": "1632",
+   "group_id": "142",
+   "matched_year": 2026,
+   "value_mw": 3,
+   "is_external": false,
+   "gpz_code": "PRD3-2",
+   "name": "Prądnik sekcja 2",
+   "group_name": "Kraków 1",
+   "location": {
+    "lat": 50.0870047,
+    "lng": 19.9332006
+   }
+  },
+  {
+   "gpz_id": "1638",
+   "group_id": "142",
+   "matched_year": 2026,
+   "value_mw": 0,
+   "is_external": false,
+   "gpz_code": "PRO3",
+   "name": "Proszowice",
+   "group_name": "Kraków 1",
+   "location": {
+    "lat": 50.186843,
+    "lng": 20.287799
+   }
+  },
+  {
+   "gpz_id": "1640",
+   "group_id": "142",
+   "matched_year": 2026,
+   "value_mw": 0,
+   "is_external": false,
+   "gpz_code": "RUC3",
+   "name": "Ruczaj",
+   "group_name": "Kraków 1",
+   "location": {
+    "lat": 50.033335,
+    "lng": 19.9193943
+   }
+  },
+  {
+   "gpz_id": "1639",
+   "group_id": "142",
+   "matched_year": 2026,
+   "value_mw": 0,
+   "is_external": false,
+   "gpz_code": "RBT3",
+   "name": "Rybitwy",
+   "group_name": "Kraków 1",
+   "location": {
+    "lat": 50.0346389,
+    "lng": 20.0490588
+   }
+  },
+  {
+   "gpz_id": "1641",
+   "group_id": "142",
+   "matched_year": 2026,
+   "value_mw": 0,
+   "is_external": false,
+   "gpz_code": "SLO3",
+   "name": "Słomniki",
+   "group_name": "Kraków 1",
+   "location": {
+    "lat": 50.251197,
+    "lng": 20.0903646
+   }
+  },
+  {
+   "gpz_id": "1635",
+   "group_id": "142",
+   "matched_year": 2026,
+   "value_mw": 3,
+   "is_external": false,
+   "gpz_code": "WAN3",
+   "name": "Wanda",
+   "group_name": "Kraków 1",
+   "location": {
+    "lat": 50.0613877,
+    "lng": 20.0774397
+   }
+  },
+  {
+   "gpz_id": "1625",
+   "group_id": "142",
+   "matched_year": 2026,
+   "value_mw": 17,
+   "is_external": false,
+   "gpz_code": "WCA3",
+   "name": "Wieczysta",
+   "group_name": "Kraków 1",
+   "location": {
+    "lat": 50.070797,
+    "lng": 19.9749174
+   }
+  },
+  {
+   "gpz_id": "1642",
+   "group_id": "142",
+   "matched_year": 2026,
+   "value_mw": 0,
+   "is_external": false,
+   "gpz_code": "WLK3",
+   "name": "Wieliczka",
+   "group_name": "Kraków 1",
+   "location": {
+    "lat": 49.9868999,
+    "lng": 20.086009
+   }
+  },
+  {
+   "gpz_id": "1643",
+   "group_id": "142",
+   "matched_year": 2026,
+   "value_mw": 0,
+   "is_external": false,
+   "gpz_code": "ZBZ3",
+   "name": "Zabierzów",
+   "group_name": "Kraków 1",
+   "location": {
+    "lat": 50.1241519,
+    "lng": 19.8009173
+   }
+  },
+  {
+   "gpz_id": "1645",
+   "group_id": "143",
+   "matched_year": 2026,
+   "value_mw": 12,
+   "is_external": false,
+   "gpz_code": "AGH3",
+   "name": "AGH",
+   "group_name": "Kraków 2",
+   "location": {
+    "lat": 50.0685043,
+    "lng": 19.9090528
+   }
+  },
+  {
+   "gpz_id": "1646",
+   "group_id": "143",
+   "matched_year": 2026,
+   "value_mw": 9,
+   "is_external": false,
+   "gpz_code": "BAL3",
+   "name": "Balicka",
+   "group_name": "Kraków 2",
+   "location": {
+    "lat": 50.0812446,
+    "lng": 19.8788396
+   }
+  },
+  {
+   "gpz_id": "1649",
+   "group_id": "143",
+   "matched_year": 2026,
+   "value_mw": 9,
+   "is_external": false,
+   "gpz_code": "BZN3",
+   "name": "Bieżanów",
+   "group_name": "Kraków 2",
+   "location": {
+    "lat": 50.0137437,
+    "lng": 20.0238973
+   }
+  },
+  {
+   "gpz_id": "1647",
+   "group_id": "143",
+   "matched_year": 2026,
+   "value_mw": 6,
+   "is_external": false,
+   "gpz_code": "BON3",
+   "name": "Bonarka",
+   "group_name": "Kraków 2",
+   "location": {
+    "lat": 50.0282334,
+    "lng": 19.9542476
+   }
+  },
+  {
+   "gpz_id": "1648",
+   "group_id": "143",
+   "matched_year": 2026,
+   "value_mw": 0,
+   "is_external": false,
+   "gpz_code": "BSZ3",
+   "name": "Borek Szlachecki",
+   "group_name": "Kraków 2",
+   "location": {
+    "lat": 49.9640217,
+    "lng": 19.7649214
+   }
+  },
+  {
+   "gpz_id": "1652",
+   "group_id": "143",
+   "matched_year": 2026,
+   "value_mw": 3,
+   "is_external": false,
+   "gpz_code": "GOR3",
+   "name": "Górka",
+   "group_name": "Kraków 2",
+   "location": {
+    "lat": 50.0941186,
+    "lng": 19.9626137
+   }
+  },
+  {
+   "gpz_id": "1658",
+   "group_id": "143",
+   "matched_year": 2026,
+   "value_mw": 2,
+   "is_external": false,
+   "gpz_code": "SKH3-2",
+   "name": "Huta Skawina sekcja 2",
+   "group_name": "Kraków 2",
+   "location": {
+    "lat": 49.9671622,
+    "lng": 19.7916255
+   }
+  },
+  {
+   "gpz_id": "1650",
+   "group_id": "143",
+   "matched_year": 2026,
+   "value_mw": 5,
+   "is_external": false,
+   "gpz_code": "KMP3",
+   "name": "Kampus",
+   "group_name": "Kraków 2",
+   "location": {
+    "lat": 50.0191975,
+    "lng": 19.8945229
+   }
+  },
+  {
+   "gpz_id": "1651",
+   "group_id": "143",
+   "matched_year": 2026,
+   "value_mw": 0,
+   "is_external": false,
+   "gpz_code": "KOR3",
+   "name": "Korabniki",
+   "group_name": "Kraków 2",
+   "location": {
+    "lat": 49.9746503,
+    "lng": 19.8377888
+   }
+  },
+  {
+   "gpz_id": "1653",
+   "group_id": "143",
+   "matched_year": 2026,
+   "value_mw": 8,
+   "is_external": false,
+   "gpz_code": "LOB3-1",
+   "name": "Łobzów sekcja 1",
+   "group_name": "Kraków 2",
+   "location": {
+    "lat": 50.0705894,
+    "lng": 19.9318006
+   }
+  },
+  {
+   "gpz_id": "1654",
+   "group_id": "143",
+   "matched_year": 2026,
+   "value_mw": 0,
+   "is_external": false,
+   "gpz_code": "MSN3",
+   "name": "Myślenice",
+   "group_name": "Kraków 2",
+   "location": {
+    "lat": 49.8397926,
+    "lng": 19.9530008
+   }
+  },
+  {
+   "gpz_id": "1655",
+   "group_id": "143",
+   "matched_year": 2026,
+   "value_mw": 0,
+   "is_external": false,
+   "gpz_code": "PKW3",
+   "name": "Piaski Wielkie",
+   "group_name": "Kraków 2",
+   "location": {
+    "lat": 50.013905,
+    "lng": 19.985966
+   }
+  },
+  {
+   "gpz_id": "1656",
+   "group_id": "143",
+   "matched_year": 2026,
+   "value_mw": 6,
+   "is_external": false,
+   "gpz_code": "PLS3",
+   "name": "Płaszów",
+   "group_name": "Kraków 2",
+   "location": {
+    "lat": 50.0345151,
+    "lng": 20.0085844
+   }
+  },
+  {
+   "gpz_id": "1657",
+   "group_id": "143",
+   "matched_year": 2026,
+   "value_mw": 3,
+   "is_external": false,
+   "gpz_code": "PRD3-1",
+   "name": "Prądnik sekcja 1",
+   "group_name": "Kraków 2",
+   "location": {
+    "lat": 50.0874544,
+    "lng": 19.9332006
+   }
+  },
+  {
+   "gpz_id": "1659",
+   "group_id": "143",
+   "matched_year": 2026,
+   "value_mw": 0,
+   "is_external": false,
+   "gpz_code": "SLW3",
+   "name": "Salwator",
+   "group_name": "Kraków 2",
+   "location": {
+    "lat": 50.0558981,
+    "lng": 19.9114233
+   }
+  },
+  {
+   "gpz_id": "1709",
+   "group_id": "149",
+   "matched_year": 2026,
+   "value_mw": 5,
+   "is_external": false,
+   "gpz_code": "LAD3",
+   "name": "Ładna",
+   "group_name": "Latoszyn",
+   "location": {
+    "lat": 50.0201191,
+    "lng": 21.1294844
+   }
+  },
+  {
+   "gpz_id": "1466",
+   "group_id": "118",
+   "matched_year": 2026,
+   "value_mw": 1.321,
+   "is_external": false,
+   "gpz_code": "ALW3",
+   "name": "Alwernia",
+   "group_name": "Siersza 1",
+   "location": {
+    "lat": 50.0593381,
+    "lng": 19.5305941
+   }
+  },
+  {
+   "gpz_id": "1459",
+   "group_id": "118",
+   "matched_year": 2026,
+   "value_mw": 7,
+   "is_external": false,
+   "gpz_code": "CHR3",
+   "name": "Chrzanów",
+   "group_name": "Siersza 1",
+   "location": {
+    "lat": 50.1248354,
+    "lng": 19.408541
+   }
+  },
+  {
+   "gpz_id": "1463",
+   "group_id": "118",
+   "matched_year": 2026,
+   "value_mw": 4,
+   "is_external": false,
+   "gpz_code": "TRZ3",
+   "name": "Trzebinia",
+   "group_name": "Siersza 1",
+   "location": {
+    "lat": 50.1462263,
+    "lng": 19.4644994
+   }
+  },
+  {
+   "gpz_id": "1464",
+   "group_id": "118",
+   "matched_year": 2026,
+   "value_mw": 4,
+   "is_external": false,
+   "gpz_code": "WLO3",
+   "name": "Włodzimierz",
+   "group_name": "Siersza 1",
+   "location": {
+    "lat": 50.1693532,
+    "lng": 19.4271215
+   }
+  },
+  {
+   "gpz_id": "1461",
+   "group_id": "118",
+   "matched_year": 2026,
+   "value_mw": 15,
+   "is_external": false,
+   "gpz_code": "WON3-2",
+   "name": "Wodna sekcja 2",
+   "group_name": "Siersza 1",
+   "location": {
+    "lat": 50.1821295,
+    "lng": 19.4522025
+   }
+  },
+  {
+   "gpz_id": "1469",
+   "group_id": "119",
+   "matched_year": 2026,
+   "value_mw": 7,
+   "is_external": false,
+   "gpz_code": "BUK3-1",
+   "name": "Bukowno sekcja 1",
+   "group_name": "Siersza 2",
+   "location": {
+    "lat": 50.2759631,
+    "lng": 19.465733
+   }
+  },
+  {
+   "gpz_id": "1474",
+   "group_id": "119",
+   "matched_year": 2026,
+   "value_mw": 0.4,
+   "is_external": false,
+   "gpz_code": "JAR3",
+   "name": "Jaroszowiec",
+   "group_name": "Siersza 2",
+   "location": {
+    "lat": 50.3332535,
+    "lng": 19.6053327
+   }
+  },
+  {
+   "gpz_id": "1473",
+   "group_id": "119",
+   "matched_year": 2026,
+   "value_mw": 1,
+   "is_external": false,
+   "gpz_code": "KRZ3",
+   "name": "Krzeszowice",
+   "group_name": "Siersza 2",
+   "location": {
+    "lat": 50.1363323,
+    "lng": 19.6491606
+   }
+  },
+  {
+   "gpz_id": "1472",
+   "group_id": "119",
+   "matched_year": 2026,
+   "value_mw": 2,
+   "is_external": false,
+   "gpz_code": "OLK3",
+   "name": "Olkusz",
+   "group_name": "Siersza 2",
+   "location": {
+    "lat": 50.2861816,
+    "lng": 19.5424005
+   }
+  },
+  {
+   "gpz_id": "1471",
+   "group_id": "119",
+   "matched_year": 2026,
+   "value_mw": 3,
+   "is_external": false,
+   "gpz_code": "PAK3",
+   "name": "Pakuska",
+   "group_name": "Siersza 2",
+   "location": {
+    "lat": 50.267354,
+    "lng": 19.5819671
+   }
+  },
+  {
+   "gpz_id": "1467",
+   "group_id": "119",
+   "matched_year": 2026,
+   "value_mw": 15,
+   "is_external": false,
+   "gpz_code": "WON3-1",
+   "name": "Wodna sekcja 1",
+   "group_name": "Siersza 2",
+   "location": {
+    "lat": 50.1825792,
+    "lng": 19.4522025
+   }
+  },
+  {
+   "gpz_id": "1470",
+   "group_id": "119",
+   "matched_year": 2026,
+   "value_mw": 5,
+   "is_external": false,
+   "gpz_code": "WOF3",
+   "name": "Wola Filipowska",
+   "group_name": "Siersza 2",
+   "location": {
+    "lat": 50.1305561,
+    "lng": 19.604791
+   }
+  },
+  {
+   "gpz_id": "1468",
+   "group_id": "119",
+   "matched_year": 2026,
+   "value_mw": 12,
+   "is_external": false,
+   "gpz_code": "WOL3",
+   "name": "Wolbrom",
+   "group_name": "Siersza 2",
+   "location": {
+    "lat": 50.3695241,
+    "lng": 19.7700576
+   }
+  },
+  {
+   "gpz_id": "1660",
+   "group_id": "144",
+   "matched_year": 2026,
+   "value_mw": 0,
+   "is_external": false,
+   "gpz_code": "DOB3",
+   "name": "Dobczyce",
+   "group_name": "Skawina 3",
+   "location": {
+    "lat": 49.8808454,
+    "lng": 20.0645247
+   }
+  },
+  {
+   "gpz_id": "1662",
+   "group_id": "144",
+   "matched_year": 2026,
+   "value_mw": 2,
+   "is_external": false,
+   "gpz_code": "SKH3-1",
+   "name": "Huta Skawina sekcja 1",
+   "group_name": "Skawina 3",
+   "location": {
+    "lat": 49.9676118,
+    "lng": 19.7916255
+   }
+  },
+  {
+   "gpz_id": "1661",
+   "group_id": "144",
+   "matched_year": 2026,
+   "value_mw": 0,
+   "is_external": false,
+   "gpz_code": "KAL3",
+   "name": "Kalwaria",
+   "group_name": "Skawina 3",
+   "location": {
+    "lat": 49.8701653,
+    "lng": 19.7065739
+   }
+  },
+  {
+   "gpz_id": "1663",
+   "group_id": "144",
+   "matched_year": 2026,
+   "value_mw": 0,
+   "is_external": false,
+   "gpz_code": "SWG3",
+   "name": "Świątniki Górne",
+   "group_name": "Skawina 3",
+   "location": {
+    "lat": 49.9425056,
+    "lng": 19.9490226
+   }
+  },
+  {
+   "gpz_id": "1669",
+   "group_id": "145",
+   "matched_year": 2026,
+   "value_mw": 0,
+   "is_external": false,
+   "gpz_code": "BKT3",
+   "name": "Białka Tatrzańska",
+   "group_name": "Szaflary",
+   "location": {
+    "lat": 49.3925893,
+    "lng": 20.0955893
+   }
+  },
+  {
+   "gpz_id": "1668",
+   "group_id": "145",
+   "matched_year": 2026,
+   "value_mw": 6,
+   "is_external": false,
+   "gpz_code": "BKN3",
+   "name": "Bukowina",
+   "group_name": "Szaflary",
+   "location": {
+    "lat": 49.3349843,
+    "lng": 20.0972168
+   }
+  },
+  {
+   "gpz_id": "1670",
+   "group_id": "145",
+   "matched_year": 2026,
+   "value_mw": 0,
+   "is_external": false,
+   "gpz_code": "KAM3",
+   "name": "Kamieniec",
+   "group_name": "Szaflary",
+   "location": {
+    "lat": 49.3030663,
+    "lng": 19.950949
+   }
+  },
+  {
+   "gpz_id": "1671",
+   "group_id": "145",
+   "matched_year": 2026,
+   "value_mw": 0,
+   "is_external": false,
+   "gpz_code": "KRS3",
+   "name": "Krościenko",
+   "group_name": "Szaflary",
+   "location": {
+    "lat": 49.4419046,
+    "lng": 20.3972214
+   }
+  },
+  {
+   "gpz_id": "1667",
+   "group_id": "145",
+   "matched_year": 2026,
+   "value_mw": 1,
+   "is_external": false,
+   "gpz_code": "LAK3",
+   "name": "Lasek",
+   "group_name": "Szaflary",
+   "location": {
+    "lat": 49.4954179,
+    "lng": 19.9710388
+   }
+  },
+  {
+   "gpz_id": "1666",
+   "group_id": "145",
+   "matched_year": 2026,
+   "value_mw": 3,
+   "is_external": false,
+   "gpz_code": "NIE3",
+   "name": "Niedzica",
+   "group_name": "Szaflary",
+   "location": {
+    "lat": 49.414592,
+    "lng": 20.3169448
+   }
+  },
+  {
+   "gpz_id": "1664",
+   "group_id": "145",
+   "matched_year": 2026,
+   "value_mw": 9,
+   "is_external": false,
+   "gpz_code": "RAB3",
+   "name": "Rabka",
+   "group_name": "Szaflary",
+   "location": {
+    "lat": 49.6063452,
+    "lng": 19.949051
+   }
+  },
+  {
+   "gpz_id": "1672",
+   "group_id": "145",
+   "matched_year": 2026,
+   "value_mw": 0,
+   "is_external": false,
+   "gpz_code": "SKB3",
+   "name": "Skibówki",
+   "group_name": "Szaflary",
+   "location": {
+    "lat": 49.2883102,
+    "lng": 19.9285702
+   }
+  },
+  {
+   "gpz_id": "1665",
+   "group_id": "145",
+   "matched_year": 2026,
+   "value_mw": 3,
+   "is_external": false,
+   "gpz_code": "SZA3",
+   "name": "Szaflary",
+   "group_name": "Szaflary",
+   "location": {
+    "lat": 49.4442761,
+    "lng": 20.0135932
+   }
+  },
+  {
+   "gpz_id": "1701",
+   "group_id": "148",
+   "matched_year": 2026,
+   "value_mw": 2,
+   "is_external": false,
+   "gpz_code": "BDL3",
+   "name": "Biadoliny",
+   "group_name": "Tarnów",
+   "location": {
+    "lat": 50.0044113,
+    "lng": 20.7277745
+   }
+  },
+  {
+   "gpz_id": "1703",
+   "group_id": "148",
+   "matched_year": 2026,
+   "value_mw": 1,
+   "is_external": false,
+   "gpz_code": "DUN3",
+   "name": "Dunajcowa",
+   "group_name": "Tarnów",
+   "location": {
+    "lat": 50.004672,
+    "lng": 20.8989609
+   }
+  },
+  {
+   "gpz_id": "1696",
+   "group_id": "148",
+   "matched_year": 2026,
+   "value_mw": 13,
+   "is_external": false,
+   "gpz_code": "GRK3",
+   "name": "Grabówka",
+   "group_name": "Tarnów",
+   "location": {
+    "lat": 50.0277574,
+    "lng": 21.0141288
+   }
+  },
+  {
+   "gpz_id": "1702",
+   "group_id": "148",
+   "matched_year": 2026,
+   "value_mw": 2,
+   "is_external": false,
+   "gpz_code": "GRW3",
+   "name": "Grunwaldzka",
+   "group_name": "Tarnów",
+   "location": {
+    "lat": 50.180905,
+    "lng": 20.975516
+   }
+  },
+  {
+   "gpz_id": "1705",
+   "group_id": "148",
+   "matched_year": 2026,
+   "value_mw": 0,
+   "is_external": false,
+   "gpz_code": "NDO3",
+   "name": "Niedomice",
+   "group_name": "Tarnów",
+   "location": {
+    "lat": 50.1144328,
+    "lng": 20.9040495
+   }
+  },
+  {
+   "gpz_id": "1698",
+   "group_id": "148",
+   "matched_year": 2026,
+   "value_mw": 8,
+   "is_external": false,
+   "gpz_code": "OSN3",
+   "name": "Oleśnicka",
+   "group_name": "Tarnów",
+   "location": {
+    "lat": 50.1685695,
+    "lng": 20.9567267
+   }
+  },
+  {
+   "gpz_id": "1706",
+   "group_id": "148",
+   "matched_year": 2026,
+   "value_mw": 0,
+   "is_external": false,
+   "gpz_code": "PSK3",
+   "name": "Piaskówka",
+   "group_name": "Tarnów",
+   "location": {
+    "lat": 50.0491588,
+    "lng": 20.984137
+   }
+  },
+  {
+   "gpz_id": "1148",
+   "group_id": "148",
+   "matched_year": 2026,
+   "value_mw": 0,
+   "is_external": false,
+   "gpz_code": "PZC3",
+   "name": "Podzamcze",
+   "group_name": "Tarnów",
+   "location": {
+    "lat": 50.0039776,
+    "lng": 20.9967786
+   }
+  },
+  {
+   "gpz_id": "1699",
+   "group_id": "148",
+   "matched_year": 2026,
+   "value_mw": 3,
+   "is_external": false,
+   "gpz_code": "PON3",
+   "name": "Ponar",
+   "group_name": "Tarnów",
+   "location": {
+    "lat": 50.0112712,
+    "lng": 20.9468288
+   }
+  },
+  {
+   "gpz_id": "1700",
+   "group_id": "148",
+   "matched_year": 2026,
+   "value_mw": 3,
+   "is_external": false,
+   "gpz_code": "STI3",
+   "name": "Strusia",
+   "group_name": "Tarnów",
+   "location": {
+    "lat": 50.0180479,
+    "lng": 20.9704008
+   }
+  },
+  {
+   "gpz_id": "1697",
+   "group_id": "148",
+   "matched_year": 2026,
+   "value_mw": 10,
+   "is_external": false,
+   "gpz_code": "SCC3",
+   "name": "Szczucin",
+   "group_name": "Tarnów",
+   "location": {
+    "lat": 50.3031625,
+    "lng": 21.0536026
+   }
+  },
+  {
+   "gpz_id": "1707",
+   "group_id": "148",
+   "matched_year": 2026,
+   "value_mw": 0,
+   "is_external": false,
+   "gpz_code": "SCU3",
+   "name": "Szczurowa",
+   "group_name": "Tarnów",
+   "location": {
+    "lat": 50.1153081,
+    "lng": 20.6534267
+   }
+  },
+  {
+   "gpz_id": "1704",
+   "group_id": "148",
+   "matched_year": 2026,
+   "value_mw": 0,
+   "is_external": false,
+   "gpz_code": "TUH3",
+   "name": "Tuchów",
+   "group_name": "Tarnów",
+   "location": {
+    "lat": 49.9057946,
+    "lng": 21.0522218
+   }
+  },
+  {
+   "gpz_id": "1418",
+   "group_id": "111",
+   "matched_year": 2026,
+   "value_mw": 7,
+   "is_external": false,
+   "gpz_code": "BUK3-2",
+   "name": "Bukowno sekcja 2",
+   "group_name": "Wygiełzów",
+   "location": {
+    "lat": 50.2755134,
+    "lng": 19.465733
+   }
+  },
+  {
+   "gpz_id": "1687",
+   "group_id": "147",
+   "matched_year": 2026,
+   "value_mw": 2,
+   "is_external": false,
+   "gpz_code": "BRZ3",
+   "name": "Brzesko",
+   "group_name": "Wygoda",
+   "location": {
+    "lat": 49.9759067,
+    "lng": 20.596344
+   }
+  },
+  {
+   "gpz_id": "1688",
+   "group_id": "147",
+   "matched_year": 2026,
+   "value_mw": 3,
+   "is_external": false,
+   "gpz_code": "JDK3",
+   "name": "Jadowniki",
+   "group_name": "Wygoda",
+   "location": {
+    "lat": 49.9829579,
+    "lng": 20.6219194
+   }
+  },
+  {
+   "gpz_id": "1689",
+   "group_id": "147",
+   "matched_year": 2026,
+   "value_mw": 1,
+   "is_external": false,
+   "gpz_code": "KUW3",
+   "name": "Kurów",
+   "group_name": "Wygoda",
+   "location": {
+    "lat": 49.9575532,
+    "lng": 20.4280407
+   }
+  },
+  {
+   "gpz_id": "1690",
+   "group_id": "147",
+   "matched_year": 2026,
+   "value_mw": 0,
+   "is_external": false,
+   "gpz_code": "NIP3",
+   "name": "Niepołomice",
+   "group_name": "Wygoda",
+   "location": {
+    "lat": 50.0233186,
+    "lng": 20.1966224
+   }
+  },
+  {
+   "gpz_id": "1691",
+   "group_id": "147",
+   "matched_year": 2026,
+   "value_mw": 5,
+   "is_external": false,
+   "gpz_code": "TRG3",
+   "name": "Targowisko",
+   "group_name": "Wygoda",
+   "location": {
+    "lat": 49.9918316,
+    "lng": 20.2817295
+   }
+  },
+  {
+   "gpz_id": "1692",
+   "group_id": "147",
+   "matched_year": 2026,
+   "value_mw": 2,
+   "is_external": false,
+   "gpz_code": "WYG3",
+   "name": "Wygoda",
+   "group_name": "Wygoda",
+   "location": {
+    "lat": 49.9827179,
+    "lng": 20.4427523
+   }
+  },
+  {
+   "gpz_id": "1621",
+   "group_id": "141",
+   "matched_year": 2026,
+   "value_mw": 2,
+   "is_external": false,
+   "gpz_code": "BIA3",
+   "name": "Białka",
+   "group_name": "Zaskawie",
+   "location": {
+    "lat": 49.7115991,
+    "lng": 19.6802278
+   }
+  },
+  {
+   "gpz_id": "1623",
+   "group_id": "141",
+   "matched_year": 2026,
+   "value_mw": 0,
+   "is_external": false,
+   "gpz_code": "JAB3",
+   "name": "Jabłonka",
+   "group_name": "Zaskawie",
+   "location": {
+    "lat": 49.4797014,
+    "lng": 19.7143953
+   }
+  },
+  {
+   "gpz_id": "1619",
+   "group_id": "141",
+   "matched_year": 2026,
+   "value_mw": 3.79,
+   "is_external": false,
+   "gpz_code": "JOR3",
+   "name": "Jordanów",
+   "group_name": "Zaskawie",
+   "location": {
+    "lat": 49.6534516,
+    "lng": 19.814665
+   }
+  },
+  {
+   "gpz_id": "1620",
+   "group_id": "141",
+   "matched_year": 2026,
+   "value_mw": 3,
+   "is_external": false,
+   "gpz_code": "SUC3",
+   "name": "Sucha",
+   "group_name": "Zaskawie",
+   "location": {
+    "lat": 49.7437543,
+    "lng": 19.5914432
+   }
+  },
+  {
+   "gpz_id": "1622",
+   "group_id": "141",
+   "matched_year": 2026,
+   "value_mw": 1,
+   "is_external": false,
+   "gpz_code": "ZAS3",
+   "name": "Zaskawie",
+   "group_name": "Zaskawie",
+   "location": {
+    "lat": 49.8887854,
+    "lng": 19.5031076
+   }
+  }
+ ]
+}

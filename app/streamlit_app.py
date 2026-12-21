@@ -106,6 +106,17 @@ with st.sidebar:
         st.caption(f"Wariant stacji: {', '.join(vlabels[v] for v in variants)} (2×22 kW tylko w DEMO – w danych "
                    f"rzeczywistych brak danych odróżniających warianty).")
 
+    years = sv.processed(dataset).gpz_years()
+    gpz_year = None
+    if years:
+        init("gpz_year", years[0])
+        if ss["gpz_year"] not in years:
+            ss["gpz_year"] = years[0]
+        gpz_year = st.select_slider("Rok przyłączenia (prognoza wolnej mocy GPZ, TAURON)", years, key="gpz_year",
+                                    help="Klasy screeningu liczone z wolnej mocy GPZ prognozowanej przez operatora "
+                                         "na wybrany rok (np. Ruczaj 2 MW od 2028, Rybitwy 13 MW od 2030).")
+        gpz_year = None if gpz_year == years[0] else int(gpz_year)
+
     # ---------------------------------------------------------------- metoda
     st.markdown("**Metoda**")
     init("method", sv.METHODS[0])
@@ -123,12 +134,23 @@ with st.sidebar:
         weights = (wc, we, wf)
         st.caption("Kryteria dzielone przez wartości idealne (osobne MILP). Suma ważona znajduje tylko rozwiązania "
                    "wspierane – pełniejszy obraz daje front ε-ograniczeń.")
+    experts = ()
+    if method in sv.RANKING:
+        st.caption("Grupa ekspertów – współczynniki wiarygodności ρ (normowane do sumy 1; 0 = ekspert pominięty). "
+                   "Wagi, progi veta i punkty odniesienia ekspertów: configs/default.yaml → mcda.experts.")
+        cfg_ex = s["mcda"]["experts"]
+        for e in cfg_ex:
+            init(f"rho_{e['id']}", float(e["reliability"]))
+            st.slider(e["name"], 0.0, 1.0, step=0.05, key=f"rho_{e['id']}")
+        now = {e["id"]: float(ss[f"rho_{e['id']}"]) for e in cfg_ex}
+        if now != {e["id"]: float(e["reliability"]) for e in cfg_ex}:
+            experts = tuple(sorted(now.items()))
     init("eps_on", False)
     init("eps", 5.0)
-    eps_on = st.toggle("ε: wymagany udział każdej dzielnicy", key="eps_on", disabled=method == "zachłanny",
+    eps_on = st.toggle("ε: wymagany udział każdej dzielnicy", key="eps_on", disabled=method in sv.NO_EPS,
                        help="Ograniczenie: w każdej dzielnicy co najmniej τ mieszkańców w zasięgu (metody MILP).")
     min_share = None
-    if eps_on and method != "zachłanny":
+    if eps_on and method not in sv.NO_EPS:
         min_share = st.slider("τ – minimalny udział [%]", 0.0, 60.0, step=0.1, key="eps") / 100
 
     # ---------------------------------------------------------------- skala nakładu
@@ -165,7 +187,7 @@ with st.sidebar:
 
 params = sv.Params(dataset, int(threshold), scenario, int(P), float(budget) if budget is not None else None,
                    tuple(variants), method, custom, effort_pts, exclude, force,
-                   min_share, tuple(float(w) for w in weights), float(tl))
+                   min_share, tuple(float(w) for w in weights), float(tl), experts, gpz_year)
 header(dataset, sv.label(dataset))
 
 sol = sv.solve(params)

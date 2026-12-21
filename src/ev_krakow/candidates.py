@@ -38,6 +38,22 @@ def _nearest(xy_a: np.ndarray, xy_b: np.ndarray) -> tuple[np.ndarray, np.ndarray
     return i, d
 
 
+DC_SOCKETS = ["socket:type2_combo", "socket:chademo", "socket:tesla_supercharger"]
+
+
+def _dc_flag(g: pd.DataFrame) -> pd.Series:
+    """Ładowarka DC = co najmniej jedno gniazdo CCS / CHAdeMO / Tesla SC (OSM) albo moc punktu > 22 kW (EIPA).
+    Moc w kW rzadko jest w OSM – flaga opiera się na typie gniazda."""
+    out = pd.Series(False, index=g.index)
+    for c in DC_SOCKETS:
+        if c in g.columns:
+            n = pd.to_numeric(g[c], errors="coerce")
+            out |= n.fillna(0) > 0
+    if "max_power_kw" in g.columns:
+        out |= pd.to_numeric(g["max_power_kw"], errors="coerce").fillna(0) > 22
+    return out
+
+
 def build_baseline_stations(osm_charging: gpd.GeoDataFrame, eipa: gpd.GeoDataFrame | None,
                             bip: pd.DataFrame, pr: gpd.GeoDataFrame, area_buffer: gpd.GeoSeries,
                             crs: str, include_bip: bool, match_m: float = 150.0
@@ -73,6 +89,7 @@ def build_baseline_stations(osm_charging: gpd.GeoDataFrame, eipa: gpd.GeoDataFra
         g = g.drop(index=list(drop)).reset_index(drop=True)
         g["n_stations"] = 1
         g["n_points_known"] = g["capacity"].map(parse_capacity)  # capacity = liczba pojazdów jednocześnie
+        g["dc"] = _dc_flag(g)
         g["status"] = NO_DATA
         g["source"] = "OpenStreetMap (amenity=charging_station)"
         g["station_uid"] = "osm_" + g["osm_id"].astype(str)
@@ -95,7 +112,7 @@ def build_baseline_stations(osm_charging: gpd.GeoDataFrame, eipa: gpd.GeoDataFra
                 j = d.idxmin()
                 base.loc[j, "bip_match"] = f"P+R {r.parking_name_bip}: {r.liczba_stacji_bip} stacji (BIP)"
                 continue
-            rows.append({"geometry": pt, "name": f"P+R {r.parking_name_bip} (BIP)",
+            rows.append({"geometry": pt, "name": f"P+R {r.parking_name_bip} (BIP)", "dc": False,
                          "n_stations": int(r.liczba_stacji_bip),
                          "n_points_known": float(r.punkty_wnioskowane) if not np.isnan(r.punkty_wnioskowane) else np.nan,
                          "status": "brak danych (dokument zamówienia 2025-07; do zestawienia z EIPA)",
@@ -109,7 +126,11 @@ def build_baseline_stations(osm_charging: gpd.GeoDataFrame, eipa: gpd.GeoDataFra
     base = base.reset_index(drop=True)
     base["x"] = base.geometry.x
     base["y"] = base.geometry.y
-    cols = ["station_uid", "name", "source", "n_stations", "n_points_known", "status", "x", "y", "geometry"]
+    if "dc" not in base.columns:
+        base["dc"] = _dc_flag(base)
+    base["dc"] = base["dc"].fillna(False).astype(bool)
+    rep["stacje_DC_w_obszarze"] = int(base["dc"].sum())
+    cols = ["station_uid", "name", "source", "n_stations", "n_points_known", "status", "dc", "x", "y", "geometry"]
     for c in ["operator", "capacity", "access", "bip_match"]:
         if c in base.columns:
             cols.append(c)
@@ -135,6 +156,7 @@ def build_candidates(pr: gpd.GeoDataFrame, osm_parking: gpd.GeoDataFrame, bip: p
             "bip_stations": int(b["liczba_stacji_bip"].iloc[0]) if len(b) else 0,
             "bip_points_inferred": float(b["punkty_wnioskowane"].iloc[0]) if len(b) else np.nan,
             "bip_model": b["model_stacji_bip"].iloc[0] if len(b) else NO_DATA,
+            "selection": "warstwa P+R ZTP (wszystkie)",
         })
     rep["kandydaci_PR"] = len(rows)
 
@@ -194,8 +216,25 @@ def build_candidates(pr: gpd.GeoDataFrame, osm_parking: gpd.GeoDataFrame, bip: p
         if per_d.get(r.district_id, 0) >= cfg.get("osm_max_per_district", 2):
             continue
         take(r)
+    n_rank = len(chosen)
+    # przejście 3: lista dodatkowych dużych parkingów (np. z bazy Krakow_EV_plus) – z pominięciem limitów liczby
+    # na dzielnicę i łącznie, ale z tymi samymi filtrami (miasto, dostęp, wielkość) i deduplikacją
+    extra = [str(x) for x in cfg.get("extra_osm_ids", [])]
+    by_id = {r.osm_id: r for r in sel.itertuples()}
+    rep["osm_dodatkowe_z_listy"], rep["osm_dodatkowe_odrzucone"] = 0, {}
+    for oid in extra:
+        if oid in chosen_ids:
+            rep["osm_dodatkowe_odrzucone"][oid] = "już wybrany"
+        elif oid not in by_id:
+            rep["osm_dodatkowe_odrzucone"][oid] = "nie spełnia filtrów (miasto/dostęp/wielkość) albo duplikat P+R"
+        elif take(by_id[oid]):
+            rep["osm_dodatkowe_z_listy"] += 1
+        else:
+            rep["osm_dodatkowe_odrzucone"][oid] = f"w promieniu {cfg['dedup_distance_m']} m od innego kandydata"
     rep["osm_wybrane"] = len(chosen)
-    for r in chosen:
+    for k, r in enumerate(chosen):
+        selection = ("ranking OSM (wielkość, limit na dzielnicę)" if k < n_rank
+                     else "lista dodatkowa: Krakow_EV_plus filtr_583, ≥ 80 miejsc lub ≥ 2500 m²")
         if isinstance(r.name, str):
             nm = r.name
         elif isinstance(r.operator, str):
@@ -212,6 +251,7 @@ def build_candidates(pr: gpd.GeoDataFrame, osm_parking: gpd.GeoDataFrame, bip: p
             "source_date": osm_date,
             "verification": "techniczna (OSM: dostęp publiczny, wielkość, położenie w Krakowie, przypięcie do grafu); bez potwierdzenia zarządcy",
             "bip_stations": 0, "bip_points_inferred": np.nan, "bip_model": NO_DATA,
+            "selection": selection,
         })
     cand = gpd.GeoDataFrame(rows, geometry="geometry", crs=crs)
     cand["x"] = cand.geometry.x

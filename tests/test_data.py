@@ -86,7 +86,7 @@ def test_cards_no_data_is_nan_and_zero_is_hard_limit(tmp_path):
     assert np.isnan(c.loc["C", "potwierdzona_dodatkowa_moc_kw_num"])
     assert c.loc["C", "potwierdzona_dodatkowa_moc_kw"] == NO_DATA
     assert c.loc["B", "potwierdzona_dodatkowa_moc_kw_num"] == 0.0
-    v22, v44 = {"power_kw": 22}, {"power_kw": 44}
+    v22, v44 = {"power_kw": 22}, {"power_kw": 44}   # sama reguła limitu – niezależna od typu ładowarki
     assert scr.variant_allowed(v22, np.nan)          # brak danych nie blokuje
     assert not scr.variant_allowed(v22, 0.0)         # potwierdzone 0 kW blokuje
     assert scr.variant_allowed(v22, 30.0) and not scr.variant_allowed(v44, 30.0)
@@ -165,10 +165,10 @@ def test_demo_pipeline_end_to_end(tmp_demo_settings):
     assert len(hidden) == 1 and hidden["pop"].isna().all()
     # każda komórka przypisana do dzielnicy
     assert P.cells["district_id"].notna().all()
-    inst = P.instance(1500, "S1_naklad", ["ac2x11", "ac2x22"])
-    # karta klasy A z 22 kW blokuje wariant 2x22 na tym parkingu
+    inst = P.instance(1500, "S1_naklad", ["dc50", "dc100"])
+    # karta klasy A z 60 kW blokuje wariant DC 100 kW na tym parkingu
     a22 = [o for o in inst.options if o.cand_id == "DEMO_P03"]
-    assert {o.variant for o in a22} == {"ac2x11"}
+    assert {o.variant for o in a22} == {"dc50"}
     # rozbudowa w węźle istniejącej stacji nie zmienia pokrycia
     j = inst.cand_ids.index("DEMO_P01")
     assert len(inst.cand_cover[j]) == 0

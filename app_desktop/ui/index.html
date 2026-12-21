@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="pl" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<title>EV Siting Lab · Kraków</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="vendor/maplibre-gl.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="app" class="app">
+  <!-- ============================================================ panel boczny -->
+  <aside class="sidebar">
+    <div class="drag pywebview-drag-region sidebar-top"></div>
+    <div class="brand">
+      <svg width="30" height="30" viewBox="0 0 44 44" aria-hidden="true"><rect x="1" y="1" width="42" height="42" rx="12" fill="var(--accent)"></rect><path d="M24.5 8 13 25h8l-2 11 12-18h-8.5z" fill="var(--accent-ink)"></path></svg>
+      <div>
+        <div class="brand-name">EV Siting Lab</div>
+        <div class="brand-sub">Kraków · wspomaganie decyzji</div>
+      </div>
+    </div>
+
+    <div class="side-scroll" id="controls">
+      <section class="group">
+        <div class="group-title">Zbiór danych</div>
+        <div class="seg" id="ds-seg" role="radiogroup" aria-label="Zbiór danych"></div>
+      </section>
+
+      <section class="group">
+        <div class="group-title">Dostępność</div>
+        <label class="field">
+          <span class="field-row"><span>Próg dojazdu po drogach</span><output id="thr-out" class="val"></output></span>
+          <input type="range" id="thr" aria-label="Próg dojazdu">
+        </label>
+      </section>
+
+      <section class="group">
+        <div class="group-title">Inwestycje</div>
+        <label class="field">
+          <span class="field-row"><span>Liczba nowych inwestycji</span><output id="P-out" class="val"></output></span>
+          <input type="range" id="P" min="1" max="10" step="1" aria-label="Liczba inwestycji">
+        </label>
+        <label class="switch-row"><span>Limit nakładu</span><input type="checkbox" id="use-budget" class="switch"></label>
+        <label class="field" id="budget-field" hidden>
+          <span class="field-row"><span>Dopuszczalny nakład</span><output id="budget-out" class="val"></output></span>
+          <input type="range" id="budget" min="5" max="150" step="1" aria-label="Limit nakładu">
+        </label>
+      </section>
+
+      <section class="group">
+        <div class="group-title">Zasilanie</div>
+        <div class="scen-list" id="scen-list" role="radiogroup" aria-label="Scenariusz energetyczny"></div>
+        <div id="custom-box" class="subbox" hidden>
+          <label class="switch-row"><span>Składnik przyłączeniowy A/B/C</span><input type="checkbox" id="c-conn" class="switch" checked></label>
+          <label class="switch-row"><span>Wyklucz klasę C (brak danych)</span><input type="checkbox" id="c-excl" class="switch"></label>
+          <label class="switch-row" id="c-lim-row"><span>Limit lokalizacji klasy C</span><input type="checkbox" id="c-lim-on" class="switch"></label>
+          <label class="field" id="c-lim-field" hidden>
+            <span class="field-row"><span>Maks. klasy C</span><output id="c-lim-out" class="val"></output></span>
+            <input type="range" id="c-lim" min="0" max="10" step="1" value="1" aria-label="Limit klasy C">
+          </label>
+        </div>
+        <p class="hint" id="scen-desc"></p>
+        <label class="field" id="year-field" hidden title="Klasy screeningu wg wolnej mocy GPZ prognozowanej przez TAURON na wybrany rok">
+          <span class="field-row"><span>Rok przyłączenia (prognoza GPZ)</span><output id="year-out" class="val"></output></span>
+          <input type="range" id="gpz-year" min="2026" max="2031" step="1" value="2026">
+        </label>
+        <div id="variant-box"></div>
+      </section>
+
+      <section class="group">
+        <div class="group-title">Metoda</div>
+        <div class="method-list" id="method-list" role="radiogroup" aria-label="Metoda"></div>
+        <div id="weights-box" class="subbox" hidden>
+          <label class="field"><span class="field-row"><span>Waga: nowe pokrycie</span><output id="w0-out" class="val"></output></span><input type="range" id="w0" min="0" max="1" step="0.05" value="1"></label>
+          <label class="field"><span class="field-row"><span>Waga: najsłabsza dzielnica</span><output id="w1-out" class="val"></output></span><input type="range" id="w1" min="0" max="1" step="0.05" value="0.5"></label>
+          <label class="field"><span class="field-row"><span>Waga: nakład (kara)</span><output id="w2-out" class="val"></output></span><input type="range" id="w2" min="0" max="1" step="0.05" value="0.2"></label>
+          <p class="hint">Kryteria dzielone przez wartości idealne. Suma ważona znajduje tylko rozwiązania wspierane.</p>
+        </div>
+        <div id="experts-box" class="subbox" hidden>
+          <div id="experts-list"></div>
+          <p class="hint">Współczynniki wiarygodności ρ grup eksperckich (normowane do sumy 1; 0 = grupa pominięta). Wagi, veta i punkty odniesienia: <code>configs/default.yaml</code> → <code>mcda.experts</code>.</p>
+        </div>
+        <label class="switch-row" id="eps-row"><span>ε: min. udział każdej dzielnicy</span><input type="checkbox" id="eps-on" class="switch"></label>
+        <label class="field" id="eps-field" hidden>
+          <span class="field-row"><span>τ – minimalny udział</span><output id="eps-out" class="val"></output></span>
+          <input type="range" id="eps" min="0" max="60" step="0.1" value="5">
+        </label>
+      </section>
+
+      <details class="group fold">
+        <summary class="group-title">Skala nakładu <span class="chev"></span></summary>
+        <div id="effort-box"></div>
+        <button class="btn ghost small" id="effort-reset" type="button">Przywróć skalę z konfiguracji</button>
+      </details>
+
+      <details class="group fold">
+        <summary class="group-title">Wymuś / wyklucz <span class="chev"></span></summary>
+        <div id="pick-box" class="pick-box"></div>
+        <p class="hint">Najprościej: kliknij parking na mapie i użyj przycisków w karcie.</p>
+      </details>
+
+      <details class="group fold">
+        <summary class="group-title">Solver <span class="chev"></span></summary>
+        <label class="field">
+          <span class="field-row"><span>Limit czasu MILP</span><output id="tl-out" class="val"></output></span>
+          <input type="range" id="tl" min="1" max="120" step="1" value="60">
+        </label>
+        <p class="hint" id="solver-info"></p>
+      </details>
+    </div>
+
+    <div class="side-foot" id="side-foot">
+      <span class="dot" id="foot-dot"></span><span id="foot-text">Wczytywanie danych…</span>
+    </div>
+  </aside>
+
+  <!-- ============================================================ treść -->
+  <main class="main">
+    <header class="toolbar drag pywebview-drag-region">
+      <nav class="tabs" id="tabs" role="tablist">
+        <button role="tab" data-view="map" class="tab active">Mapa</button>
+        <button role="tab" data-view="lab" class="tab">Laboratorium</button>
+        <button role="tab" data-view="scen" class="tab">Scenariusze</button>
+        <button role="tab" data-view="pareto" class="tab">Front Pareto</button>
+        <button role="tab" data-view="data" class="tab">Dane</button>
+        <button role="tab" data-view="export" class="tab">Eksport</button>
+      </nav>
+      <div class="toolbar-right">
+        <span class="pill" id="status-pill"><span class="dot"></span><span id="status-text">—</span></span>
+        <span class="pill ds-pill" id="ds-pill"></span>
+        <button class="icon-btn" id="theme-btn" type="button" aria-label="Przełącz motyw jasny/ciemny">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="banner" id="front-banner" hidden>
+      <span id="front-banner-text"></span>
+      <button class="btn ghost small" id="front-banner-clear" type="button">Wróć do metody z panelu</button>
+    </div>
+
+    <section class="kpis" id="kpis" aria-live="polite"></section>
+
+    <div class="views">
+      <!-- MAPA -->
+      <section class="view active" id="view-map">
+        <div class="map-wrap">
+          <div id="map"></div>
+          <div class="map-chips" id="layer-chips"></div>
+          <div class="map-legend" id="legend"></div>
+          <div class="map-attrib" id="attrib"></div>
+        </div>
+        <aside class="inspector">
+          <div class="insp-section">
+            <div class="insp-title">Rekomendowany plan</div>
+            <ol class="plan-list" id="plan-list"></ol>
+          </div>
+          <div class="insp-section" id="card-section">
+            <div class="insp-title">Karta parkingu</div>
+            <div id="card"><p class="hint">Kliknij parking na mapie albo pozycję planu.</p></div>
+          </div>
+          <div class="insp-section">
+            <div class="insp-title">Dzielnice – udział w zasięgu</div>
+            <div id="district-bars"></div>
+          </div>
+        </aside>
+      </section>
+
+      <!-- LABORATORIUM -->
+      <section class="view scroll" id="view-lab">
+        <div class="page">
+          <div class="card-block">
+            <div class="block-head"><h2>Porównanie metod</h2><p class="sub" id="lab-methods-note"></p></div>
+            <div id="lab-methods"></div>
+            <div class="mini-grid" id="lab-method-charts"></div>
+          </div>
+          <div class="card-block">
+            <div class="block-head"><h2>Grupa ekspertów (ELECTRE III, RSM) a model pokrycia</h2><p class="sub">ELECTRE III i RSM agregują oceny kilku grup eksperckich (miasto, operator sieci, dzielnice, operator ładowarek) i oceniają każdy parking osobno; plan = P najlepszych pozycji. Test dominacji: MILP z tym samym P, nakładem ≤ planu i najsłabszą dzielnicą ≥ planu – jeżeli obejmuje więcej mieszkańców, plan z rankingu jest zdominowany.</p></div>
+            <div id="lab-dominance"></div>
+            <div class="mini-grid" id="lab-rankings"></div>
+          </div>
+          <div class="card-block">
+            <div class="block-head"><h2>Wrażliwość na żywo</h2><p class="sub">Pozostałe parametry jak w panelu. Pionowa linia = bieżąca wartość.</p></div>
+            <div class="row-controls">
+              <div class="seg small" id="sweep-param" role="radiogroup" aria-label="Zmieniany parametr"></div>
+              <div class="chips" id="sweep-methods"></div>
+            </div>
+            <div class="mini-grid" id="sweep-charts"></div>
+            <p class="sub" id="sweep-note"></p>
+          </div>
+          <div class="card-block">
+            <div class="block-head"><h2>Historia przebiegów</h2><p class="sub">Każda zmiana parametrów trafia tutaj. „Przywróć” ustawia panel jak w danym przebiegu.</p></div>
+            <div class="hist-grid">
+              <div id="hist-chart"></div>
+              <div class="table-wrap" id="hist-table"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCENARIUSZE -->
+      <section class="view scroll" id="view-scen">
+        <div class="page">
+          <div class="card-block">
+            <div class="block-head"><h2>Wpływ screeningu energetycznego</h2><p class="sub">Te same parametry – zmienia się tylko scenariusz energetyczny.</p></div>
+            <div class="table-wrap" id="scen-table"></div>
+          </div>
+          <div class="card-block">
+            <div class="block-head"><h2>Udział mieszkańców w zasięgu w dzielnicach</h2><p class="sub">Morski – sieć bazowa, limonkowy – przyrost w bieżącym planie, pierścień – plan S0 (bez kryterium energetycznego).</p></div>
+            <div id="scen-districts"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- FRONT PARETO -->
+      <section class="view scroll" id="view-pareto">
+        <div class="page">
+          <div class="card-block">
+            <div class="block-head"><h2>Front niezdominowany</h2><p class="sub" id="pareto-note"></p></div>
+            <div class="pareto-grid">
+              <div id="pareto-chart"></div>
+              <div class="table-wrap" id="pareto-table"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- DANE -->
+      <section class="view scroll" id="view-data">
+        <div class="page" id="data-page"></div>
+      </section>
+
+      <!-- EKSPORT -->
+      <section class="view scroll" id="view-export">
+        <div class="page">
+          <div class="card-block">
+            <div class="block-head"><h2>Eksport bieżącego rozwiązania</h2><p class="sub" id="export-note"></p></div>
+            <div class="export-btns">
+              <button class="btn primary" data-export="sites_csv" type="button">Lokalizacje · CSV</button>
+              <button class="btn" data-export="geojson" type="button">Lokalizacje · GeoJSON</button>
+              <button class="btn" data-export="districts_csv" type="button">Dzielnice · CSV</button>
+              <button class="btn" data-export="metrics_csv" type="button">Metryki · CSV</button>
+            </div>
+            <div class="table-wrap" id="export-table"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<div class="tooltip" id="tooltip" hidden></div>
+<div class="toast" id="toast" hidden></div>
+<div class="loader" id="loader"><div class="spinner"></div><div>Wczytywanie danych Krakowa…</div></div>
+
+<script src="vendor/maplibre-gl.js"></script>
+<script src="charts.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

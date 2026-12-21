@@ -14,6 +14,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
+from . import mcda  # noqa: E402
 from . import optimize as op  # noqa: E402
 from .config import ROOT, Settings, dataset_label  # noqa: E402
 from .data import Processed, load_processed  # noqa: E402
@@ -157,7 +158,7 @@ def run_experiments(settings: Settings, quick: bool = False) -> dict:
         inst = insts.get((R0, sc)) or P.instance(R0, sc)
         small = _restrict(inst, ntop)
         for Pn in (1, 2, 3):
-            for E in (None, 30):
+            for E in (None, 70):
                 m = op.solve_milp(small, Pn, E, lexicographic=True, equity_stage=False, **kw)
                 e = op.solve_enumeration(small, Pn, E, max_options=ntop * 2)
                 ver.append({"scenariusz": sc, "P": Pn, "budzet": E if E is not None else "brak",
@@ -182,7 +183,7 @@ def run_experiments(settings: Settings, quick: bool = False) -> dict:
     if ex.get("variant_sensitivity"):
         vr = []
         for sc in scen:
-            for vids in (["ac2x11"], ["ac2x22"]):
+            for vids in ([v["id"]] for v in settings["variants"]):
                 inst = P.instance(R0, sc, vids)
                 for Pn in invest:
                     s = op.solve_milp(inst, Pn, None, **kw)
@@ -190,8 +191,81 @@ def run_experiments(settings: Settings, quick: bool = False) -> dict:
         var_df = pd.DataFrame(vr)
         _export(var_df, out / "wrazliwosc_wariant_mocy.csv", label)
 
+    # ------------------------------------------------------------- 9. grupowe metody rankingowe vs MILP
+    mc = settings["mcda"]
+    solvers = {mcda.ELECTRE: mcda.solve_electre, mcda.RSM: mcda.solve_rsm}
+    mrows = []
+    for R in thresholds:
+        for sc in scen:
+            inst = insts[(R, sc)]
+            for Pn in range(1, 7):
+                m = op.solve_milp(inst, Pn, None, **kw)
+                for meth, fn in solvers.items():
+                    s = fn(inst, Pn, None, mc)
+                    row = {"prog_m": R, "scenariusz": sc, "P": Pn, "metoda": meth, "status": s.status,
+                           "nowo_objeci": round(s.new_covered), "min_udzial": round(s.min_share, 5),
+                           "naklad_pkt": s.effort, "wybrane": ";".join(o.cand_id for o in s.selected),
+                           "milp_lex_nowo_objeci": round(m.new_covered), "milp_lex_min_udzial": round(m.min_share, 5),
+                           "milp_lex_naklad": m.effort,
+                           "tau_ekspertow_srednia": s.params.get("zgodnosc", {}).get("tau_srednia_par")}
+                    if s.feasible and s.selected:
+                        d = op.solve_milp(inst, Pn, float(s.effort), min_share=s.min_share - 1e-9, **kw)
+                        row.update({"test_nowo_objeci": round(d.new_covered), "test_min_udzial": round(d.min_share, 5),
+                                    "test_naklad": d.effort, "test_wybrane": ";".join(o.cand_id for o in d.selected),
+                                    "zdominowany": bool(d.feasible and d.new_covered > s.new_covered + 0.5),
+                                    "przewaga_milp": round(d.new_covered - s.new_covered),
+                                    "przewaga_milp_proc": round(100 * (d.new_covered / s.new_covered - 1), 1)
+                                    if s.new_covered else None})
+                    mrows.append(row)
+    mcda_df = pd.DataFrame(mrows)
+    _export(mcda_df, out / "porownanie_mcda.csv", label)
+
+    # ------------------------------------------------------------- 9b. rok przyłączenia (prognoza wolnej mocy GPZ)
+    yrows = []
+    R0 = settings["coverage"]["default_threshold_m"]
+    for y in P.gpz_years():
+        for sc in [x for x in ("S1_naklad", "S3_tylko_udokumentowane") if x in scen]:
+            inst = P.instance(R0, sc, gpz_year=y)
+            for Pn in (3, 5):
+                s = op.solve_milp(inst, Pn, None, **kw)
+                yrows.append({"rok": y, "prog_m": R0, "scenariusz": sc, "P": Pn,
+                              "klasa_B": int((P.cards[f"klasa_{y}"] == "B").sum()),
+                              "klasa_C": int((P.cards[f"klasa_{y}"] == "C").sum()),
+                              "status": s.status, "nowo_objeci": round(s.new_covered), "min_udzial": round(s.min_share, 5),
+                              "naklad_pkt": s.effort, "wybrane_C": s.n_unverified,
+                              "wybrane": ";".join(o.cand_id for o in s.selected)})
+    year_df = pd.DataFrame(yrows)
+    if len(year_df):
+        _export(year_df, out / "wrazliwosc_rok_gpz.csv", label)
+
+    # ------------------------------------------------------------- 10. wrażliwość na skład grupy ekspertów
+    R0 = settings["coverage"]["default_threshold_m"]
+    ids = [e["id"] for e in mc["experts"]]
+    erows = []
+    for sc in [x for x in ("S1_naklad", "S3_tylko_udokumentowane") if x in scen]:
+        inst = insts.get((R0, sc)) or P.instance(R0, sc)
+        Pn = 3
+        for meth, fn in solvers.items():
+            g = fn(inst, Pn, None, mc)
+            g_rank = [c for c, _, _ in g.params.get("ranking", [])]
+            configs = [("grupa", None)] + [(f"tylko {e}", [e]) for e in ids] + \
+                      [(f"bez {e}", [x for x in ids if x != e]) for e in ids]
+            for name, act in configs:
+                s = g if act is None else fn(inst, Pn, None, mc, active=act)
+                r = [c for c, _, _ in s.params.get("ranking", [])]
+                common = [c for c in g_rank if c in r]
+                tau = mcda._tau(np.array([-g_rank.index(c) for c in common], float),
+                                np.array([-r.index(c) for c in common], float)) if len(common) > 2 else None
+                erows.append({"prog_m": R0, "scenariusz": sc, "P": Pn, "metoda": meth, "sklad": name,
+                              "wybrane": ";".join(o.cand_id for o in s.selected), "nowo_objeci": round(s.new_covered),
+                              "min_udzial": round(s.min_share, 5), "naklad_pkt": s.effort,
+                              "plan_jak_grupa": {o.cand_id for o in s.selected} == {o.cand_id for o in g.selected},
+                              "tau_top15_z_grupa": tau})
+    exp_df = pd.DataFrame(erows)
+    _export(exp_df, out / "eksperci_wrazliwosc.csv", label)
+
     # ------------------------------------------------------------- wykresy
-    figs = _figures(settings, grid, dist_df, freq, front_df, comp_df, var_df, label, fig_dir, thresholds)
+    figs = _figures(settings, grid, dist_df, freq, front_df, comp_df, var_df, label, fig_dir, thresholds, mcda_df)
 
     summary = {
         "zbior_danych": label, "wykonano": dt.datetime.now().isoformat(timespec="seconds"),
@@ -199,7 +273,14 @@ def run_experiments(settings: Settings, quick: bool = False) -> dict:
         "solver": opt["solver"], "liczba_przebiegow_siatki": len(grid),
         "statusy_siatki": grid["status"].value_counts().to_dict(),
         "punkty_frontu": len(front_df), "przebiegi_epsilon": len(all_runs),
-        "enumeracja_zgodna": bool(ver_df["zgodne"].all()), "wykresy": [str(Path(f).resolve().relative_to(ROOT)) if Path(f).resolve().is_relative_to(ROOT) else str(f) for f in figs],
+        "enumeracja_zgodna": bool(ver_df["zgodne"].all()),
+        "mcda_planow": int(mcda_df["zdominowany"].notna().sum()),
+        "mcda_zdominowanych": int(mcda_df["zdominowany"].fillna(False).astype(bool).sum()),
+        "mcda_mediana_przewagi_milp_proc": float(mcda_df.loc[mcda_df["zdominowany"].fillna(False).astype(bool),
+                                                               "przewaga_milp_proc"].median())
+        if mcda_df["zdominowany"].fillna(False).astype(bool).any() else None,
+        "eksperci_plan_jak_grupa": f"{int(exp_df['plan_jak_grupa'].sum())}/{len(exp_df)}" if len(exp_df) else None,
+        "wykresy": [str(Path(f).resolve().relative_to(ROOT)) if Path(f).resolve().is_relative_to(ROOT) else str(f) for f in figs],
         "czas_calkowity_s": round(time.time() - t_all, 1),
         "uwaga": "Front Pareto dotyczy przebadanej siatki progów (nakład × min. udział dzielnicy).",
     }
@@ -218,7 +299,8 @@ def _restrict(inst: op.Instance, n: int) -> op.Instance:
                        inst.D, inst.B, meta={**inst.meta, "restricted_to": n})
 
 
-def _figures(settings, grid, dist_df, freq, front_df, comp_df, var_df, label, fig_dir, thresholds) -> list[str]:
+def _figures(settings, grid, dist_df, freq, front_df, comp_df, var_df, label, fig_dir, thresholds,
+             mcda_df=None) -> list[str]:
     files = []
     main = grid[(grid["metoda"] == "MILP leksykograficzny") & (grid["budzet"] == "brak")]
 
@@ -346,7 +428,7 @@ def _figures(settings, grid, dist_df, freq, front_df, comp_df, var_df, label, fi
     # 6. wrażliwość na wariant mocy (tylko gdy wykonano)
     if var_df is not None and len(var_df):
         fig, axes = plt.subplots(1, 2, figsize=(10, 3.8))
-        for vid, col in (("ac2x11", "#257de0"), ("ac2x22", "#f47230")):
+        for vid, col in zip([v["id"] for v in settings["variants"]], ("#257de0", "#f47230", "#14B8A6")):
             d = var_df[(var_df["wariant"] == vid) & (var_df["scenariusz"] == "S1_naklad")].sort_values("P")
             axes[0].plot(d["P"], d["naklad_pkt"], color=col, marker="o", linewidth=2, label=vid)
             axes[1].plot(d["P"], d["nowo_objeci"], color=col, marker="o", linewidth=2, label=vid)
@@ -356,6 +438,29 @@ def _figures(settings, grid, dist_df, freq, front_df, comp_df, var_df, label, fi
         fig.tight_layout(rect=(0, 0.03, 1, 1))
         _stamp(fig, label)
         files.append(_save(fig, fig_dir / "wariant_mocy.png"))
+
+    # 7. metody rankingowe vs MILP (próg domyślny): nowe pokrycie i test dominacji
+    if mcda_df is not None and len(mcda_df):
+        R0 = settings["coverage"]["default_threshold_m"]
+        scs = [sc for sc in ("S1_naklad", "S3_tylko_udokumentowane") if (mcda_df["scenariusz"] == sc).any()]
+        fig, axes = plt.subplots(1, len(scs), figsize=(5.2 * len(scs), 3.8), sharey=True, squeeze=False)
+        for ax, sc in zip(axes[0], scs):
+            d = mcda_df[(mcda_df["prog_m"] == R0) & (mcda_df["scenariusz"] == sc)]
+            m = d[d["metoda"] == mcda.ELECTRE].sort_values("P")
+            ax.plot(m["P"], m["milp_lex_nowo_objeci"], color="#257de0", marker="o", linewidth=2, label="MILP (zbiór)")
+            for meth, col, mk in ((mcda.ELECTRE, "#c026d3", "s"), (mcda.RSM, "#e11d48", "^")):
+                x = d[d["metoda"] == meth].sort_values("P")
+                ax.plot(x["P"], x["nowo_objeci"], color=col, marker=mk, linewidth=1.6, label=f"{meth} (grupa ekspertów)")
+                dom = x[x["zdominowany"].fillna(False).astype(bool)]
+                ax.scatter(dom["P"], dom["nowo_objeci"], s=120, facecolor="none", edgecolor=col, linewidth=1.2)
+            _style(ax, SCEN_SHORT[sc], "liczba nowych instalacji P", "nowo objęci mieszkańcy")
+            ax.set_xticks(sorted(d["P"].unique()))
+        axes[0][0].legend(fontsize=8, frameon=False, loc="upper left")
+        fig.suptitle(f"Grupowy ranking lokalizacji (ELECTRE III, RSM) a model pokrycia – próg {R0 / 1000:g} km; "
+                     "okrąg = plan zdominowany przez MILP", x=0.01, ha="left", fontsize=10, color=TEXT)
+        fig.tight_layout(rect=(0, 0.03, 1, 0.93))
+        _stamp(fig, label)
+        files.append(_save(fig, fig_dir / "mcda_vs_milp.png"))
     return files
 
 

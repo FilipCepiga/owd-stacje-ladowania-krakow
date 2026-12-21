@@ -1,0 +1,37 @@
+zbior_danych,prog_m,scenariusz,P,metoda,sklad,wybrane,nowo_objeci,min_udzial,naklad_pkt,plan_jak_grupa,tau_top15_z_grupa
+"DEMO – dane syntetyczne, nie przedstawiają rzeczywistości",3000,S1_naklad,3,ELECTRE III,grupa,DEMO_P05;DEMO_P02;DEMO_P12,42618,0.9264,96,True,1.0
+"DEMO – dane syntetyczne, nie przedstawiają rzeczywistości",3000,S1_naklad,3,ELECTRE III,tylko MIASTO,DEMO_P05;DEMO_P02;DEMO_P12,42618,0.9264,96,True,0.782
+"DEMO – dane syntetyczne, nie przedstawiają rzeczywistości",3000,S1_naklad,3,ELECTRE III,tylko OSD,DEMO_P05;DEMO_P12;DEMO_P02,42618,0.9264,96,True,0.818
+"DEMO – dane syntetyczne, nie przedstawiają rzeczywistości",3000,S1_naklad,3,ELECTRE III,tylko DZIELNICE,DEMO_P05;DEMO_P02;DEMO_P12,42618,0.9264,96,True,0.782
+"DEMO – dane syntetyczne, nie przedstawiają rzeczywistości",3000,S1_naklad,3,ELECTRE III,tylko CPO,DEMO_P02;DEMO_P05;DEMO_P12,42618,0.9264,96,True,0.964
+"DEMO – dane syntetyczne, nie przedstawiają rzeczywistości",3000,S1_naklad,3,ELECTRE III,bez MIASTO,DEMO_P05;DEMO_P02;DEMO_P12,42618,0.9264,96,True,1.0
+"DEMO – dane syntetyczne, nie przedstawiają rzeczywistości",3000,S1_naklad,3,ELECTRE III,bez OSD,DEMO_P02;DEMO_P05;DEMO_P12,42618,0.9264,96,True,0.891
+"DEMO – dane syntetyczne, nie przedstawiają rzeczywistości",3000,S1_naklad,3,ELECTRE III,bez DZIELNICE,DEMO_P05;DEMO_P02;DEMO_P12,42618,0.9264,96,True,0.964
+"DEMO – dane syntetyczne, nie przedstawiają rzeczywistości",3000,S1_naklad,3,ELECTRE III,bez CPO,DEMO_P05;DEMO_P02;DEMO_P12,42618,0.9264,96,True,0.964
+"DEMO – dane syntetyczne, nie przedstawiają rzeczywistości",3000,S1_naklad,3,RSM,grupa,DEMO_P05;DEMO_P02;DEMO_P12,42618,0.9264,96,True,1.0
+"DEMO – dane syntetyczne, nie przedstawiają rzeczywistości",3000,S1_naklad,3,RSM,tylko MIASTO,DEMO_P05;DEMO_P02;DEMO_P12,42618,0.9264,96,True,1.0
+"DEMO – dane syntetyczne, nie przedstawiają rzeczywistości",3000,S1_naklad,3,RSM,tylko OSD,DEMO_P05;DEMO_P12;DEMO_P02,42618,0.9264,96,True,0.964
+"DEMO – dane syntetyczne, nie przedstawiają rzeczywistości",3000,S1_naklad,3,RSM,tylko DZIELNICE,DEMO_P05;DEMO_P02;DEMO_P12,42618,0.9264,96,True,1.0
+"DEMO – dane syntetyczne, nie przedstawiają rzeczywistości",3000,S1_naklad,3,RSM,tylko CPO,DEMO_P05;DEMO_P02;DEMO_P12,42618,0.9264,96,True,1.0
+"DEMO – dane syntetyczne, nie przedstawiają rzeczywistości",3000,S1_naklad,3,RSM,bez MIASTO,DEMO_P05;DEMO_P12;DEMO_P02,42618,0.9264,96,True,0.964
+"DEMO – dane syntetyczne, nie przedstawiają rzeczywistości",3000,S1_naklad,3,RSM,bez OSD,DEMO_P05;DEMO_P02;DEMO_P12,42618,0.9264,96,True,1.0
+"DEMO – dane syntetyczne, nie przedstawiają rzeczywistości",3000,S1_naklad,3,RSM,bez DZIELNICE,DEMO_P05;DEMO_P02;DEMO_P12,42618,0.9264,96,True,1.0
+"DEMO – dane syntetyczne, nie przedstawiają rzeczywistości",3000,S1_naklad,3,RSM,bez CPO,DEMO_P05;DEMO_P02;DEMO_P12,42618,0.9264,96,True,1.0
+"DEMO – dane syntetyczne, nie przedstawiają rzeczywistości",3000,S3_tylko_udokumentowane,3,ELECTRE III,grupa,DEMO_P05;DEMO_P02;DEMO_P12,42618,0.9264,96,True,1.0
+"DEMO – dane syntetyczne, nie przedstawiają rzeczywistości",3000,S3_tylko_udokumentowane,3,ELECTRE III,tylko MIASTO,DEMO_P05;DEMO_P02;DEMO_P12,42618,0.9264,96,True,0.867
+"DEMO – dane syntetyczne, nie przedstawiają rzeczywistości",3000,S3_tylko_udokumentowane,3,ELECTRE III,tylko OSD,DEMO_P05;DEMO_P12;DEMO_P02,42618,0.9264,96,True,0.867
+"DEMO – dane syntetyczne, nie przedstawiają rzeczywistości",3000,S3_tylko_udokumentowane,3,ELECTRE III,tylko DZIELNICE,DEMO_P05;DEMO_P02;DEMO_P12,42618,0.9264,96,True,0.867
+"DEMO – dane syntetyczne, nie przedstawiają rzeczywistości",3000,S3_tylko_udokumentowane,3,ELECTRE III,tylko CPO,DEMO_P02;DEMO_P05;DEMO_P12,42618,0.9264,96,True,0.733
+"DEMO – dane syntetyczne, nie przedstawiają rzeczywistości",3000,S3_tylko_udokumentowane,3,ELECTRE III,bez MIASTO,DEMO_P05;DEMO_P02;DEMO_P12,42618,0.9264,96,True,1.0
+"DEMO – dane syntetyczne, nie przedstawiają rzeczywistości",3000,S3_tylko_udokumentowane,3,ELECTRE III,bez OSD,DEMO_P02;DEMO_P05;DEMO_P12,42618,0.9264,96,True,0.733
+"DEMO – dane syntetyczne, nie przedstawiają rzeczywistości",3000,S3_tylko_udokumentowane,3,ELECTRE III,bez DZIELNICE,DEMO_P05;DEMO_P02;DEMO_P12,42618,0.9264,96,True,1.0
+"DEMO – dane syntetyczne, nie przedstawiają rzeczywistości",3000,S3_tylko_udokumentowane,3,ELECTRE III,bez CPO,DEMO_P05;DEMO_P02;DEMO_P12,42618,0.9264,96,True,1.0
+"DEMO – dane syntetyczne, nie przedstawiają rzeczywistości",3000,S3_tylko_udokumentowane,3,RSM,grupa,DEMO_P02;DEMO_P05;DEMO_P12,42618,0.9264,96,True,1.0
+"DEMO – dane syntetyczne, nie przedstawiają rzeczywistości",3000,S3_tylko_udokumentowane,3,RSM,tylko MIASTO,DEMO_P02;DEMO_P05;DEMO_P12,42618,0.9264,96,True,1.0
+"DEMO – dane syntetyczne, nie przedstawiają rzeczywistości",3000,S3_tylko_udokumentowane,3,RSM,tylko OSD,DEMO_P02;DEMO_P05;DEMO_P12,42618,0.9264,96,True,1.0
+"DEMO – dane syntetyczne, nie przedstawiają rzeczywistości",3000,S3_tylko_udokumentowane,3,RSM,tylko DZIELNICE,DEMO_P02;DEMO_P05;DEMO_P12,42618,0.9264,96,True,1.0
+"DEMO – dane syntetyczne, nie przedstawiają rzeczywistości",3000,S3_tylko_udokumentowane,3,RSM,tylko CPO,DEMO_P02;DEMO_P05;DEMO_P12,42618,0.9264,96,True,1.0
+"DEMO – dane syntetyczne, nie przedstawiają rzeczywistości",3000,S3_tylko_udokumentowane,3,RSM,bez MIASTO,DEMO_P02;DEMO_P05;DEMO_P12,42618,0.9264,96,True,1.0
+"DEMO – dane syntetyczne, nie przedstawiają rzeczywistości",3000,S3_tylko_udokumentowane,3,RSM,bez OSD,DEMO_P02;DEMO_P05;DEMO_P12,42618,0.9264,96,True,1.0
+"DEMO – dane syntetyczne, nie przedstawiają rzeczywistości",3000,S3_tylko_udokumentowane,3,RSM,bez DZIELNICE,DEMO_P02;DEMO_P05;DEMO_P12,42618,0.9264,96,True,1.0
+"DEMO – dane syntetyczne, nie przedstawiają rzeczywistości",3000,S3_tylko_udokumentowane,3,RSM,bez CPO,DEMO_P02;DEMO_P05;DEMO_P12,42618,0.9264,96,True,1.0

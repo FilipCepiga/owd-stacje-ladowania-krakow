@@ -14,9 +14,10 @@ from views.common import fmt_int
 
 # stała kolejność kolorów – kolor należy do metody, nie do pozycji w tabeli
 METHOD_COL = {"MILP (leksykograficzny)": "#257de0", "MILP jednocelowy": "#f47230", "Suma ważona (MILP)": "#00b894",
-              "zachłanny": "#f2a600", "enumeracja": "#7a7a7a"}
+              "zachłanny": "#f2a600", "ELECTRE III (grupa)": "#c026d3", "RSM (grupa)": "#e11d48", "enumeracja": "#7a7a7a"}
 METHOD_STYLE = {"MILP (leksykograficzny)": ("solid", "circle"), "MILP jednocelowy": ("dash", "square"),
                 "Suma ważona (MILP)": ("dot", "diamond"), "zachłanny": ("dashdot", "triangle-up"),
+                "ELECTRE III (grupa)": ("longdash", "star"), "RSM (grupa)": ("longdashdot", "hexagon"),
                 "enumeracja": ("solid", "x")}
 ENUM_MAX_OPTIONS = 22
 NO_BAR = {"displayModeBar": False}
@@ -87,7 +88,7 @@ def _sweep_block(p: sv.Params) -> None:
     }
     c1, c2 = st.columns([1, 2])
     param = c1.selectbox("Zmieniany parametr", list(specs), format_func=lambda k: specs[k][0], key="lab_param")
-    allowed = [m for m in sv.METHODS if not (param == "min_share" and m == "zachłanny")]
+    allowed = [m for m in sv.METHODS if not (param == "min_share" and m in sv.NO_EPS)]
     if param == "w_eq":
         allowed = ["Suma ważona (MILP)"]
     default = [m for m in dict.fromkeys([p.method, "zachłanny"]) if m in allowed] or allowed[:1]

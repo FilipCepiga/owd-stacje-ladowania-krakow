@@ -61,10 +61,10 @@ def test_greedy_can_be_suboptimal_and_is_flagged():
 
 
 def test_one_variant_per_parking():
-    o = [opt(0, effort=10, variant="ac2x11"), opt(0, effort=13, variant="ac2x22", kw=44.0)]
+    o = [opt(0, effort=20, variant="dc50"), opt(0, effort=28, variant="dc100", kw=100.0)]
     inst = make_instance([100], [0], [[0]], o)
     s = op.solve_milp(inst, 5, None)
-    assert len(s.selected) == 1 and s.selected[0].variant == "ac2x11"   # tańszy przy tym samym pokryciu
+    assert len(s.selected) == 1 and s.selected[0].variant == "dc50"   # tańszy przy tym samym pokryciu
 
 
 def test_unverified_limit_and_exclusion():
@@ -200,8 +200,90 @@ def test_instance_overrides_exclude_and_effort(tmp_demo_settings):
     assert all(o.cand_id != "DEMO_P02" for o in ex.options)
     assert len(ex.options) == len(base.options) - sum(o.cand_id == "DEMO_P02" for o in base.options)
     eff = P.instance(1500, "S1_naklad", effort={"extension_discount": 0, "connection_by_class": {"A": 0, "B": 0, "C": 0}},
-                     variant_points={"ac2x11": 7})
+                     variant_points={"dc100": 7})
     assert {o.effort for o in eff.options} == {7}
     custom = P.instance(1500, "S1_naklad", scenario={"use_connection_effort": False, "exclude_unverified": True,
                                                      "max_unverified": 0})
     assert all(o.cls != "C" for o in custom.options)
+
+
+def test_gpz_forecast_year_changes_class():
+    """Prognoza wolnej mocy GPZ: GPZ z 0 MW w roku bazowym, a z mocą później -> klasa C przechodzi w B."""
+    import pandas as pd
+    from ev_krakow import screening as scr
+    gpz = pd.DataFrame({"gpz_id": [1, 2], "gpz_code": ["A", "B"], "name": ["A", "B"], "mw": [0.0, 5.0],
+                        "x": [0.0, 10_000.0], "y": [0.0, 0.0]})
+    fc = pd.DataFrame({"gpz_id": [1], "MW_2026": [0.0], "MW_2030": [13.0]})
+    cand = pd.DataFrame({"cand_id": ["P1"], "name": ["P1"], "x": [10.0], "y": [0.0], "investment_type": ["rozbudowa"],
+                         "existing_devices": ["1"], "existing_devices_source": ["BIP"], "source": ["t"],
+                         "source_date": ["2026"]})
+    cls = {y: scr.build_screening(cand, None, None, 100, "", gpz=scr.gpz_for_year(gpz, fc, y))["screening_class"][0]
+           for y in (2026, 2030)}
+    assert cls == {2026: "C", 2030: "B"}
+    g = scr.gpz_for_year(gpz, fc, 2030)
+    assert list(g["mw_zrodlo"]) == ["prognoza TAURON 2030", "mapa (rok bazowy)"]   # GPZ spoza prognozy bez zmian
+
+
+# --------------------------------------------------------------------------- grupowe MCDA (ELECTRE III, RSM)
+MCDA_CFG = {
+    "electre": {"q": 0.05, "p": 0.2},
+    "rsm": {"p": 2, "lam": 1.0},
+    "experts": [
+        {"id": "A", "reliability": 0.6, "weights": [0.7, 0.1, 0.1, 0.1], "veto": [None, None, None, None],
+         "reference": {"aspiracja": [[0.8, 0.5, 0.5, 0.5]], "status_quo": [[0.4, 0.3, 0.3, 0.3]],
+                       "niepozadane": [[0.1, 0.1, 0.1, 0.1]]}},
+        {"id": "B", "reliability": 0.4, "weights": [0.1, 0.1, 0.7, 0.1], "veto": [None, None, 0.5, None],
+         "reference": {"aspiracja": [[0.4, 0.3, 0.9, 0.5]], "status_quo": [[0.2, 0.2, 0.5, 0.3]],
+                       "niepozadane": [[0.0, 0.0, 0.1, 0.1]]}},
+    ],
+}
+
+
+def test_electre_credibility_and_distillation():
+    from ev_krakow import mcda
+    L = np.array([[1.0, 1.0, 1.0], [0.5, 0.5, 0.5], [0.0, 0.0, 0.0]])
+    S = mcda.electre_credibility(L, np.ones(3) / 3, 0.05, 0.2, np.inf)
+    assert S[0, 1] == 1.0 and S[1, 0] == 0.0 and S[0, 2] == 1.0     # dominacja -> pełne przewyższanie
+    r = mcda.electre_rank(S)
+    assert list(np.argsort(-r["score"])) == [0, 1, 2]
+    # veto: b dużo lepsze na kryterium z vetem blokuje "a S b" mimo przewagi na pozostałych
+    L2 = np.array([[1.0, 1.0, 0.0], [0.8, 0.8, 1.0]])
+    w = np.array([0.45, 0.45, 0.1])
+    assert mcda.electre_credibility(L2, w, 0.05, 0.2, np.array([np.inf, np.inf, 0.5]))[0, 1] == 0.0
+    assert mcda.electre_credibility(L2, w, 0.05, 0.2, np.inf)[0, 1] > 0.5
+
+
+def test_rsm_expert_orders_by_reference_classes():
+    from ev_krakow import mcda
+    cls = [np.array([[0.8, 0.8]]), np.array([[0.4, 0.4]]), np.array([[0.1, 0.1]])]
+    L = np.array([[0.9, 0.9], [0.6, 0.6], [0.3, 0.3], [0.05, 0.05]])
+    r = mcda.rsm_expert(1 - L, cls)
+    assert list(np.argsort(-r["score"])) == [0, 1, 2, 3] and not r["sprzecznosci"]
+    bad = [np.array([[0.4, 0.4]]), np.array([[0.8, 0.8]]), np.array([[0.1, 0.1]])]   # status quo lepsze od aspiracji
+    assert mcda.rsm_expert(1 - L, bad)["sprzecznosci"]
+
+
+def test_group_reliability_changes_ranking():
+    """Ekspert A ceni pokrycie, B – niski nakład: wiarygodność przesuwa zwycięzcę."""
+    from ev_krakow import mcda
+    X = np.array([[100, 0.5, 30, 10], [40, 0.5, 10, 10]], float)
+    L = mcda.relative_levels(X, ["max", "max", "min", "min"])
+    for fn in ("electre", "rsm"):
+        win = {}
+        for ra in (0.95, 0.05):
+            ex = mcda.load_experts(MCDA_CFG, [0, 1, 2, 3], reliability={"A": ra, "B": 1 - ra})
+            sc = (mcda.electre_group(L, ex, 0.05, 0.2) if fn == "electre" else mcda.rsm_group(L, ex))["score"]
+            win[ra] = int(np.argmax(sc))
+        assert win[0.95] == 0 and win[0.05] == 1, fn
+
+
+def test_ranking_ignores_overlap_and_dominance():
+    """Dwie lokalizacje o największym przyroście obsługują tych samych mieszkańców: ranking wybiera obie,
+    model zbioru wybiera uzupełniające się – i dominuje plan z rankingu."""
+    from ev_krakow import mcda
+    inst = make_instance([100, 100, 100, 60], [0, 0, 0, 1], [[0, 1, 2], [0, 1, 2], [3]], [opt(0), opt(1), opt(2)])
+    r = mcda.solve_electre(inst, 2, None, MCDA_CFG)
+    m = op.solve_milp(inst, 2, None)
+    assert r.new_covered == 300 and m.new_covered == 360
+    d = op.solve_milp(inst, 2, float(r.effort), min_share=r.min_share)
+    assert d.new_covered > r.new_covered

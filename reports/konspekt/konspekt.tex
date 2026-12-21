@@ -1,0 +1,102 @@
+% Konspekt projektu (skrócony: temat, zakres, metody, dane). Kompilacja: tectonic reports/konspekt/konspekt.tex
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec}
+\usepackage[polish]{babel}
+\usepackage[margin=2.2cm,top=1.8cm,bottom=2.0cm]{geometry}
+\usepackage{parskip}
+\usepackage{amsmath,amssymb}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\setlist{itemsep=2pt,topsep=3pt}
+\sloppy
+
+\title{\vspace{-1.2cm}Wielokryterialne rozmieszczenie szybkich stacji ładowania DC w~Krakowie\\[3pt]
+\large Konspekt projektu – Optymalizacja Wielokryterialna\\[6pt]
+\normalsize Autorzy: Filip Cepiga, Tomasz Drąg, Kacper Cieśla, Szymon Bugajski}
+\author{}
+\date{\vspace{-1.5cm}}
+
+\begin{document}
+\maketitle
+
+\section{Temat}
+Ładowarki AC 11--22\,kW są dziś standardem przy nowych osiedlach i~w~garażach. W~mieście brakuje natomiast
+publicznego \textbf{szybkiego ładowania DC}. Projekt dotyczy wyboru parkingów publicznych w~Krakowie
+(w~tym P+R), na których warto zainstalować lub rozbudować szybkie stacje DC (50 lub 100\,kW).
+Decyzja jest wielokryterialna. Bierzemy pod uwagę trzy kryteria:
+\begin{enumerate}
+  \item \textbf{dostępność} – liczba mieszkańców, którzy zyskają stację DC w~zasięgu dojazdu po drogach (max);
+  \item \textbf{równość} – poziom obsługi najsłabiej obsłużonej dzielnicy (max);
+  \item \textbf{nakład} – umowny koszt inwestycji, uwzględniający trudność przyłączenia do sieci (min).
+\end{enumerate}
+Kryteria są sprzeczne, więc zamiast jednego „najlepszego” planu szukamy rozwiązań kompromisowych.
+
+\section{Zakres projektu}
+\begin{itemize}
+  \item Przygotowanie danych: ludność w~siatce 250\,m, sieć drogowa, istniejące stacje DC, kandydackie
+    parkingi, granice dzielnic.
+  \item Ocena możliwości przyłączenia: kwalifikacja lokalizacji na podstawie publicznej mapy dostępnych mocy
+    TAURON Dystrybucja (wolna moc w~stacjach GPZ) i~udokumentowanej infrastruktury w~otoczeniu parkingu,
+    zebranej z~GESUT i~BDOT10k (Geoportal) oraz OpenStreetMap (Overpass API). Mocy w~kW w~punkcie
+    przyłączenia nie szacujemy.
+  \item Model optymalizacyjny: wariant problemu maksymalnego pokrycia (MCLP) zapisany jako MILP.
+  \item Wyznaczenie rozwiązań niezdominowanych i~porównanie metod (p.~\ref{sec:metody}).
+  \item Analiza wrażliwości: zasięg dojazdu, liczba inwestycji, limit nakładu, sposób traktowania lokalizacji
+    o~nieznanych warunkach przyłączenia.
+  \item Aplikacja z~mapą do interaktywnego przeglądania wariantów i~raport z~wynikami.
+\end{itemize}
+
+\section{Porównywane metody}\label{sec:metody}
+\begin{itemize}
+  \item \textbf{MILP leksykograficzny} – optymalizacja kryteriów w~kolejności ważności.
+  \item \textbf{Metoda $\varepsilon$-ograniczeń} – wyznaczenie frontu niezdominowanego (kompromis dostępność –
+    równość – nakład).
+  \item \textbf{ELECTRE III (grupowy)} – ranking przez relację przewyższania z~progami i~vetem; macierze
+    wiarygodności kilku grup eksperckich łączone ze współczynnikami wiarygodności ekspertów.
+  \item \textbf{RSM – metoda zbiorów odniesienia} (ćw.~4) – ranking według położenia względem klas punktów
+    odniesienia (aspiracja, status quo, punkty niepożądane) podanych przez każdą grupę ekspertów.
+  \item Punkty odniesienia: heurystyka zachłanna i~pełna enumeracja dla małych instancji.
+\end{itemize}
+Decyzja dotyczy kilku stron: miasta (ZTP), operatora sieci (TAURON), rad dzielnic i~operatora ładowarek.
+Metody grupowe (ELECTRE III, RSM) łączą ich oceny i~oceniają każdą lokalizację osobno, a~model MILP ocenia cały
+plan inwestycji.
+Sprawdzimy, czy plany z~rankingu są zdominowane przez rozwiązania modelu, czyli czy istnieje plan nie gorszy
+w~żadnym kryterium i~lepszy w~co najmniej jednym.
+
+\section{Źródła danych}
+\begin{enumerate}[label={[D\arabic*]},leftmargin=*,itemsep=1pt,topsep=2pt]
+  \item GUS – Narodowy Spis Powszechny 2021, siatka 250\,m: \url{https://geo.stat.gov.pl/atom-web/atom/GRID}
+  \item OpenStreetMap (wyciąg Geofabrik, małopolskie): sieć drogowa, parkingi, stacje ładowania:
+    \url{https://download.geofabrik.de/europe/poland/malopolskie/}
+  \item ZTP Kraków – parkingi P+R:
+    \url{https://services-eu1.arcgis.com/svTzSt3AvH7sK6q9/arcgis/rest/services/Park_and_Ride/FeatureServer/0}
+  \item BIP Miasta Krakowa – urządzenia ładowania na parkingach P+R (opis zamówienia):
+    \url{https://www.bip.krakow.pl/plik.php?mode=shw&new=t&wer=0&zid=592987}
+  \item MSIP Kraków – granice dzielnic: \url{https://msip.krakow.pl/dataset/1483}
+  \item TAURON Dystrybucja – mapa dostępnych mocy przyłączeniowych:
+    \url{https://dostepnemoce.tauron-dystrybucja.pl/#mapa}
+  \item GESUT – Krajowa Integracja Uzbrojenia Terenu (Geoportal, GUGiK) / usługa MSIP Kraków: sieć
+    elektroenergetyczna przy parkingach:
+    \url{https://integracja.gugik.gov.pl/cgi-bin/KrajowaIntegracjaUzbrojeniaTerenu}
+  \item BDOT10k (GUGiK, Geoportal) – transformatory i~linie elektroenergetyczne SN:
+    \url{https://opendata.geoportal.gov.pl/bdot10k/schemat2021/GeoParquet/}
+  \item OpenStreetMap – Overpass API: stacje SN/nN, transformatory, linie: \url{https://overpass-api.de}
+\end{enumerate}
+
+\section*{Literatura}
+{\raggedright
+\begin{enumerate}[label={[\arabic*]},leftmargin=*,itemsep=1pt,topsep=2pt]
+  \item Church R., ReVelle C. (1974). The maximal covering location problem. \emph{Papers of the Regional
+    Science Association}, 32(1), 101--118.
+  \item Mavrotas G. (2009). Effective implementation of the $\varepsilon$-constraint method in multi-objective
+    mathematical programming problems. \emph{Applied Mathematics and Computation}, 213(2), 455--465.
+  \item Roy B. (1978). ELECTRE III: Un algorithme de classements fondé sur une représentation floue des
+    préférences en présence de critères multiples. \emph{Cahiers du CERO}, 20(1), 3--24.
+  \item Leyva-López J.C., Fernández-González E. (2003). A new method for group decision support based on
+    ELECTRE III methodology. \emph{European Journal of Operational Research}, 148(1), 14--27.
+  \item Skulimowski A.M.J. (1997). Methods of Multicriteria Decision Support Based on Reference Sets.
+    W:~\emph{Advances in Multiple Objective and Goal Programming}, LNEMS 455, Springer, 282--290.
+\end{enumerate}
+}
+
+\end{document}
