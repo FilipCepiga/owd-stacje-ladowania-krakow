@@ -156,6 +156,7 @@ def build_candidates(pr: gpd.GeoDataFrame, osm_parking: gpd.GeoDataFrame, bip: p
             "bip_stations": int(b["liczba_stacji_bip"].iloc[0]) if len(b) else 0,
             "bip_points_inferred": float(b["punkty_wnioskowane"].iloc[0]) if len(b) else np.nan,
             "bip_model": b["model_stacji_bip"].iloc[0] if len(b) else NO_DATA,
+            "selection": "warstwa P+R ZTP (wszystkie)",
         })
     rep["kandydaci_PR"] = len(rows)
 
@@ -215,8 +216,25 @@ def build_candidates(pr: gpd.GeoDataFrame, osm_parking: gpd.GeoDataFrame, bip: p
         if per_d.get(r.district_id, 0) >= cfg.get("osm_max_per_district", 2):
             continue
         take(r)
+    n_rank = len(chosen)
+    # przejście 3: lista dodatkowych dużych parkingów (np. z bazy Krakow_EV_plus) – z pominięciem limitów liczby
+    # na dzielnicę i łącznie, ale z tymi samymi filtrami (miasto, dostęp, wielkość) i deduplikacją
+    extra = [str(x) for x in cfg.get("extra_osm_ids", [])]
+    by_id = {r.osm_id: r for r in sel.itertuples()}
+    rep["osm_dodatkowe_z_listy"], rep["osm_dodatkowe_odrzucone"] = 0, {}
+    for oid in extra:
+        if oid in chosen_ids:
+            rep["osm_dodatkowe_odrzucone"][oid] = "już wybrany"
+        elif oid not in by_id:
+            rep["osm_dodatkowe_odrzucone"][oid] = "nie spełnia filtrów (miasto/dostęp/wielkość) albo duplikat P+R"
+        elif take(by_id[oid]):
+            rep["osm_dodatkowe_z_listy"] += 1
+        else:
+            rep["osm_dodatkowe_odrzucone"][oid] = f"w promieniu {cfg['dedup_distance_m']} m od innego kandydata"
     rep["osm_wybrane"] = len(chosen)
-    for r in chosen:
+    for k, r in enumerate(chosen):
+        selection = ("ranking OSM (wielkość, limit na dzielnicę)" if k < n_rank
+                     else "lista dodatkowa: Krakow_EV_plus filtr_583, ≥ 80 miejsc lub ≥ 2500 m²")
         if isinstance(r.name, str):
             nm = r.name
         elif isinstance(r.operator, str):
@@ -233,6 +251,7 @@ def build_candidates(pr: gpd.GeoDataFrame, osm_parking: gpd.GeoDataFrame, bip: p
             "source_date": osm_date,
             "verification": "techniczna (OSM: dostęp publiczny, wielkość, położenie w Krakowie, przypięcie do grafu); bez potwierdzenia zarządcy",
             "bip_stations": 0, "bip_points_inferred": np.nan, "bip_model": NO_DATA,
+            "selection": selection,
         })
     cand = gpd.GeoDataFrame(rows, geometry="geometry", crs=crs)
     cand["x"] = cand.geometry.x

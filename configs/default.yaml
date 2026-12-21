@@ -44,6 +44,12 @@ candidates:
   osm_max_extra: 30
   osm_max_per_district: 2
   dedup_distance_m: 120
+  # dodatkowe duże parkingi spoza rankingu (pomijają limity na dzielnicę i łączny, nie pomijają filtrów):
+  # z bazy Krakow_EV_plus (filtr_583: dostęp publiczny, transformator BDOT10k <= 200 m, ładowarka >= 500 m)
+  # zawężonej do >= 80 miejsc lub >= 2500 m². Z 17 takich parkingów 3 już były kandydatami, a 2 to te same
+  # obiekty co P+R z ZTP (Krowodrza Górka, Pachońskiego) – pozostaje 12.
+  extra_osm_ids: [w29359028, r1377930, w160393125, w234783990, w275894010, w404273767, r6089547,
+                  w620427764, w827942389, w1086613261, w1104928919, w1226334919]
 
 baseline:
   # źródło istniejącej sieci: 'eipa' jeżeli dostępne pliki w data/raw/eipa/, w przeciwnym razie 'osm'
@@ -110,6 +116,16 @@ screening:
   # GPZ z 0 MW -> klasa C. Moc GPZ NIE jest przeliczana na kW dostępne na parkingu.
   tauron_file: tauron/gpz_malopolskie_odbiorcy_2026.json
   gpz_min_mw: 0
+  # prognoza wolnej mocy GPZ Krakowa na lata 2026–2031 (portal TAURON, paczka Krakow_EV_plus): klasy screeningu
+  # liczone osobno dla każdego roku – parametr „rok przyłączenia” w GUI i analiza wrażliwości w eksperymentach
+  tauron_forecast_file: krakow_ev_plus/gpz.csv
+  gpz_years: [2026, 2027, 2028, 2029, 2030, 2031]
+  # pomiary ruchu (SMH Krakowa 2022, pomiary 2021) – tylko informacja na karcie parkingu, nie kryterium
+  traffic_file: krakow_ev_plus/ruch.csv
+  energy:
+    # ev-krakow collect-energy: Overpass API (OSM power=*) + GESUT (Geoportal KIUT -> MSIP Kraków, GetFeatureInfo)
+    # okno zapytania GESUT wokół parkingu; przewód SN w promieniu infra_radius_m -> infrastruktura udokumentowana (B)
+    gesut_window_m: 250
 
 optimization:
   solver: HiGHS          # darmowy (MIT); zapasowo PULP_CBC_CMD
@@ -133,11 +149,60 @@ experiments:
   enumeration_top_candidates: 12
 
 mcda:
-  # metody rankingowe (punkt odniesienia z zajęć): każda lokalizacja oceniana osobno na kryteriach
-  # g1 przyrost pokrycia, g2 najsłabsza dzielnica, g3 nakład – plan = P najlepszych pozycji rankingu
-  topsis_weights: [0.5, 0.3, 0.2]
-  # UTA*: PRZYKŁADOWY ranking referencyjny decydenta (od najlepszej), do zastąpienia ocenami rzeczywistego
-  # decydenta. Uzasadnienie przykładu: udokumentowana sieć i duży przyrost > poprawa najsłabszej dzielnicy
-  # > duży przyrost bez udokumentowanej sieci > mały przyrost.
-  uta_reference: [PR_NOWY_BIEZANOW, OSM_w1210390148, OSM_w1184847975, PR_SWOSZOWICE, OSM_w55987822, PR_MALY_PLASZOW]
-  uta_segments: 3
+  # GRUPOWE metody rankingowe (porównanie z modelem MILP): każda lokalizacja oceniana osobno na kryteriach
+  # g1 przyrost pokrycia (max), g2 najsłabsza dzielnica (max), g3 nakład (min), g4 odległość od sieci SN (min).
+  # Oceny w skali względnej ℓ ∈ [0,1] (1 = najlepsza w zbiorze); w tej skali podane są progi i punkty odniesienia.
+  # Plan = P najlepszych pozycji rankingu grupowego. Szczegóły: docs/metodologia.md, src/ev_krakow/mcda.py.
+  # g4 (odległość od sieci SN) w stałej skali okna zapytania GESUT, a nie zakresu w zbiorze: inaczej jedna
+  # skrajna wartość (np. parking bez sieci w oknie) przeskalowuje ocenę wszystkich lokalizacji
+  g4_range_m: [0, 250]
+  electre:
+    q: 0.05          # próg nierozróżnialności (ułamek zakresu kryterium)
+    p: 0.20          # próg preferencji
+    alpha: 0.3       # destylacja: s(λ) = alpha + beta·λ (wartości standardowe ELECTRE III)
+    beta: -0.15
+  rsm:
+    p: 2             # metryka L_p odległości od zbiorów odniesienia (0 = Czebyszew)
+    lam: 1.0         # λ: waga odległości od klasy gorszej (instrukcja ćw. 4, rozdz. 6)
+  # PRZYKŁADOWE profile grup eksperckich (ilustracja metody) – przed użyciem w decyzji zastąpić ocenami
+  # uzyskanymi od rzeczywistych ekspertów (ankieta / panel). Kolejność kryteriów: [g1, g2, g3, g4].
+  #   reliability – współczynnik wiarygodności eksperta (ρ), normowany do sumy 1;
+  #   weights, veto – ELECTRE III (veto w skali ℓ, null = brak);
+  #   reference – RSM: klasy punktów odniesienia (aspiracja ≻ status quo ≻ niepożądane), poziomy ℓ.
+  experts:
+    - id: MIASTO
+      name: "Miasto (ZTP, polityka transportowa)"
+      reliability: 0.35
+      weights: [0.45, 0.25, 0.15, 0.15]
+      veto: [null, null, null, null]
+      reference:
+        aspiracja: [[0.8, 0.6, 0.5, 0.5], [0.6, 0.8, 0.5, 0.5]]
+        status_quo: [[0.4, 0.3, 0.3, 0.3], [0.3, 0.4, 0.3, 0.3]]
+        niepozadane: [[0.1, 0.1, 0.1, 0.1], [0.05, 0.2, 0.2, 0.0]]
+    - id: OSD
+      name: "Operator sieci (TAURON Dystrybucja)"
+      reliability: 0.25
+      weights: [0.15, 0.05, 0.30, 0.50]
+      veto: [null, null, null, 0.6]
+      reference:
+        aspiracja: [[0.5, 0.3, 0.7, 0.9], [0.7, 0.3, 0.6, 0.8]]
+        status_quo: [[0.3, 0.2, 0.4, 0.5], [0.5, 0.2, 0.3, 0.4]]
+        niepozadane: [[0.3, 0.1, 0.2, 0.1], [0.1, 0.1, 0.1, 0.2]]
+    - id: DZIELNICE
+      name: "Rady dzielnic (równość dostępu)"
+      reliability: 0.20
+      weights: [0.25, 0.55, 0.10, 0.10]
+      veto: [null, 0.7, null, null]
+      reference:
+        aspiracja: [[0.6, 0.9, 0.4, 0.3], [0.4, 0.7, 0.5, 0.4]]
+        status_quo: [[0.3, 0.4, 0.3, 0.2], [0.2, 0.5, 0.2, 0.2]]
+        niepozadane: [[0.1, 0.1, 0.1, 0.1], [0.0, 0.2, 0.1, 0.0]]
+    - id: CPO
+      name: "Operator ładowarek / inwestor"
+      reliability: 0.20
+      weights: [0.45, 0.05, 0.35, 0.15]
+      veto: [null, null, 0.7, null]
+      reference:
+        aspiracja: [[0.8, 0.2, 0.7, 0.5], [0.6, 0.2, 0.9, 0.6]]
+        status_quo: [[0.4, 0.1, 0.4, 0.3], [0.3, 0.1, 0.6, 0.3]]
+        niepozadane: [[0.1, 0.0, 0.1, 0.1], [0.2, 0.0, 0.0, 0.2]]

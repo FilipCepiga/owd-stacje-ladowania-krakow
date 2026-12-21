@@ -41,10 +41,14 @@ z~BIP Krakowa oraz \textbf{publiczna mapa dostępnych mocy TAURON Dystrybucja} (
 w~Małopolsce, z~czego \wGPZZero{} bez wolnej mocy SN dla odbiorców). Sieć bazową tworzy \wStacjeDC{}
 istniejących lokalizacji DC, które obejmują \wPokrycieBazTrzy{} mieszkańców w~promieniu 3\,km. Wykonano
 \wPrzebiegiSiatki{} przebiegów siatki eksperymentów, \wPrzebiegiEps{} przebiegów metody
-$\varepsilon$-ograniczeń oraz porównanie z~metodami rankingowymi TOPSIS i~UTA. Na \wMCDAPlany{} planów
-rankingowych \wMCDAZdominowane{} okazało się zdominowanych przez rozwiązanie MILP (w~nich mediana przewagi w~liczbie
-nowo objętych \wMCDAMediana{}). Przy 3\,km i~$P=5$ wykluczenie lokalizacji bez udokumentowanej infrastruktury
-lub z~GPZ bez wolnej mocy (scenariusz S3) zmniejsza przyrost pokrycia z~32\,843 do 23\,020 mieszkańców.
+$\varepsilon$-ograniczeń oraz porównanie z~\textbf{grupowymi} metodami rankingowymi ELECTRE III i~RSM
+(metoda zbiorów odniesienia z~ćw.~4), w~których oceny łączone są z~czterech grup eksperckich ze
+współczynnikami wiarygodności. Na \wMCDAPlany{} planów rankingowych \wMCDAZdominowane{} okazało się
+zdominowanych przez rozwiązanie MILP (w~nich mediana przewagi w~liczbie nowo objętych \wMCDAMediana{}).
+Sieć elektroenergetyczną w~otoczeniu parkingów zinwentaryzowano z~trzech źródeł: GESUT i~BDOT10k
+(Geoportal, GUGiK) oraz OpenStreetMap (Overpass API). Przy 3\,km i~$P=5$ wykluczenie lokalizacji bez udokumentowanej infrastruktury
+lub z~GPZ bez wolnej mocy (scenariusz S3) zmniejsza przyrost pokrycia z~49\,220 do 28\,751 mieszkańców,
+ale według prognozy operatora różnica znika dla przyłączenia w~2030\,r.
 Screening energetyczny ma charakter kwalifikacyjny i~nie wyznacza mocy w~kW w~punkcie przyłączenia
 (klasa A: \wKlasaA{}).
 \end{abstract}
@@ -98,10 +102,14 @@ GUS NSP 2021, siatka 250\,m & ludność w~komórkach; wartości ukryte oznaczane
 ZTP Kraków – P+R (ArcGIS) & 10 parkingów P+R, pojemność, miejsca dla EV & pobrane \\
 BIP Kraków, zid=592987 (OPZ) & urządzenia ładowania na P+R (model, liczba) – przepisane z~PDF & pobrane (dok. 07.07.2025) \\
 MSIP – dzielnice (zb.~1483) & 18 dzielnic, przypisanie komórek & pobrane \\
-OSM Geofabrik (malopolskie) & graf drogowy, parkingi, stacje ładowania (z~typem gniazd), transformatory & pobrane 06.12.2026, MD5 OK \\
+OSM Geofabrik (malopolskie) & graf drogowy, parkingi, stacje ładowania (z~typem gniazd) & pobrane 06.12.2026, MD5 OK \\
+BDOT10k (Geoportal, GUGiK; GeoParquet, TERYT 1261) & \wBDOTTrafo{} transformatorów (OT\_BUIT\_P) i~\wBDOTLinieSN{} odcinków napowietrznych linii SN (OT\_SULN\_L) & pobrane 21.12.2026 (\texttt{data/raw/bdot10k}, skrypt \texttt{przygotuj.py}) \\
+OSM – Overpass API & \wOSMEnergiaObiekty{} obiektów \texttt{power=*} (w~tym \wOSMEnergiaStacje{} stacji), stacje SN/nN i~transformatory do screeningu & pobrane \wOSMEnergiaData{} (\texttt{ev-krakow collect-energy}) \\
+TAURON – prognoza wolnej mocy 2026--2031 (paczka Krakow\_EV\_plus) & wolna moc SN dla odbiorców w~27 GPZ i~sekcjach Krakowa na każdy rok 2026--2031; zgodność z~mapą dla 2026: 25/25 & pobrane 21.12.2026 (osobne zapytania na każdy rok) \\
+Pomiary ruchu (Strategiczna mapa hałasu Krakowa 2022) & 119 punktów, pojazdy/dobę (pomiary 2021); tylko informacja na karcie parkingu & pobrane 21.12.2026 \\
 TAURON Dystrybucja – mapa dostępnych mocy & wolna moc SN dla odbiorców w~\wGPZMalopolska{} GPZ (110\,kV/SN) Małopolski, rok 2026 & pobrane \wGPZDataPobrania{} (publiczne API mapy, 3 zapytania) \\
 EIPA (UDT) & docelowe źródło stacji bazowych & \textbf{nie pozyskano} – wymaga rejestracji; importer gotowy \\
-GESUT (KIUT, GUGiK) & sieć nN/SN w~otoczeniu parkingu & dostępny do podglądu; \textbf{nie użyty} w~modelu (decyzja zakresu) \\
+GESUT (Geoportal: KIUT GUGiK $\to$ MSIP Kraków) & przewody elektroenergetyczne z~poziomem napięcia (nN/SN/WN), szafy, stacje ładowania w~oknie $\pm$\wGESUTOkno\,m wokół parkingu & pobrane \wOSMEnergiaData: \wGESUTObiekty{} obiektów dla \wGESUTParkingi{} parkingów, \wGESUTCzas\,s \\
 \bottomrule\end{tabularx}
 \end{center}
 
@@ -127,7 +135,11 @@ Potok uruchamia polecenie \texttt{ev-krakow preprocess}. Każdy etap zapisuje sw
     parkingów OSM w~mieście filtr dostępu publicznego zostawił \wOSMPoDostepie{}, a~filtr wielkości (co
     najmniej 80 miejsc lub, przy braku pojemności, co najmniej 2500\,m²) \wOSMPoWielkosci{}. Następnie wybrano
     największy parking w~każdej dzielnicy i~uzupełniono wybór rankingiem pojemności (maks.\ 2 na dzielnicę,
-    razem do 30). Duplikaty względem P+R usunięto po odległości (120\,m). Stacje odróżniono od punktów
+    razem do 30). Dodano 12 dużych parkingów z~zestawienia Krakow\_EV\_plus (filtr: dostęp publiczny,
+    transformator BDOT10k do 200\,m, ładowarka co najmniej 500\,m; zawężony do co najmniej 80 miejsc lub
+    2500\,m²), które przechodzą te same filtry, ale nie zmieściły się w~limitach liczby (z~17 takich
+    parkingów 3 już były kandydatami, a~2 to te same obiekty co P+R z~ZTP). Razem \wKandydaci{} kandydatów.
+    Duplikaty względem P+R usunięto po odległości (120\,m). Stacje odróżniono od punktów
     ładowania: EIPA i~BIP podają punkty, natomiast „miejsca EV” w~ZTP to miejsca parkingowe, a~nie ładowarki.
   \item \textbf{Przypisanie do dzielnic}: reguła centroidu. \wKomorkiNaGranicyDzielnic{} komórek leży
     w~co najmniej dwóch dzielnicach (raportowane, nie dzielone).
@@ -163,13 +175,19 @@ wyznaczana regułowo:
   \item \textbf{A} – potwierdzona dodatkowa moc w~kW (np.\ z~warunków przyłączenia). Działa jako twarde
     ograniczenie: wariant o~mocy większej niż potwierdzona jest niedopuszczalny.
   \item \textbf{B} – udokumentowana infrastruktura w~otoczeniu (do 100\,m): istniejące przyłącze ładowarek
-    według BIP lub OSM albo transformator lub stacja SN/nN w~OSM, \textbf{oraz} najbliższy GPZ ma wolną moc
+    według BIP lub OSM, transformator lub stacja SN/nN w~OSM, \textbf{przewód SN w~GESUT} albo transformator
+    lub linia SN w~\textbf{BDOT10k}, \textbf{oraz}
+    najbliższy GPZ ma wolną moc
     SN większą od zera. Podstacje trakcyjne wykluczono, bo nie dowodzą dostępności mocy dla odbiorcy.
   \item \textbf{C} – brak danych o~infrastrukturze lokalnej \emph{albo} GPZ bez wolnej mocy. Brak danych nie
     oznacza „zerowej mocy”: traktowanie klasy C określa scenariusz.
 \end{itemize}
 Wynik dla danych rzeczywistych: klasa A – \wKlasaA, klasa B – \wKlasaB, klasa C – \wKlasaC{} lokalizacji.
-\wKandydaciGPZZero{} kandydatów leży przy GPZ z~0\,MW (Ruczaj ×2, Rybitwy ×2, Korabniki). Dwa z~nich mają
+Inwentarz GESUT przesunął do klasy B \wKlasaBGESUT{} lokalizacji, dla których OSM i~BIP nie dawały żadnej
+informacji o~sieci (dla pierwotnych 40 kandydatów przed jego użyciem klasa B liczyła 20, a~C~20). BDOT10k potwierdził
+infrastrukturę przy \wKlasaBBDOT{} lokalizacji bez innych danych (Dębniki: transformator 50\,m, linia SN 27\,m),
+ale pozostała ona w~klasie C, bo jej GPZ (Korabniki) nie ma wolnej mocy.
+\wKandydaciGPZZero{} kandydatów leży przy GPZ z~0\,MW (Ruczaj ×3, Rybitwy ×2, Piaski Wielkie ×2, Korabniki). Dwa z~nich mają
 istniejące przyłącze ładowarki, a~mimo to trafiły do klasy C: przy GPZ bez wolnej mocy przyłączenie DC
 100\,kW wiąże się z~ryzykiem odmowy lub konieczności rozbudowy sieci po stronie operatora (tab.~\ref{tab:gpz}).
 
@@ -180,9 +198,33 @@ istniejące przyłącze ładowarki, a~mimo to trafiły do klasy C: przy GPZ bez 
 
 \textbf{Moc w~kW w~punkcie przyłączenia nigdy nie jest wyznaczana z~odległości do kabla, transformatora ani
 z~mocy GPZ.} Wartość w~MW dotyczy całego GPZ i~jest dzielona z~innymi odbiorcami. Służy wyłącznie jako
-warunek kwalifikacyjny „GPZ ma jakikolwiek zapas”. Sieci lokalnej nN/SN (GESUT, dostępny w~Geoportalu przez
-usługę KIUT) nie inwentaryzowano automatycznie: wymagałoby to setek zapytań na parking. Należy ją sprawdzić
-razem z~warunkami przyłączenia przed decyzją inwestycyjną.
+warunek kwalifikacyjny „GPZ ma jakikolwiek zapas”.
+
+\paragraph{Sieć lokalna – zbieranie danych (\texttt{ev-krakow collect-energy}).} Polecenie pobiera dwa publiczne
+źródła bez logowania i~zapisuje je w~\texttt{data/raw/energy/} z~manifestem (daty, adresy, liczebności):
+\begin{itemize}
+  \item \textbf{OpenStreetMap – Overpass API}: jedno zapytanie o~obiekty \texttt{power=*} w~prostokącie Krakowa
+    z~buforem 5\,km. Zastępuje obiekty energetyczne z~ekstraktu PBF (stan bieżący zamiast z~dnia pobrania PBF).
+  \item \textbf{GESUT} z~Geoportalu: usługa KIUT (GUGiK) przekierowuje zapytania dla Krakowa do usługi MSIP.
+    Usługa nie renderuje obrazów dla zapytań zewnętrznych, ale odpowiada na \texttt{GetFeatureInfo}. Parametr
+    MapServera \texttt{RADIUS=bbox} zwraca \emph{wszystkie} obiekty w~oknie zapytania, więc jedno zapytanie
+    (poniżej 1\,s) daje inwentarz sieci elektroenergetycznej w~kwadracie $\pm$\wGESUTOkno\,m wokół parkingu:
+    przewody z~etykietą napięcia (eN – nN, eS – SN, eW – WN), szafy i~stacje ładowania. Uwzględniamy tylko
+    obiekty o~statusie „istniejący”. Geometria to prostokąt otaczający obiektu, więc odległość jest
+    oszacowaniem z~dołu (dla krótkich odcinków przewodów różnica jest mała).
+  \item \textbf{BDOT10k} z~Geoportalu (\texttt{data/raw/bdot10k/}, skrypt \texttt{przygotuj.py}): warstwy
+    GeoParquet OT\_BUIT\_P (transformatory) i~OT\_SULN\_L (linie elektroenergetyczne) dla TERYT 1261. BDOT10k
+    zawiera tylko linie \emph{napowietrzne} (kable podziemne – tylko w~GESUT) i~\wBDOTTrafo{} transformatorów
+    na całe miasto, więc jest rejestrem niekompletnym: brak obiektu nie oznacza braku sieci. Zespoły
+    transformatorów (w~praktyce GPZ) pomijamy, bo bliskość GPZ nie dowodzi możliwości przyłączenia w~sieci
+    rozdzielczej.
+\end{itemize}
+Przewód SN w~GESUT, transformator lub linia SN w~BDOT10k w~promieniu 100\,m to udokumentowana infrastruktura
+(klasa B). Odległość od najbliższej
+infrastruktury SN (najmniejsza z~GESUT, OSM i~BDOT10k, mediana \wMedianaDistSN\,m) jest kryterium $g_4$ metod
+grupowych (p.~\ref{sec:mcda}). Dla 3 parkingów BDOT10k dał wartość mniejszą niż GESUT – najbardziej dla P+R
+Swoszowice (napowietrzna linia SN 5\,m, w~GESUT najbliższy przewód SN 52\,m). \textbf{Bliskość przewodu SN oznacza krótsze przyłącze, a~nie dostępną moc}: o~mocy
+rozstrzygają warunki przyłączenia operatora.
 
 %=====================================================================
 \section{Model matematyczny}
@@ -244,24 +286,45 @@ co dotyczy klasy C oraz punktowej wyceny klas.
     a~nie gwarantowany pełny front Pareto.
   \item \textbf{Punkty odniesienia}: MILP jednocelowy (sam $f_1$), heurystyka zachłanna (największy przyrost
     na punkt nakładu) oraz pełna enumeracja na instancji zawężonej do 12 najlepszych kandydatów.
-  \item \textbf{Metody rankingowe z~zajęć: TOPSIS i~UTA} (p.~\ref{sec:mcda}) jako alternatywne podejście
-    do tej samej decyzji.
+  \item \textbf{Grupowe metody rankingowe: ELECTRE III i~RSM} (p.~\ref{sec:mcda}) jako alternatywne
+    podejście do tej samej decyzji, z~udziałem kilku grup eksperckich.
   \item \textbf{Obsługa sytuacji wyjątkowych}: niedopuszczalność, przekroczenie limitu czasu i~brak
     potwierdzonej optymalności zwracają osobne statusy z~komunikatem po polsku (CLI i~GUI).
 \end{itemize}
-\subsection{TOPSIS i~UTA jako alternatywa}\label{sec:mcda}
-Typowe podejście MCDA ocenia każdą lokalizację \emph{osobno} i~wybiera $P$ najwyżej ocenionych. Dla każdego
-kandydata $j$ liczone są trzy kryteria: $g_1$ – liczba mieszkańców, których objąłby sam (bez innych nowych
-stacji), $g_2$ – minimalny udział dzielnicy po dodaniu tylko jego, $g_3$ – nakład (minimalizowany).
+\subsection{Grupa ekspertów: ELECTRE III i~RSM}\label{sec:mcda}
+O~lokalizacji szybkich stacji DC nie decyduje jeden decydent. Różne grupy patrzą na te same parkingi inaczej:
+miasto (ZTP) na dostępność, operator sieci na przyłączenie, rady dzielnic na równość, a~operator ładowarek na
+koszt i~popyt. Dlatego zamiast metod jednego decydenta stosujemy dwie metody \emph{grupowe}. Każda ocenia
+każdą lokalizację \emph{osobno} i~wybiera $P$ najwyżej ocenionych. Kryteria kandydata $j$: $g_1$ – liczba
+mieszkańców, których objąłby sam (bez innych nowych stacji), $g_2$ – minimalny udział dzielnicy po dodaniu
+tylko jego, $g_3$ – nakład (min), $g_4$ – odległość od infrastruktury SN (min, p.~\ref{sec:screening}).
+Oceny przeliczamy na skalę względną $\ell\in[0,1]$ (1 – najlepsza wartość w~zbiorze), w~której eksperci podają
+progi i~punkty odniesienia; ich preferencje nie zależą więc od progu $R$. Wyjątkiem jest $g_4$: ma stałą skalę
+0--250\,m (okno zapytania GESUT). Przy skali z~zakresu w~zbiorze jedna skrajna wartość (parking bez sieci
+w~oknie) przeskalowywała $g_4$ wszystkich lokalizacji i~zmieniała rankingi.
+
+\paragraph{Grupy eksperckie.} Cztery profile w~\texttt{configs/default.yaml} (\texttt{mcda.experts}):
+Miasto (ZTP), $\rho=0{,}35$; Operator sieci (TAURON), $\rho=0{,}25$; Rady dzielnic, $\rho=0{,}20$; Operator
+ładowarek, $\rho=0{,}20$. $\rho_e$ to \textbf{współczynnik wiarygodności} eksperta (instrukcja ćw.~4,
+rozdz.~6.1). Każdy profil zawiera wagi kryteriów i~progi veta (ELECTRE III) oraz trzy klasy punktów
+odniesienia: aspiracja, status quo, punkty niepożądane (RSM). \textbf{Profile są przykładowe}: ilustrują
+metodę i~przed decyzją muszą je zastąpić oceny z~ankiety lub panelu rzeczywistych ekspertów.
 \begin{itemize}
-  \item \textbf{TOPSIS} \cite{hwang1981}: normalizacja wektorowa, wagi $w=(0{,}5;\,0{,}3;\,0{,}2)$, odległości od
-    rozwiązania idealnego i~antyidealnego, współczynnik bliskości.
-  \item \textbf{UTA*} \cite{siskos1985}: addytywna funkcja użyteczności z~przedziałowo liniowymi
-    użytecznościami cząstkowymi (3 przedziały na kryterium). Wyznacza się ją programem liniowym (HiGHS)
-    tak, by odtwarzała ranking referencyjny decydenta: 6 lokalizacji, pozycje 1--6 w~\texttt{configs/default.yaml}.
-    \textbf{Ranking referencyjny jest ilustracyjny}, ułożony przez zespół, a~nie przez rzeczywistego decydenta.
-    Błąd dopasowania wyniósł 0 przy 3\,km, a~najwyżej \wUTABlad{} przy 5\,km.
+  \item \textbf{ELECTRE III (grupowy)} \cite{roy1978,figueira2005}: dla eksperta $e$ macierz wiarygodności
+    przewyższania $\sigma_e(a,b)$ z~progami nierozróżnialności $q=0{,}05$ i~preferencji $p=0{,}2$ (ułamki
+    zakresu kryterium) oraz progami veta eksperta (np.\ operator sieci wetuje lokalizację znacznie dalszą od
+    sieci SN). Macierz grupowa $\sigma_G=\sum_e\rho_e\sigma_e/\sum_e\rho_e$ (uproszczenie podejścia
+    z~\cite{leyva2003}). Ranking: destylacja zstępująca i~wstępująca, $s(\lambda)=0{,}3-0{,}15\lambda$;
+    pozycja końcowa to średnia pozycji z~obu destylacji (remisy rozstrzyga przepływ netto).
+  \item \textbf{RSM (grupowy)} – metoda zbiorów odniesienia z~ćw.~4 \cite{skulimowski1996,skulimowski1997},
+    wariant rozszerzony: w~warstwie $i$ między klasami $A_i$ i~$A_{i+1}$
+    $f_i(u)=d(u,A_{i+1})/\big(d(u,A_i)+d(u,A_{i+1})\big)$, wynik $S_e(u)=(L-1-i)+f_i(u)$, a~poza obszarem
+    porównywalnym z~punktami odniesienia rozciągnięcie prostopadłościanu wzdłuż przekątnej (rozdz.~5.1.2
+    instrukcji). Niesprzeczność klas sprawdzana jest dla każdego eksperta. Wynik grupy:
+    $S_G=\sum_e\rho_eS_e/\sum_e\rho_e$.
 \end{itemize}
+Zgodność ekspertów mierzymy współczynnikiem $\tau$ Kendalla między ich rankingami (rozdz.~7 instrukcji).
+W~GUI współczynniki $\rho_e$ można zmieniać suwakami; $\rho_e=0$ usuwa grupę z~panelu.
 Plan rankingowy to $P$ najlepszych lokalizacji spełniających te same ograniczenia co MILP (limit nakładu,
 scenariusz, limit klasy C). \textbf{Test dominacji}: dla planu rankingowego o~nakładzie $e$ i~minimalnym udziale
 dzielnicy $z$ rozwiązuje się MILP z~tym samym $P$, ograniczeniami $f_3\le e$ i~$f_2\ge z$ i~maksymalizuje
@@ -288,14 +351,16 @@ zakończyły się statusem „optimal”, najdłuższy trwał \wCzasMax\,s, a~ca
 \paragraph{Komentarz.}
 \begin{itemize}
   \item Próg ma decydujące znaczenie. Przy 1,5\,km stacje DC obejmują tylko \wPokrycieBazPoltora{} mieszkańców
-    i~jedna inwestycja daje 13\,767 nowo objętych. Przy 3\,km baza to już \wPokrycieBazTrzy, a~pięć inwestycji
-    daje 32\,843 os. (+4,1 p.p.). Przy 5\,km prawie całe miasto jest w~zasięgu, a~przyrost spada do
-    16\,926 os.
+    i~jedna inwestycja daje 19\,495 nowo objętych. Przy 3\,km baza to już \wPokrycieBazTrzy, a~pięć inwestycji
+    daje 49\,220 os. (+6,2 p.p.). Przy 5\,km prawie całe miasto jest w~zasięgu, a~przyrost spada do
+    17\,277 os.
   \item S1 daje ten sam plan co S0, ale z~wyższym nakładem: składnik przyłączeniowy nie zmienia kolejności
     korzyści, bo pokrycie jest optymalizowane jako pierwsze. Plan zmieniają dopiero ograniczenia S2 i~S3
     (tab.~\ref{tab:energ}).
-  \item Przy 3\,km plan maksymalizujący pokrycie (S0/S1, $P=3$) obejmuje parking Łagiewniki-Borek Fałęcki
-    przy GPZ Ruczaj, a~dla $P=1$ parking Podgórze przy GPZ Rybitwy. Oba GPZ mają \textbf{0\,MW} wolnej mocy.
+  \item Przy 3\,km najlepszą pojedynczą lokalizacją jest duży parking w~Dębnikach (OSM w29359028, 179 miejsc,
+    22\,282 nowo objętych), dodany z~zestawienia Krakow\_EV\_plus. Plan S0/S1 dla $P=3$ i~$P=5$ obejmuje go
+    razem z~parkingiem Podgórze. Leżą one przy GPZ Ruczaj i~Rybitwy, które w~2026\,r. mają \textbf{0\,MW}
+    wolnej mocy.
     Bez screeningu model wskazałby więc lokalizacje, w~których szybka ładowarka jest dziś najtrudniejsza do
     przyłączenia. Dlatego domyślnym scenariuszem w~GUI jest S3.
   \item Najsłabiej obsłużona dzielnica to Wzgórza Krzesławickie (0,3\% przy 3\,km). Żaden plan maksymalizujący
@@ -316,8 +381,8 @@ nakładu, DC 100\,kW).}\label{fig:pv}
 \end{table}
 Jedna stacja DC 100\,kW kosztuje 26--38\pkt. Limit 60\pkt{} pozwala więc w~S1--S3 na jedną inwestycję
 (dwie tylko w~S0, bez składnika przyłączeniowego), a~limit 100\pkt{} na trzy (tab.~\ref{tab:budzet}). W~S1
-i~S2 przy limicie 100\pkt{} model wybiera dwie tańsze rozbudowy klasy B (P+R Swoszowice, P+R Górka Narodowa)
-i~tylko jedną lokalizację klasy C, a~bez limitu trzy lokalizacje klasy C.
+i~S2 przy limicie 100\pkt{} model wybiera dwie tańsze rozbudowy klasy B (P+R Nowy Bieżanów, P+R Górka
+Narodowa) i~jedną lokalizację klasy C (Dębniki), a~bez limitu dwie lokalizacje klasy C.
 
 \subsection{Wpływ screeningu energetycznego}
 \begin{table}[htbp]\centering\small
@@ -328,11 +393,27 @@ i~tylko jedną lokalizację klasy C, a~bez limitu trzy lokalizacje klasy C.
 \includegraphics[width=.9\textwidth]{scenariusze_energetyczne.png}
 \caption{Porównanie scenariuszy energetycznych.}
 \end{figure}
-Wykluczenie klasy C (S3) kosztuje przy $P=5$ 9\,823 nowo objętych mieszkańców (−30\%). Dopuszczenie jednej
-lokalizacji klasy C (S2) ogranicza tę stratę do 4\,434 os. W~S2 i~S3 znikają z~planu oba parkingi przy GPZ
-z~0\,MW (Podgórze, Łagiewniki-Borek Fałęcki), a~w~ich miejsce wchodzą P+R z~istniejącym przyłączem. Część
-straty jest więc wynikiem twardej informacji (brak wolnej mocy w~GPZ), a~część scenariusza (brak danych
-o~sieci lokalnej, np.\ Nowa Huta przy GPZ Czyżyny z~5\,MW).
+Wykluczenie klasy C (S3) kosztuje przy $P=5$ 20\,469 nowo objętych mieszkańców (−42\%). Dopuszczenie jednej
+lokalizacji klasy C (S2) ogranicza tę stratę do 2\,228 os., bo S2 zachowuje najcenniejszy parking w~Dębnikach.
+W~S3 znikają z~planu oba parkingi przy GPZ z~0\,MW (Podgórze, Dębniki w29359028), a~w~ich miejsce wchodzą
+P+R Nowy Bieżanów i~duży parking w~Bronowicach. \textbf{Cała strata S3 wynika z~twardej informacji} (brak
+wolnej mocy w~GPZ), a~nie z~braku danych: obie lokalizacje mają przewód SN przy parkingu.
+
+\paragraph{Rok przyłączenia.} Operator publikuje wolną moc GPZ osobno na każdy rok 2026--2031. Klasy
+screeningu policzono dla każdego roku (parametr „rok przyłączenia” w~GUI). Przy GPZ Ruczaj wolna moc pojawia się
+w~2028\,r. (2\,MW), przy GPZ Rybitwy w~2030\,r. (13\,MW), a~przy GPZ Piaski Wielkie w~2030\,r. (3\,MW).
+Klasa C maleje z~11 lokalizacji (2026) do 8 (2028) i~4 (2030), a~strata S3 względem S1 przy $P=5$ –
+z~20\,469 do 2\,228 os. (2028) i~do zera (2030,
+tab.~\ref{tab:rokgpz}). W~2030\,r. plan maksymalizujący pokrycie składa się wyłącznie z~lokalizacji
+z~udokumentowaną siecią i~wolną mocą w~GPZ. \textbf{Konflikt pokrycie–przyłączenie jest więc w~tych danych
+kwestią terminu, a~nie lokalizacji}: parkingi Dębniki (w29359028) i~Podgórze można zaplanować na etap
+po rozbudowie GPZ. Prognoza ma charakter informacyjny operatora; GPZ spoza granic miasta (np.\ Korabniki)
+nie mają prognozy i~zachowują wartość z~2026\,r.
+\begin{table}[htbp]\centering\small
+\caption{Rok przyłączenia a~klasy screeningu i~plan MILP ($R=3$\,km, $P=5$, bez limitu nakładu). „w~tym C” –
+liczba wybranych lokalizacji klasy C.}\label{tab:rokgpz}
+\input{generated/tab_rok_gpz.tex}
+\end{table}
 
 \subsection{Rozkład między dzielnicami}
 \begin{table}[htbp]\centering\small
@@ -361,13 +442,17 @@ dzielnicy.}
 \caption{Kompromis między pokryciem a~minimalnym udziałem dzielnicy.}
 \end{figure}
 Front ujawnia kompromis niewidoczny w~rekomendacji leksykograficznej. Parking na Wzgórzach Krzesławickich
-(klasa C: brak danych o~sieci lokalnej, GPZ Lubocza ma 3\,MW) podnosi minimalny udział dzielnicy z~1,1\% do
-17,3\%. Kosztem jest 1\,735 nowo objętych (−5\%) i~7\pkt{} nakładu (181\pkt: 31\,108 wobec 174\pkt: 32\,843).
-W~S3 ta lokalizacja jest wykluczona, więc front S3 nie zawiera żadnego rozwiązania poprawiającego najsłabszą
-dzielnicę. Decyzja o~równości zależy zatem od weryfikacji przyłączeniowej jednej konkretnej lokalizacji,
-i~to jest najbardziej praktyczny wniosek z~frontu.
+(klasa B: przewód SN w~GESUT 87\,m od parkingu, GPZ Lubocza ma 3\,MW) podnosi minimalny udział dzielnicy
+z~1,1\% do 17,3\%. W~S1 kosztem jest 1\,735 nowo objętych (−3,5\%) i~2\pkt{} nakładu (173\pkt: 47\,485 wobec
+171\pkt: 49\,220). Nowe parkingi w~Bieńczycach pozwalają podnieść udział najsłabszej dzielnicy dalej, do 22,3\%,
+ale już kosztem około 30\% pokrycia (tab.~\ref{tab:front}).
+Inwentarz GESUT zmienił wniosek dla S3. Wcześniej ta lokalizacja była w~klasie C (brak danych o~sieci) i~S3
+ją wykluczał, więc front S3 nie zawierał rozwiązania poprawiającego najsłabszą dzielnicę. Teraz w~S3 przy tym
+samym nakładzie 159\pkt{} plan z~Wzgórzami Krzesławickimi obejmuje 28\,260 zamiast 28\,751 os. (−1,7\%),
+a~minimalny udział dzielnicy rośnie z~1,1\% do 17,3\%. To najbardziej praktyczny wniosek z~frontu: niewielkim
+kosztem w~pokryciu można objąć najsłabszą dzielnicę bez lokalizacji o~nieudokumentowanej sieci.
 
-\subsection{Porównanie z~TOPSIS i~UTA}\label{sec:mcdawyniki}
+\subsection{Porównanie z~grupowym ELECTRE III i~RSM}\label{sec:mcdawyniki}
 Porównanie wykonano dla trzech progów, czterech scenariuszy i~$P=1,\dots,6$ (bez limitu nakładu), co daje
 \wMCDAPlany{} planów rankingowych. \textbf{\wMCDAZdominowane{} z~nich jest zdominowanych} przez rozwiązanie
 MILP. W~planach zdominowanych mediana przewagi MILP w~liczbie nowo objętych wynosi \wMCDAMediana{},
@@ -379,37 +464,57 @@ zdominowanych (w~\% nowo objętych planu rankingowego).}\label{tab:mcdazb}
 \input{generated/tab_mcda_zbiorczo.tex}
 \end{table}
 \begin{table}[htbp]\centering\small
-\caption{TOPSIS i~UTA a~MILP leksykograficzny, $R=3$\,km, bez limitu nakładu. Komórki: nowo objęci
-(minimalny udział dzielnicy). „Dominacja”: przewaga planu MILP o~tym samym $P$, nie większym nakładzie
-i~nie mniejszym udziale dzielnicy; „nzd.” – plan rankingowy niezdominowany.}\label{tab:mcda}
+\caption{ELECTRE III i~RSM (grupa ekspertów) a~MILP leksykograficzny, $R=3$\,km, bez limitu nakładu. Komórki:
+nowo objęci (minimalny udział dzielnicy). „Dominacja”: przewaga planu MILP o~tym samym $P$, nie większym
+nakładzie i~nie mniejszym udziale dzielnicy; „nzd.” – plan rankingowy niezdominowany.}\label{tab:mcda}
 \input{generated/tab_mcda.tex}
 \end{table}
 \begin{figure}[htbp]\centering
 \includegraphics[width=\textwidth]{mcda_vs_milp.png}
-\caption{Nowo objęci w~funkcji $P$: MILP a~plany rankingowe (3\,km). Okrąg oznacza plan zdominowany.}\label{fig:mcda}
+\caption{Nowo objęci w~funkcji $P$: MILP a~plany grupowe (3\,km). Okrąg oznacza plan zdominowany.}\label{fig:mcda}
 \end{figure}
+Przy 5\,km mediana przewagi MILP w~planach ELECTRE III jest bardzo duża, bo przyrosty są tam małe (sieć bazowa
+obejmuje 96,8\% mieszkańców) i~każda lokalizacja wybrana bez uwzględnienia nakładania się zasięgów daje
+niewiele nowych mieszkańców.
 \paragraph{Dlaczego ranking przegrywa.}
 \begin{itemize}
   \item \textbf{Nakładanie się zasięgów.} Kryterium $g_1$ liczy mieszkańców dla każdej lokalizacji osobno.
-    Dwie sąsiednie lokalizacje mają wysokie $g_1$, ale razem obejmują prawie tych samych ludzi. W~S3 przy
-    $P=2$ oba rankingi wybierają P+R Nowy Bieżanów i~sąsiedni parking w~Bieżanowie-Prokocimiu (OSM w66767898).
-    Razem obejmują 6\,763 os., prawie tyle samo co sam Nowy Bieżanów (6\,740). MILP przy tym samym nakładzie
-    wybiera Nowy Bieżanów i~P+R Górka Narodowa i~obejmuje 12\,529 os. (+85\%).
+    W~S1 przy $P=5$ ELECTRE III dodaje do planu parking w~Bieżanowie-Prokocimiu (OSM w66767898), który sam
+    objąłby 6\,093 os. Razem z~sąsiednim P+R Nowy Bieżanów (6\,740) obejmują jednak tylko 6\,763 os., więc
+    piąta inwestycja dodaje 23 mieszkańców (22\,620 $\to$ 22\,643). MILP przy tym samym nakładzie i~udziale
+    dzielnicy obejmuje 43\,935 os. (+94\%), m.in.\ dzięki parkingowi w~Dębnikach, który ranking pomija, bo jako
+    lokalizacja klasy C ma wyższy nakład.
+  \item \textbf{Bliskość sieci kosztem pokrycia.} Grupa z~operatorem sieci ceni $g_4$. W~S3 przy $P=2$ obie
+    metody wybierają P+R Swoszowice (linia SN 5\,m wg BDOT10k) zamiast P+R Górka Narodowa (75\,m). To
+    uprawniona preferencja grupy, ale test dominacji pokazuje jej koszt: MILP przy tym samym nakładzie
+    i~udziale dzielnicy obejmuje 12\,529 zamiast 12\,025 os. (+4\%).
   \item \textbf{Kryterium zbioru, nie elementu.} Minimalny udział dzielnicy i~pokrycie są własnościami
     \emph{całego planu}. Ocena pojedynczych lokalizacji ich nie oddaje, a~ranking nie może też wymusić
     ograniczeń na poziomie planu (np.\ „$z\ge 10\%$”).
-  \item \textbf{Brak sterowania kompromisem.} Wagi TOPSIS i~ranking referencyjny UTA nie przekładają się
-    w~przewidywalny sposób na kompromis $f_1$–$f_2$ planu. Front z~metody $\varepsilon$-ograniczeń pokazuje
-    ten kompromis wprost.
 \end{itemize}
-\paragraph{Kiedy ranking nie przegrywa.} Uczciwie trzeba odnotować, że \wMCDAPlany{}${}-{}$\wMCDAZdominowane{}
-planów rankingowych nie jest zdominowanych. Dla $P=1$ ranking i~MILP rozwiązują ten sam problem wyboru jednej
-lokalizacji, więc nie ma interakcji między stacjami. Przy 3\,km w~S1 TOPSIS dla $P\le3$ wybiera parking na
-Wzgórzach Krzesławickich (minimalny udział dzielnicy 16,5--17,3\%). Plan ten leży na gałęzi „równościowej”
-frontu, której MILP leksykograficzny (pokrycie najpierw) nie wskazuje, ale metoda $\varepsilon$-ograniczeń ją
-zawiera (tab.~\ref{tab:front}). Wniosek: TOPSIS/UTA mogą trafić w~rozwiązanie efektywne, ale nie gwarantują
-tego. Model zbioru (MILP) gwarantuje efektywność i~pozwala sprawdzić każdy plan rankingowy testem dominacji.
-Obie metody są dostępne w~GUI jako punkt odniesienia, razem z~tym testem.
+\paragraph{Kiedy ranking nie przegrywa.} \wMCDAPlany{}${}-{}$\wMCDAZdominowane{} planów rankingowych nie jest
+zdominowanych. Dla $P=1$ ranking i~MILP rozwiązują ten sam problem wyboru jednej lokalizacji. Ciekawszy jest
+RSM: w~S1 dla $P\le2$ oraz w~S3 dla $P=5$ i~$6$ wybiera Wzgórza Krzesławickie (minimalny udział dzielnicy
+16,5--17,3\%) i~tych planów MILP nie dominuje. To plany z~gałęzi „równościowej” frontu, której MILP leksykograficzny (pokrycie
+najpierw) nie wskazuje, ale metoda $\varepsilon$-ograniczeń ją zawiera (tab.~\ref{tab:front}). Wniosek: metody
+grupowe dobrze wyrażają preferencje wielu stron i~mogą trafić w~rozwiązanie efektywne, ale tego nie gwarantują.
+Model zbioru (MILP) gwarantuje efektywność i~pozwala sprawdzić każdy plan grupowy testem dominacji.
+
+\subsection{Wrażliwość na skład grupy ekspertów}
+Dla 3\,km i~$P=3$ policzono plany dla całej grupy, każdej grupy osobno i~grupy bez jednej z~nich
+(tab.~\ref{tab:eksperci}). Plan pokrywa się z~planem całej grupy w~\wEkspPlanJakGrupa{} z~\wEkspKonfiguracje{}
+konfiguracji. Mediana średniej zgodności par ekspertów (τ Kendalla, 3\,km) wynosi \wTauEkspertow. Najsilniej
+na wynik wpływa skład grupy względem miasta. Samo miasto (pokrycie) wybrałoby w~S1 parking w~Dębnikach
+i~objęło 34\,407 os., ale pozostałe grupy (nakład, bliskość sieci) przeważają i~plan grupy obejmuje 15\,724 os.
+Operator sieci przesuwa plan w~stronę lokalizacji przy sieci SN (P+R Swoszowice, parking w~Bronowicach): w~S3
+bez niego ELECTRE III wybiera P+R Górka Narodowa i~obejmuje 17\,814 zamiast 18\,921 os.
+RSM jest stabilniejszy: w~S3 plan grupy daje 8 z~9 konfiguracji, bo punkty odniesienia wszystkich grup leżą
+w~podobnych warstwach.
+\begin{table}[htbp]\centering\small
+\caption{Wpływ składu grupy ekspertów, $R=3$\,km, $P=3$, bez limitu nakładu. „=” – plan taki jak dla całej
+grupy.}\label{tab:eksperci}
+\input{generated/tab_eksperci.tex}
+\end{table}
 
 \subsection{Stabilność wyboru}
 \begin{table}[htbp]\centering\small
@@ -440,7 +545,7 @@ Obie metody są dostępne w~GUI jako punkt odniesienia, razem z~tym testem.
     \wPokrycieBazTrzy{} (3\,km) do \wPokrycieBazPiec{} (5\,km), a~przyrost z~inwestycji maleje
     (tab.~\ref{tab:wyniki}). Wybór progu zmienia rekomendowane lokalizacje.
   \item \textbf{Scenariusz energetyczny}: S0/S1 dają ten sam plan, S2 i~S3 zmieniają go istotnie
-    (tab.~\ref{tab:energ}).
+    (tab.~\ref{tab:energ}), ale różnica znika dla roku przyłączenia 2030 (tab.~\ref{tab:rokgpz}).
   \item \textbf{Limit nakładu}: tab.~\ref{tab:budzet}.
   \item \textbf{Wariant mocy}\label{sec:wariant}: na danych rzeczywistych nie wykonano tej analizy, bo brak
     potwierdzonych limitów kW (klasa A~=~0) sprawia, że DC 100\,kW różniłby się od DC 50\,kW tylko nakładem.
@@ -458,13 +563,16 @@ Obie metody są dostępne w~GUI jako punkt odniesienia, razem z~tym testem.
   \item \textbf{Brak EIPA}: sieć bazowa pochodzi z~OSM i~BIP. Kompletność OSM jest nieznana, a~tylko
     \wStacjeZnanePunkty{} lokalizacji ma znaną liczbę punktów. Typ gniazd (DC) jest w~OSM opisany niekompletnie,
     więc część stacji DC mogła zostać uznana za AC. Niedoszacowanie sieci bazowej zawyża przyrosty.
+  \item \textbf{Ruch drogowy} nie jest kryterium: 119 punktów pomiarowych (2021) leży średnio ponad 500\,m od
+    kandydatów i~mogą dotyczyć innej drogi. Najbliższy pomiar jest tylko informacją na karcie parkingu.
   \item \textbf{Moc tylko na poziomie GPZ}: mapa TAURON podaje orientacyjną wolną moc SN całego GPZ, wspólną
     dla wszystkich odbiorców, a~nie moc w~punkcie przyłączenia parkingu. Najbliższy GPZ wyznaczono w~linii
     prostej (rzeczywiste zasilanie może pochodzić z~innego GPZ; zgodność sprawdzono dla 11 parkingów).
-    Klasa A jest pusta, sieć lokalna (GESUT) nie została zinwentaryzowana, a~klasy B opierają się na OSM
-    (transformatory) i~BIP. Screening ma charakter kwalifikacyjny, nie inżynierski.
-  \item \textbf{Ranking referencyjny UTA} jest ilustracyjny; przed użyciem w~decyzji powinien go podać
-    rzeczywisty decydent.
+    Klasa A jest pusta. Klasy B opierają się na GESUT (przewody SN; geometria jako prostokąt otaczający,
+    bez danych o~obciążeniu), BDOT10k (transformatory, linie napowietrzne SN; rejestr niekompletny), OSM
+    (stacje SN/nN) i~BIP. Screening ma charakter kwalifikacyjny, nie inżynierski.
+  \item \textbf{Profile grup eksperckich} (wiarygodności, wagi, veta, punkty odniesienia) są przykładowe;
+    przed użyciem w~decyzji powinny pochodzić z~ankiety lub panelu rzeczywistych ekspertów.
   \item \textbf{Ludność 2021} w~siatce 250\,m i~reguła centroidu (\wKomorkiNaGranicyDzielnic{} komórek
     granicznych między dzielnicami).
   \item \textbf{Dostępność jako odległość po drogach}: bez ruchu, czasu przejazdu i~popytu na ładowanie. Liczy
@@ -478,8 +586,9 @@ Obie metody są dostępne w~GUI jako punkt odniesienia, razem z~tym testem.
 \begin{itemize}
   \item Import EIPA po rejestracji (polecenie gotowe) i~porównanie z~bazą OSM.
   \item Wnioski do TAURON Dystrybucja o~określenie warunków przyłączenia dla lokalizacji najczęściej
-    wybieranych i~dla lokalizacji Wzgórza Krzesławickie, czyli przejście z~klasy C do A.
-  \item Sprawdzenie sieci nN/SN w~GESUT (Geoportal) dla kilku lokalizacji z~rekomendacji.
+    wybieranych i~dla lokalizacji Wzgórza Krzesławickie, czyli przejście z~klasy B do A.
+  \item Panel ekspercki (np.\ metodą delficką) z~przedstawicielami ZTP, TAURON, rad dzielnic i~operatorów
+    ładowarek, który zastąpi przykładowe profile grup.
   \item Model przepustowości (liczba punktów DC a~popyt, czas ładowania), który uzasadni rozbudowy dające
     zero przyrostu przestrzennego.
   \item Kalibracja punktów nakładu na podstawie kosztorysów przetargowych.
@@ -492,8 +601,8 @@ Obie metody są dostępne w~GUI jako punkt odniesienia, razem z~tym testem.
 \begin{center}\small
 \begin{tabularx}{\textwidth}{lXX}\toprule
 rola & zakres & artefakty \\\midrule
-1. Dane i~GIS & pozyskanie źródeł (w~tym TAURON), rejestr, potok \texttt{preprocess}, kontrola jakości, karty & \texttt{io\_*.py}, \texttt{network.py}, \texttt{preprocess.py}, \texttt{data\_registry.csv} \\
-2. Model i~metody & MILP, $\varepsilon$-ograniczenia, TOPSIS/UTA, test dominacji, testy poprawności & \texttt{optimize.py}, \texttt{mcda.py}, \texttt{tests/test\_optimize.py} \\
+1. Dane i~GIS & pozyskanie źródeł (w~tym TAURON, GESUT, BDOT10k, Overpass), rejestr, potok \texttt{preprocess}, kontrola jakości, karty & \texttt{io\_*.py} (w~tym \texttt{io\_energy.py}), \texttt{network.py}, \texttt{preprocess.py}, \texttt{data\_registry.csv} \\
+2. Model i~metody & MILP, $\varepsilon$-ograniczenia, ELECTRE III i~RSM (grupa ekspertów), test dominacji, testy poprawności & \texttt{optimize.py}, \texttt{mcda.py}, \texttt{tests/test\_optimize.py} \\
 3. Eksperymenty i~raport & siatka, wykresy, tabele, analiza wrażliwości, LaTeX & \texttt{experiments.py}, \texttt{make\_tables.py}, \texttt{raport.tex} \\
 4. GUI i~prezentacja & Streamlit i~aplikacja desktopowa, mapa, eksport, testy e2e, nagranie, konspekt & \texttt{app/}, \texttt{app\_desktop/}, \texttt{konspekt/} \\
 \bottomrule\end{tabularx}

@@ -84,7 +84,9 @@ def params_from(d: dict) -> sv.Params:
     return sv.Params(ds, int(d.get("threshold") or s["coverage"]["default_threshold_m"]), d.get("scenario") or "S1_naklad",
                      int(d.get("P") or 3), float(budget) if budget is not None else None, variants, method, custom,
                      effort_pts, exclude, force, float(ms) if ms is not None else None,
-                     tuple(float(x) for x in w), float(d.get("time_limit") or 60))
+                     tuple(float(x) for x in w), float(d.get("time_limit") or 60),
+                     tuple(sorted((str(k), float(v)) for k, v in (d.get("experts") or {}).items())),
+                     int(d["gpz_year"]) if d.get("gpz_year") else None)
 
 
 def _names(ds: str) -> dict:
@@ -145,10 +147,10 @@ class Api:
                 "variants": [{"id": k, "label": v} for k, v in vlab.items()],
                 "base_variants": list(s["base_variants"]),
                 "variant_choice": len(s["variants"]) > 1,
-                "mcda": {"topsis_weights": list(s["mcda"]["topsis_weights"]),
-                         "uta_reference": [{"id": c, "name": dict(zip(cand["cand_id"], cand["name"])).get(c, c)}
-                                           for c in s["mcda"]["uta_reference"]]},
+                "mcda": {"experts": [{"id": e["id"], "name": e.get("name", e["id"]),
+                                      "reliability": float(e["reliability"])} for e in s["mcda"]["experts"]]},
                 "gpz": sv.gpz_points(dataset),
+                "gpz_years": sv.processed(dataset).gpz_years(),
                 "effort": [{"key": k, "label": elab.get(k, k), "default": v,
                             "min": -10 if k == "rozbudowa" else 0, "max": 0 if k == "rozbudowa" else 30}
                            for k, v in sv.default_effort(dataset).items()],

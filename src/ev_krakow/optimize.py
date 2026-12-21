@@ -49,6 +49,7 @@ class Option:
     power_kw: float
     cls: str
     investment_type: str
+    dist_sn_m: float = float("nan")   # odległość od infrastruktury SN (GESUT/OSM) – kryterium g4 metod grupowych
 
 
 @dataclass
@@ -151,6 +152,8 @@ def build_instance(cells: pd.DataFrame, cand: pd.DataFrame, dist_existing: pd.Da
     for j, r in enumerate(cand.itertuples()):
         cls = card.loc[r.cand_id, "screening_class"] if r.cand_id in card.index else "C"
         ckw = card.loc[r.cand_id, "confirmed_kw"] if r.cand_id in card.index else np.nan
+        dsn = float(card.loc[r.cand_id, "dist_sn_m"]) if r.cand_id in card.index and "dist_sn_m" in card.columns \
+            else np.nan
         if scenario.get("exclude_unverified") and cls == "C":
             continue
         for v in variants:
@@ -158,7 +161,7 @@ def build_instance(cells: pd.DataFrame, cand: pd.DataFrame, dist_existing: pd.Da
                 continue
             opts.append(Option(j, r.cand_id, v["id"],
                                scr.effort_points(v, r.investment_type, cls, scenario, effort_cfg),
-                               float(v["power_kw"]), cls, r.investment_type))
+                               float(v["power_kw"]), cls, r.investment_type, dsn))
     return Instance(threshold_m, scenario_id, scenario, pop[rel], rel, cell_d[rel],
                     cand["cand_id"].tolist(), cover, opts, dnames, D, B,
                     meta={"n_cells_relevant": len(rel), "n_options": len(opts)})

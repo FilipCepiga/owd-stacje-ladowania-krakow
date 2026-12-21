@@ -1,7 +1,7 @@
 {
   "dataset": "demo",
   "etykieta": "DEMO – dane syntetyczne, nie przedstawiają rzeczywistości",
-  "utworzono": "2026-12-14T11:49:17",
+  "utworzono": "2026-12-21T10:45:20",
   "etapy": [
     {
       "etap": 1,
@@ -55,7 +55,7 @@
         "komorki_ukryte_w_obszarze": 1
       },
       "uwagi": "Reguła centroidu: komórka przecinająca kilka dzielnic trafia w całości do dzielnicy zawierającej centroid.",
-      "czas_s": 0.04
+      "czas_s": 0.05
     },
     {
       "etap": 6,
@@ -73,7 +73,7 @@
         "max_snap_m": 400
       },
       "uwagi": "Nieprzypięte obiekty nie mogą być objęte zasięgiem; ich ludność zostaje w mianowniku.",
-      "czas_s": 0.01
+      "czas_s": 0.02
     },
     {
       "etap": 7,
@@ -85,7 +85,7 @@
         "kandydaci_bez_zadnej_komorki_w_5km": 0
       },
       "uwagi": "Zapis rzadki (parquet): tylko pary z odległością <= maks. progu.",
-      "czas_s": 0.03
+      "czas_s": 0.05
     },
     {
       "etap": 8,
@@ -108,6 +108,14 @@
       "czas_s": 0.01
     }
   ],
+  "infrastruktura_energetyczna": {
+    "osm_obiekty_SN_nN": 4,
+    "gesut_parkingi": 0,
+    "klasa_B_przez_GESUT": 0,
+    "klasa_B_przez_BDOT10k": 0,
+    "bdot10k_transformator_do_100m": 0,
+    "mediana_dist_SN_m": 250.0
+  },
   "zrodla": {
     "dane": "DEMO – syntetyczne (src/ev_krakow/demo.py, seed=42)"
   }

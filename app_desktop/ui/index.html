@@ -60,6 +60,10 @@
           </label>
         </div>
         <p class="hint" id="scen-desc"></p>
+        <label class="field" id="year-field" hidden title="Klasy screeningu wg wolnej mocy GPZ prognozowanej przez TAURON na wybrany rok">
+          <span class="field-row"><span>Rok przyłączenia (prognoza GPZ)</span><output id="year-out" class="val"></output></span>
+          <input type="range" id="gpz-year" min="2026" max="2031" step="1" value="2026">
+        </label>
         <div id="variant-box"></div>
       </section>
 
@@ -71,6 +75,10 @@
           <label class="field"><span class="field-row"><span>Waga: najsłabsza dzielnica</span><output id="w1-out" class="val"></output></span><input type="range" id="w1" min="0" max="1" step="0.05" value="0.5"></label>
           <label class="field"><span class="field-row"><span>Waga: nakład (kara)</span><output id="w2-out" class="val"></output></span><input type="range" id="w2" min="0" max="1" step="0.05" value="0.2"></label>
           <p class="hint">Kryteria dzielone przez wartości idealne. Suma ważona znajduje tylko rozwiązania wspierane.</p>
+        </div>
+        <div id="experts-box" class="subbox" hidden>
+          <div id="experts-list"></div>
+          <p class="hint">Współczynniki wiarygodności ρ grup eksperckich (normowane do sumy 1; 0 = grupa pominięta). Wagi, veta i punkty odniesienia: <code>configs/default.yaml</code> → <code>mcda.experts</code>.</p>
         </div>
         <label class="switch-row" id="eps-row"><span>ε: min. udział każdej dzielnicy</span><input type="checkbox" id="eps-on" class="switch"></label>
         <label class="field" id="eps-field" hidden>
@@ -167,7 +175,7 @@
             <div class="mini-grid" id="lab-method-charts"></div>
           </div>
           <div class="card-block">
-            <div class="block-head"><h2>Ranking (TOPSIS, UTA) a model pokrycia</h2><p class="sub">TOPSIS i UTA oceniają każdy parking osobno; plan = P najlepszych pozycji. Test dominacji: MILP z tym samym P, nakładem ≤ planu i najsłabszą dzielnicą ≥ planu – jeżeli obejmuje więcej mieszkańców, plan z rankingu jest zdominowany.</p></div>
+            <div class="block-head"><h2>Grupa ekspertów (ELECTRE III, RSM) a model pokrycia</h2><p class="sub">ELECTRE III i RSM agregują oceny kilku grup eksperckich (miasto, operator sieci, dzielnice, operator ładowarek) i oceniają każdy parking osobno; plan = P najlepszych pozycji. Test dominacji: MILP z tym samym P, nakładem ≤ planu i najsłabszą dzielnicą ≥ planu – jeżeli obejmuje więcej mieszkańców, plan z rankingu jest zdominowany.</p></div>
             <div id="lab-dominance"></div>
             <div class="mini-grid" id="lab-rankings"></div>
           </div>

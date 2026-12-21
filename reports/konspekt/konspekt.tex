@@ -1,242 +1,101 @@
-% Konspekt projektu (stan aktualny). Kompilacja: tectonic reports/konspekt/konspekt.tex
-% Liczby pochodzą z reports/tex/generated/makra.tex (python reports/make_tables.py).
-\documentclass[10pt,a4paper]{article}
+% Konspekt projektu (skrócony: temat, zakres, metody, dane). Kompilacja: tectonic reports/konspekt/konspekt.tex
+\documentclass[11pt,a4paper]{article}
 \usepackage{fontspec}
 \usepackage[polish]{babel}
-\usepackage[margin=2.0cm,top=1.7cm,bottom=1.8cm]{geometry}
+\usepackage[margin=2.2cm,top=1.8cm,bottom=2.0cm]{geometry}
 \usepackage{parskip}
 \usepackage{amsmath,amssymb}
-\usepackage{booktabs,tabularx,array}
-\usepackage{graphicx}
-\usepackage{caption}
-\usepackage{float}
 \usepackage{enumitem}
 \usepackage[hidelinks]{hyperref}
-\setlist{itemsep=1pt,topsep=3pt}
-\captionsetup{font=small,labelfont=bf}
-\renewcommand{\arraystretch}{1.12}
-\graphicspath{{../figures/real/}}
-\input{../tex/generated/makra.tex}
+\setlist{itemsep=2pt,topsep=3pt}
 \sloppy
 
-\title{\vspace{-1.1cm}Wielokryterialne rozmieszczenie szybkich stacji ładowania DC w~Krakowie\\[3pt]
-\large Konspekt projektu – Optymalizacja Wielokryterialna}
+\title{\vspace{-1.2cm}Wielokryterialne rozmieszczenie szybkich stacji ładowania DC w~Krakowie\\[3pt]
+\large Konspekt projektu – Optymalizacja Wielokryterialna\\[6pt]
+\normalsize Autorzy: Filip Cepiga, Tomasz Drąg, Kacper Cieśla, Szymon Bugajski}
 \author{}
-\date{\vspace{-1.4cm}}
+\date{\vspace{-1.5cm}}
 
 \begin{document}
 \maketitle
 
-\section{Problem decyzyjny}
-Ładowarki AC 11--22\,kW montuje się dziś przy nowych osiedlach i~w~garażach. W~mieście brakuje natomiast
-\textbf{szybkiego ładowania DC}. Budujemy system wspomagania decyzji, który wskazuje, \textbf{na których
-parkingach publicznych w~Krakowie (w~tym P+R) zainstalować lub rozbudować $P$ stacji DC} (wariant bazowy
-100\,kW, alternatywnie 50\,kW). Kryteria:
+\section{Temat}
+Ładowarki AC 11--22\,kW są dziś standardem przy nowych osiedlach i~w~garażach. W~mieście brakuje natomiast
+publicznego \textbf{szybkiego ładowania DC}. Projekt dotyczy wyboru parkingów publicznych w~Krakowie
+(w~tym P+R), na których warto zainstalować lub rozbudować szybkie stacje DC (50 lub 100\,kW).
+Decyzja jest wielokryterialna. Bierzemy pod uwagę trzy kryteria:
 \begin{enumerate}
-  \item \textbf{dostępność} $f_1$ – liczba mieszkańców, którzy zyskają stację DC w~odległości $R$ po drogach
-    (domyślnie 3\,km, w~aplikacji 1--5\,km), liczona ponad istniejącą sieć DC (max);
-  \item \textbf{równość} $f_2$ – udział mieszkańców w~zasięgu w~najsłabiej obsłużonej dzielnicy (max);
-  \item \textbf{nakład} $f_3$ – jawna skala punktowa: DC 100\,kW 28\,pkt, DC 50\,kW 20\,pkt, rozbudowa
-    $-2$\,pkt, składnik przyłączeniowy wg klasy screeningu A/B/C = 2/5/10\,pkt (min).
+  \item \textbf{dostępność} – liczba mieszkańców, którzy zyskają stację DC w~zasięgu dojazdu po drogach (max);
+  \item \textbf{równość} – poziom obsługi najsłabiej obsłużonej dzielnicy (max);
+  \item \textbf{nakład} – umowny koszt inwestycji, uwzględniający trudność przyłączenia do sieci (min).
 \end{enumerate}
-Kryteria są sprzeczne: najwięcej osób obejmują lokalizacje w~gęstej zabudowie, a~poprawa najsłabszej
-dzielnicy wymaga inwestycji na peryferiach. Dodatkowo nie każdy parking da się przyłączyć do sieci
-z~mocą 50--100\,kW.
-Podejście nawiązuje do lokalizacji stacji ładowania z~użyciem GIS i~dostępności [5,\,6],
-do wielokryterialnego wyboru lokalizacji [7] oraz do planowania szybkich stacji z~ograniczeniami sieci
-dystrybucyjnej [8].
+Kryteria są sprzeczne, więc zamiast jednego „najlepszego” planu szukamy rozwiązań kompromisowych.
 
-\section{Dane (rzeczywiste, Kraków)}
-\begin{center}\small
-\begin{tabularx}{\textwidth}{p{4.1cm}X}\toprule
-źródło & wykorzystanie \\\midrule
-GUS NSP 2021, siatka 250\,m & \wLudnosc{} mieszkańców w~\wKomorki{} komórkach; wartości ukryte to brak danych, nie zero \\
-OSM (Geofabrik) & graf drogowy (\wDlugoscSieci\,km), parkingi, stacje ładowania z~typem gniazd, transformatory \\
-ZTP Kraków, BIP Krakowa & 10 parkingów P+R i~urządzenia ładowania z~opisu zamówienia \\
-MSIP & granice 18 dzielnic \\
-\textbf{TAURON Dystrybucja} – mapa dostępnych mocy & wolna moc SN dla odbiorców w~\wGPZMalopolska{} GPZ Małopolski
-  (\wGPZZero{} z~0\,MW); publiczne API mapy, bez logowania, pobrane \wGPZDataPobrania \\
-\bottomrule\end{tabularx}
-\end{center}
-Sieć bazową tworzy \wStacjeDC{} istniejących lokalizacji DC; obejmują one \wPokrycieBazPoltora{} / \wPokrycieBazTrzy{}
-/ \wPokrycieBazPiec{} mieszkańców przy 1,5 / 3 / 5\,km. Kandydatów jest \wKandydaci{}: \wKandydaciPR{} P+R
-i~\wKandydaciOSM{} dużych parkingów publicznych z~OSM (\wKandydaciRozbudowa{} to rozbudowy istniejących
-punktów). Odległości liczy Dijkstra po skierowanym grafie drogowym zbudowanym z~OSM (podejście jak w~OSMnx [10]).
-
-\paragraph{Screening energetyczny.} Każdemu kandydatowi przypisano najbliższy GPZ z~mapy TAURON [D6]. Przypisanie
-sprawdzono z~mapą operatora dla 11 parkingów; było zgodne we wszystkich przypadkach. Klasy:
-\textbf{A} – potwierdzona moc w~kW (twarde ograniczenie wariantu);
-\textbf{B} – udokumentowana infrastruktura do 100\,m (przyłącze ładowarki, stacja SN/nN) \emph{i}~GPZ
-z~wolną mocą $>0$;
-\textbf{C} – brak danych lub GPZ bez wolnej mocy.
-Wynik: A~=~\wKlasaA, B~=~\wKlasaB, C~=~\wKlasaC; \wKandydaciGPZZero{} kandydatów leży przy GPZ z~0\,MW
-(Ruczaj, Rybitwy, Korabniki). \textbf{Moc MW w~GPZ nie jest przeliczana na kW w~punkcie przyłączenia},
-a~brak danych nie oznacza zerowej mocy. Klasy C dotyczą scenariusze: S0 – screening ignorowany,
-S1 – nakład wg klasy, S2 – najwyżej 1 lokalizacja C, S3 – wykluczenie klasy C.
-
-\section{Model i~metody}
-Model jest wariantem problemu maksymalnego pokrycia (MCLP)~[1] zapisanym jako MILP. $x_{jv}\in\{0,1\}$ oznacza
-wybór wariantu $v$ na parkingu $j$, a~$y_i\in[0,1]$ nowe pokrycie komórki $i$ (spoza pokrycia bazowego $I^0$):
-\begin{gather*}
-\max \textstyle\sum_{i\notin I^0} a_i y_i,\qquad \max z,\qquad \min \textstyle\sum_{j,v} e_{jv}x_{jv}\\
-\text{p.o.}\quad y_i\le\textstyle\sum_{j\in N_i}\sum_{v} x_{jv},\quad
-\textstyle\sum_v x_{jv}\le 1,\quad \sum_{j,v} x_{jv}\le P,\quad
-\textstyle\sum_{i\in I_k\cap I^0}a_i+\sum_{i\in I_k\setminus I^0}a_iy_i\ge z\,D_k\;\;\forall k
-\end{gather*}
-oraz ograniczenia scenariusza (limit nakładu, limit lub wykluczenie klasy C, limit kW dla klasy A).
+\section{Zakres projektu}
 \begin{itemize}
-  \item \textbf{MILP leksykograficzny} ($f_1$, potem $z$, potem $f_3$; solver HiGHS~[9]) daje pojedynczą rekomendację.
-  \item \textbf{Metoda $\varepsilon$-ograniczeń}~[2]: siatka limitów nakładu i~progów $z\ge\tau$ wyznacza front
-    niezdominowany z~filtrem dominacji.
-  \item \textbf{Punkty odniesienia}: MILP jednocelowy, heurystyka zachłanna, pełna enumeracja na małej instancji
-    (zgodność \wEnumZgodne).
-  \item \textbf{TOPSIS i~UTA* (metody z~zajęć)} oceniają każdy parking osobno: $g_1$ – mieszkańcy objęci przez
-    sam parking, $g_2$ – udział najsłabszej dzielnicy z~samym parkingiem, $g_3$ – nakład. TOPSIS~[3] ma wagi
-    0,5/0,3/0,2. UTA*~[4] to program liniowy z~przedziałowo liniowymi użytecznościami cząstkowymi, odtwarzający
-    ranking referencyjny 6 lokalizacji; ranking ten jest ilustracyjny. Plan to $P$ najwyżej ocenionych
-    lokalizacji spełniających te same ograniczenia.
-  \item \textbf{Test dominacji}: dla planu rankingowego o~nakładzie $e$ i~udziale $z$ rozwiązujemy MILP
-    $\max f_1$ przy tym samym $P$, $f_3\le e$, $f_2\ge z$. Jeśli MILP obejmuje więcej osób, plan rankingowy
-    jest zdominowany.
+  \item Przygotowanie danych: ludność w~siatce 250\,m, sieć drogowa, istniejące stacje DC, kandydackie
+    parkingi, granice dzielnic.
+  \item Ocena możliwości przyłączenia: kwalifikacja lokalizacji na podstawie publicznej mapy dostępnych mocy
+    TAURON Dystrybucja (wolna moc w~stacjach GPZ) i~udokumentowanej infrastruktury w~otoczeniu parkingu,
+    zebranej z~GESUT i~BDOT10k (Geoportal) oraz OpenStreetMap (Overpass API). Mocy w~kW w~punkcie
+    przyłączenia nie szacujemy.
+  \item Model optymalizacyjny: wariant problemu maksymalnego pokrycia (MCLP) zapisany jako MILP.
+  \item Wyznaczenie rozwiązań niezdominowanych i~porównanie metod (p.~\ref{sec:metody}).
+  \item Analiza wrażliwości: zasięg dojazdu, liczba inwestycji, limit nakładu, sposób traktowania lokalizacji
+    o~nieznanych warunkach przyłączenia.
+  \item Aplikacja z~mapą do interaktywnego przeglądania wariantów i~raport z~wynikami.
 \end{itemize}
 
-\section{Wykonane eksperymenty i~wyniki}
-Siatka: $P\in\{1,3,5\}$, $R\in\{1{,}5;3;5\}$\,km, limit nakładu $\in\{60,100,\text{brak}\}$, scenariusze S0--S3,
-3 metody; razem \wPrzebiegiSiatki{} przebiegów, wszystkie optymalne (całość \wCzasCalkowity\,s). Front: \wPrzebiegiEps{}
-przebiegów $\varepsilon$, \wPunktyFrontu{} punktów. Porównanie MCDA: \wMCDAPlany{} planów (3 progi × 4 scenariusze
-× $P=1..6$).
-
-\begin{center}\small
-\begin{tabularx}{\textwidth}{Xrrr>{\raggedright\arraybackslash}p{4.2cm}}\toprule
-$R=3$\,km, $P=5$, bez limitu & nowo objęci & min. dzielnica & nakład & uwagi \\\midrule
-S0 / S1 (bez / z~kosztem przyłącza) & 32\,843 & 1,1\% & 134/174 & 2 parkingi przy GPZ z~0\,MW \\
-S2 (najwyżej 1 lokalizacja C) & 28\,409 & 1,1\% & 162 & $-$13\% \\
-S3 (tylko udokumentowane) & 23\,020 & 0,3\% & 157 & $-$30\%, same P+R i~klasa B \\
-front S1: wariant „równościowy” & 31\,108 & 17,3\% & 181 & + parking Wzgórza Krzesławickie \\
-\bottomrule\end{tabularx}
-\end{center}
-
+\section{Porównywane metody}\label{sec:metody}
 \begin{itemize}
-  \item \textbf{Tauron zmienia rekomendację.} Bez screeningu model wskazuje parkingi przy GPZ Ruczaj i~Rybitwy,
-    które mają 0\,MW wolnej mocy. W~S3 zastępują je P+R z~istniejącym przyłączem: Nowy Bieżanów, Swoszowice,
-    Górka Narodowa.
-  \item \textbf{Kompromis równość–pokrycie.} Za 7\,pkt nakładu i~$-$5\% pokrycia udział najsłabszej dzielnicy
-    (Wzgórza Krzesławickie) rośnie z~1,1\% do 17,3\%. Wymaga to jednak lokalizacji klasy C, więc decyzja
-    zależy od weryfikacji przyłącza jednego parkingu.
-  \item \textbf{TOPSIS/UTA a~MILP.} \wMCDAZdominowane{} z~\wMCDAPlany{} planów rankingowych jest
-    zdominowanych. W~nich mediana przewagi MILP wynosi \wMCDAMediana, a~maksimum \wMCDAMax. Przyczyna:
-    ranking nie widzi nakładania się zasięgów (np.\ w~S3 dla $P=2$ wybiera dwa sąsiednie parkingi
-    w~Bieżanowie: 6\,763 os.; MILP: 12\,529 os.) i~nie umie oceniać kryteriów całego planu. Plany
-    niezdominowane to głównie $P=1$ oraz plany TOPSIS z~parkingiem na Wzgórzach Krzesławickich, które leżą
-    na „równościowej” gałęzi frontu. Ranking \emph{może} więc trafić w~rozwiązanie efektywne, ale tego nie
-    gwarantuje.
+  \item \textbf{MILP leksykograficzny} – optymalizacja kryteriów w~kolejności ważności.
+  \item \textbf{Metoda $\varepsilon$-ograniczeń} – wyznaczenie frontu niezdominowanego (kompromis dostępność –
+    równość – nakład).
+  \item \textbf{ELECTRE III (grupowy)} – ranking przez relację przewyższania z~progami i~vetem; macierze
+    wiarygodności kilku grup eksperckich łączone ze współczynnikami wiarygodności ekspertów.
+  \item \textbf{RSM – metoda zbiorów odniesienia} (ćw.~4) – ranking według położenia względem klas punktów
+    odniesienia (aspiracja, status quo, punkty niepożądane) podanych przez każdą grupę ekspertów.
+  \item Punkty odniesienia: heurystyka zachłanna i~pełna enumeracja dla małych instancji.
 \end{itemize}
+Decyzja dotyczy kilku stron: miasta (ZTP), operatora sieci (TAURON), rad dzielnic i~operatora ładowarek.
+Metody grupowe (ELECTRE III, RSM) łączą ich oceny i~oceniają każdą lokalizację osobno, a~model MILP ocenia cały
+plan inwestycji.
+Sprawdzimy, czy plany z~rankingu są zdominowane przez rozwiązania modelu, czyli czy istnieje plan nie gorszy
+w~żadnym kryterium i~lepszy w~co najmniej jednym.
 
-\begin{figure}[H]\centering
-\includegraphics[width=.88\textwidth]{mcda_vs_milp.png}
-\vspace{-4pt}
-\caption{Nowo objęci mieszkańcy w~funkcji $P$ ($R=3$\,km): MILP a~plany TOPSIS i~UTA; okrąg oznacza plan
-zdominowany.}
-\end{figure}
-
-\begin{table}[H]\centering\small
-\caption{Test dominacji planów TOPSIS i~UTA dla wszystkich progów ($P=1..6$, scenariusze S0--S3).
-Przewaga MILP liczona w~planach zdominowanych.}
-\input{../tex/generated/tab_mcda_zbiorczo.tex}
-\end{table}
-
-\begin{figure}[H]\centering
-\includegraphics[width=.62\textwidth]{front_rownosc.png}
-\vspace{-4pt}
-\caption{Punkty frontu ($R=3$\,km, $P\le5$): nowo objęci a~udział najsłabszej dzielnicy. Gałąź po prawej
-wymaga parkingu na Wzgórzach Krzesławickich (klasa C), więc w~S3 jej nie ma.}
-\end{figure}
-
-
-
-\section{Aplikacja}
-Aplikacja desktopowa (pywebview) i~Streamlit pokazują mapę z~kandydatami, istniejącymi stacjami DC i~warstwą GPZ
-TAURON z~wolną mocą. Użytkownik ustawia na żywo próg, $P$, limit nakładu, scenariusz i~wariant mocy.
-Każdy parking ma kartę z~klasą screeningu i~najbliższym GPZ. Laboratorium metod porównuje MILP,
-$\varepsilon$-ograniczenia, metodę zachłanną, TOPSIS i~UTA, a~dla planów rankingowych wykonuje test dominacji.
-Potok jest odtwarzalny: \texttt{ev-krakow preprocess}, \texttt{experiments}, \texttt{make\_tables.py}.
-Testy: \texttt{pytest}.
-
-\section{Ograniczenia i~dalsze kroki}
-\begin{itemize}
-  \item Moc znana tylko na poziomie GPZ (orientacyjna, wspólna dla odbiorców). Sieć lokalna nN/SN (GESUT
-    w~Geoportalu) nie została zinwentaryzowana. Klasa A jest pusta. Kolejny krok to wnioski o~warunki
-    przyłączenia dla lokalizacji z~rekomendacji.
-  \item Sieć bazowa z~OSM (brak dostępu do EIPA bez rejestracji); typ gniazd DC jest w~OSM opisany
-    niekompletnie.
-  \item Ranking referencyjny UTA i~skala nakładu są założeniami zespołu, zapisanymi jawnie w~konfiguracji.
-  \item Dostępność liczona jako odległość po drogach, bez modelu popytu na ładowanie i~przepustowości stacji.
-\end{itemize}
-
-\section{Wnioski}
-\begin{itemize}
-  \item Uwzględnienie publicznej mapy mocy TAURON eliminuje z~rekomendacji lokalizacje przy GPZ bez wolnej
-    mocy. Ostrożny wariant (S3) kosztuje około 30\% przyrostu pokrycia przy $P=5$.
-  \item Model zbioru (MILP z~metodą $\varepsilon$-ograniczeń) daje plany efektywne i~pokazuje kompromisy wprost.
-    TOPSIS i~UTA, oceniając lokalizacje osobno, w~większości przypadków dają plany zdominowane. Pozostają
-    użyteczne jako punkt odniesienia lub sposób zapisania preferencji decydenta.
-  \item Najważniejsza informacja do pozyskania to warunki przyłączenia dla kilku lokalizacji z~rekomendacji,
-    zwłaszcza parkingu na Wzgórzach Krzesławickich, od którego zależy poprawa najsłabszej dzielnicy.
-\end{itemize}
-
-\clearpage
-{\raggedright
-\section*{Źródła danych}
+\section{Źródła danych}
 \begin{enumerate}[label={[D\arabic*]},leftmargin=*]
-  \item GUS, Narodowy Spis Powszechny 2021 – siatka kilometrowa 250\,m.
-    \url{https://geo.stat.gov.pl/atom-web/atom/GRID} (dostęp 07.12.2026).
-  \item OpenStreetMap, wyciąg Geofabrik dla województwa małopolskiego, © współtwórcy OpenStreetMap, licencja ODbL.
-    \url{https://download.geofabrik.de/europe/poland/malopolskie/} (dostęp 07.12.2026).
-  \item Zarząd Transportu Publicznego w~Krakowie – parkingi P+R (usługa ArcGIS \texttt{Park\_and\_Ride}).
+  \item GUS – Narodowy Spis Powszechny 2021, siatka 250\,m: \url{https://geo.stat.gov.pl/atom-web/atom/GRID}
+  \item OpenStreetMap (wyciąg Geofabrik, małopolskie): sieć drogowa, parkingi, stacje ładowania:
+    \url{https://download.geofabrik.de/europe/poland/malopolskie/}
+  \item ZTP Kraków – parkingi P+R:
     \url{https://services-eu1.arcgis.com/svTzSt3AvH7sK6q9/arcgis/rest/services/Park_and_Ride/FeatureServer/0}
-    (dostęp 07.12.2026).
-  \item BIP Miasta Krakowa – opis przedmiotu zamówienia stacji ładowania na parkingach P+R (zid=592987).
-    \url{https://www.bip.krakow.pl/plik.php?mode=shw&new=t&wer=0&zid=592987} (dostęp 07.12.2026).
-  \item Miejski System Informacji Przestrzennej Krakowa – granice dzielnic (zbiór 1483).
-    \url{https://msip.krakow.pl/dataset/1483} (dostęp 07.12.2026).
-  \item TAURON Dystrybucja S.A. – mapa dostępnych mocy przyłączeniowych, warstwa „odbiorcy”, rok 2026.
-    \url{https://dostepnemoce.tauron-dystrybucja.pl/#mapa} (dostęp 14.12.2026).
-  \item TAURON Dystrybucja S.A. – przyłączenie do sieci, wniosek online.
-    \url{https://www.tauron-dystrybucja.pl/przylaczenie-do-sieci/wniosek-online} (dostęp 07.12.2026).
-  \item Ewidencja Infrastruktury Paliw Alternatywnych (UDT) – nie pozyskano, importer przygotowany.
-    \url{https://eipa.udt.gov.pl/reader/docs}.
-  \item GUGiK, Krajowa Integracja Uzbrojenia Terenu (GESUT) – nieużyta w~modelu.
-    \url{https://integracja.gugik.gov.pl/cgi-bin/KrajowaIntegracjaUzbrojeniaTerenu} (dostęp 14.12.2026).
+  \item BIP Miasta Krakowa – urządzenia ładowania na parkingach P+R (opis zamówienia):
+    \url{https://www.bip.krakow.pl/plik.php?mode=shw&new=t&wer=0&zid=592987}
+  \item MSIP Kraków – granice dzielnic: \url{https://msip.krakow.pl/dataset/1483}
+  \item TAURON Dystrybucja – mapa dostępnych mocy przyłączeniowych:
+    \url{https://dostepnemoce.tauron-dystrybucja.pl/#mapa}
+  \item GESUT – Krajowa Integracja Uzbrojenia Terenu (Geoportal, GUGiK) / usługa MSIP Kraków: sieć
+    elektroenergetyczna przy parkingach:
+    \url{https://integracja.gugik.gov.pl/cgi-bin/KrajowaIntegracjaUzbrojeniaTerenu}
+  \item BDOT10k (GUGiK, Geoportal) – transformatory i~linie elektroenergetyczne SN:
+    \url{https://opendata.geoportal.gov.pl/bdot10k/schemat2021/GeoParquet/}
+  \item OpenStreetMap – Overpass API: stacje SN/nN, transformatory, linie: \url{https://overpass-api.de}
 \end{enumerate}
-Pełny rejestr (licencje, formaty, pola, sposób importu): \texttt{data/data\_registry.csv}.
 
 \section*{Literatura}
+{\raggedright
 \begin{enumerate}[label={[\arabic*]},leftmargin=*]
   \item Church R., ReVelle C. (1974). The maximal covering location problem. \emph{Papers of the Regional
-    Science Association}, 32(1), 101--118. doi:10.1007/BF01942293
+    Science Association}, 32(1), 101--118.
   \item Mavrotas G. (2009). Effective implementation of the $\varepsilon$-constraint method in multi-objective
     mathematical programming problems. \emph{Applied Mathematics and Computation}, 213(2), 455--465.
-    doi:10.1016/j.amc.2009.03.037
-  \item Hwang C.-L., Yoon K. (1981). \emph{Multiple Attribute Decision Making: Methods and Applications}.
-    Springer, Berlin.
-  \item Siskos Y., Yannacopoulos D. (1985). UTASTAR: An ordinal regression method for building additive value
-    functions. \emph{Investigação Operacional}, 5(1), 39--53.
-  \item Soczówka P., Lasota M., Franke P., Żochowska R. (2024). Method of determining new locations for
-    electric vehicle charging stations using GIS tools. \emph{Energies}, 17(18), 4546. doi:10.3390/en17184546
-  \item Kłos M.\,J., Sierpiński G. (2023). Siting of electric vehicle charging stations method addressing area
-    potential and increasing their accessibility. \emph{Journal of Transport Geography}, 109, 103601.
-    doi:10.1016/j.jtrangeo.2023.103601
-  \item Janjić A., Velimirović L., Velimirović J., Vranić P. (2021). Estimating the optimal number and
-    locations of electric vehicle charging stations: the application of multi-criteria p-median methodology.
-    \emph{Transportation Planning and Technology}, 44(8), 827--842. doi:10.1080/03081060.2021.1992177
-  \item Battapothula G., Yammani C., Maheswarapu S. (2019). Multi-objective simultaneous optimal planning of
-    electrical vehicle fast charging stations and DGs in distribution system. \emph{Journal of Modern Power
-    Systems and Clean Energy}, 7(4), 923--934. doi:10.1007/s40565-018-0493-2
-  \item Huangfu Q., Hall J.\,A.\,J. (2018). Parallelizing the dual revised simplex method. \emph{Mathematical
-    Programming Computation}, 10(1), 119--142. doi:10.1007/s12532-017-0130-5
-  \item Boeing G. (2017). OSMnx: New methods for acquiring, constructing, analyzing, and visualizing complex
-    street networks. \emph{Computers, Environment and Urban Systems}, 65, 126--139.
-    doi:10.1016/j.compenvurbsys.2017.05.004
+  \item Roy B. (1978). ELECTRE III: Un algorithme de classements fondé sur une représentation floue des
+    préférences en présence de critères multiples. \emph{Cahiers du CERO}, 20(1), 3--24.
+  \item Leyva-López J.C., Fernández-González E. (2003). A new method for group decision support based on
+    ELECTRE III methodology. \emph{European Journal of Operational Research}, 148(1), 14--27.
+  \item Skulimowski A.M.J. (1997). Methods of Multicriteria Decision Support Based on Reference Sets.
+    W:~\emph{Advances in Multiple Objective and Goal Programming}, LNEMS 455, Springer, 282--290.
 \end{enumerate}
 }
 

@@ -25,12 +25,12 @@ from ev_krakow.data import load_processed, missing_files  # noqa: E402
 DATASETS = {"real": ("default", "Dane rzeczywiste – Kraków"), "demo": ("demo", "DEMO – dane syntetyczne")}
 
 
-TOPSIS = "TOPSIS (ranking)"
-UTA = "UTA (ranking)"
-RANKING = (TOPSIS, UTA)
-METHODS = ["MILP (leksykograficzny)", "MILP jednocelowy", "Suma ważona (MILP)", "zachłanny", TOPSIS, UTA]
+ELECTRE = "ELECTRE III (grupa)"
+RSM = "RSM (grupa)"
+RANKING = (ELECTRE, RSM)
+METHODS = ["MILP (leksykograficzny)", "MILP jednocelowy", "Suma ważona (MILP)", "zachłanny", ELECTRE, RSM]
 #: metody bez ograniczenia ε (min. udział dzielnicy)
-NO_EPS = ("zachłanny", TOPSIS, UTA)
+NO_EPS = ("zachłanny", ELECTRE, RSM)
 CUSTOM = "WLASNY"
 
 
@@ -51,6 +51,8 @@ class Params:
     min_share: float | None = None     # ε: wymagany udział każdej dzielnicy (metody MILP)
     weights: tuple[float, float, float] = (1.0, 0.0, 0.0)   # suma ważona: pokrycie, równość, nakład
     time_limit: float = 60.0
+    experts: tuple = ()                # ((id_eksperta, wiarygodność), ...) – nadpisanie; () = konfiguracja
+    gpz_year: int | None = None        # rok przyłączenia: klasy screeningu wg prognozy GPZ; None = rok bazowy
 
 
 def available_datasets() -> dict[str, bool]:
@@ -101,15 +103,17 @@ def _effort_override(dataset: str, effort_pts: tuple) -> tuple[dict | None, dict
 
 
 @st.cache_resource(show_spinner=False, max_entries=64)
-def _instance(dataset, threshold, scenario, custom, variants, effort_pts, exclude):
+def _instance(dataset, threshold, scenario, custom, variants, effort_pts, exclude, gpz_year=None):
     p = Params(dataset, threshold, scenario, 1, None, variants, METHODS[0], custom, effort_pts, exclude)
     eff, vp = _effort_override(dataset, effort_pts)
     return processed(dataset).instance(threshold, scenario if scenario != CUSTOM else "S1_naklad", list(variants),
-                                       scenario=scenario_cfg(p), effort=eff, variant_points=vp, exclude=exclude)
+                                       scenario=scenario_cfg(p), effort=eff, variant_points=vp, exclude=exclude,
+                                       gpz_year=gpz_year)
 
 
 def instance(p: Params):
-    return _instance(p.dataset, p.threshold, p.scenario, p.custom_scenario, p.variants, p.effort_pts, p.exclude)
+    return _instance(p.dataset, p.threshold, p.scenario, p.custom_scenario, p.variants, p.effort_pts, p.exclude,
+                     p.gpz_year)
 
 
 def _kw(p: Params) -> dict:
@@ -132,18 +136,16 @@ def run_method(p: Params, method: str):
     if method == "enumeracja":
         return op.solve_enumeration(inst, p.P, p.budget)
     mc = settings(p.dataset)["mcda"]
-    if method == TOPSIS:
-        # wagi z panelu (wspólne z sumą ważoną), a gdy panel ich nie ustawia – z konfiguracji
-        w = p.weights if tuple(p.weights) != (1.0, 0.0, 0.0) else tuple(mc["topsis_weights"])
-        return mcda.solve_topsis(inst, p.P, p.budget, w, force=p.force)
-    if method == UTA:
-        return mcda.solve_uta(inst, p.P, p.budget, list(mc["uta_reference"]), force=p.force,
-                              segments=int(mc.get("uta_segments", 3)))
+    rel = dict(p.experts) or None
+    if method == ELECTRE:
+        return mcda.solve_electre(inst, p.P, p.budget, mc, force=p.force, reliability=rel)
+    if method == RSM:
+        return mcda.solve_rsm(inst, p.P, p.budget, mc, force=p.force, reliability=rel)
     return op.solve_greedy(inst, p.P, p.budget, force=p.force)
 
 
 def dominance(p: Params, sol) -> dict:
-    """Test dominacji planu (np. z rankingu TOPSIS/UTA): MILP z tym samym P, nakładem ≤ planu i najsłabszą
+    """Test dominacji planu (np. z rankingu ELECTRE III / RSM): MILP z tym samym P, nakładem ≤ planu i najsłabszą
     dzielnicą ≥ planu. Jeżeli MILP obejmuje więcej mieszkańców, plan jest zdominowany (Pareto)."""
     if not sol.feasible or not sol.selected:
         return {"tested": False}

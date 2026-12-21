@@ -22,13 +22,15 @@ import numpy as np
 import pandas as pd
 
 from . import candidates as cand_mod
+from . import io_energy
 from . import io_sources as src
 from . import network as net
 from . import screening as scr
 from .config import NO_DATA, Settings, dataset_label
 
-GESUT_NOTE = ("Sieć lokalna nN/SN: GESUT dostępny do podglądu w Geoportalu (KIUT, GUGiK); w modelu nie "
-              "inwentaryzowany automatycznie – do weryfikacji przed inwestycją razem z warunkami przyłączenia.")
+GESUT_NOTE = ("Sieć lokalna nN/SN: inwentarz GESUT (Geoportal KIUT -> MSIP Kraków) zebrany automatycznie "
+              "(ev-krakow collect-energy); przewód SN w pobliżu = krótsze przyłącze, nie dostępna moc – "
+              "do weryfikacji razem z warunkami przyłączenia.")
 
 
 class Manifest:
@@ -170,13 +172,21 @@ def run_preprocess(settings: Settings) -> dict:
               "suma_znanych_punktow": float(baseline["n_points_known"].sum())},
               notes="OSM capacity = liczba pojazdów ładowanych jednocześnie (≈ punkty); brak tagu = brak danych.")
 
-    power = osm["power"].to_crs(crs)
-    power = power.assign(x=power.geometry.x, y=power.geometry.y)
+    # obiekty energetyczne OSM: świeży stan z Overpass API (collect-energy), awaryjnie z ekstraktu PBF
+    ovp = io_energy.load_overpass_power(raw / "energy/osm_power_overpass.json", crs)
+    if ovp is not None:
+        power, power_src = ovp, ovp.attrs["source"]
+    else:
+        power = osm["power"].to_crs(crs)
+        power = power.assign(x=power.geometry.x, y=power.geometry.y)
+        power_src = f"OSM PBF {osm['pbf']}"
     # wskaźnik B: tylko obiekty sieci rozdzielczej SN/nN; pomijamy podstacje trakcyjne,
     # przemysłowe i GPZ (bliskość GPZ nie informuje o możliwości przyłączenia w nN)
     sub = power["substation"].fillna("")
     power = power[(power["power"] == "transformer") |
-                  ((power["power"] == "substation") & sub.isin(["minor_distribution", ""]))]
+                  ((power["power"] == "substation") & sub.isin(["minor_distribution", ""]))].reset_index(drop=True)
+    energy = io_energy.load_energy_indicators(raw / "energy/energia_kandydaci.csv")
+    bdot = io_energy.bdot_indicators(raw / "bdot10k/Krakow_EV.gpkg", cand)
     manual_path = raw / "manual/karty_parkingow.csv"
     manual = scr.load_cards(manual_path) if manual_path.exists() else None
     scr.write_template(raw / "manual/karty_parkingow_szablon.csv")
@@ -187,16 +197,20 @@ def run_preprocess(settings: Settings) -> dict:
                "tauron": gpz.attrs["source"] if gpz is not None else "brak pliku – screening bez GPZ",
                "gus": "NSP2021_TOT_GRID250m (ATOM GUS, aktualizacja 2026-01-26)",
                "msip_dzielnice": "Dzielnice_SHP.zip (wygenerowano 2025-12-05)",
-               "ztp": ztp_date, "bip": "zid=592987, PDF 2025-07-07"}
+               "ztp": ztp_date, "bip": "zid=592987, PDF 2025-07-07", "osm_power": power_src,
+               "gesut": ("data/raw/energy/energia_kandydaci.csv (ev-krakow collect-energy)" if energy is not None
+                         else "brak – uruchom ev-krakow collect-energy"),
+               "bdot10k": bdot.attrs["source"] if bdot is not None else "brak data/raw/bdot10k/Krakow_EV.gpkg"}
     return run_core(settings, man, cells, districts, baseline, cand, osm["road_nodes"], osm["road_edges"],
-                    power, manual, GESUT_NOTE, sources, gpz=gpz)
+                    power, manual, GESUT_NOTE, sources, gpz=gpz, energy=energy, bdot=bdot)
 
 
 
 def run_core(settings: Settings, man: "Manifest", cells: gpd.GeoDataFrame, districts: gpd.GeoDataFrame,
              baseline: gpd.GeoDataFrame, cand: gpd.GeoDataFrame, road_nodes: pd.DataFrame,
              road_edges: pd.DataFrame, power: pd.DataFrame, manual: pd.DataFrame | None,
-             gesut_note: str, sources: dict, gpz: pd.DataFrame | None = None) -> dict:
+             gesut_note: str, sources: dict, gpz: pd.DataFrame | None = None,
+             energy: pd.DataFrame | None = None, bdot: pd.DataFrame | None = None) -> dict:
     """Etapy 5–8 wspólne dla danych rzeczywistych i wariantu demo."""
     crs = settings["crs"]["work"]
     out_dir = settings.processed_dir
@@ -261,11 +275,39 @@ def run_core(settings: Settings, man: "Manifest", cells: gpd.GeoDataFrame, distr
 
     # ------------------------------------------------------------------ screening
     cards = scr.build_screening(cand, power, manual, settings["screening"]["infra_radius_m"], gesut_note,
-                                gpz=gpz, gpz_min_mw=float(settings["screening"].get("gpz_min_mw", 0)))
+                                gpz=gpz, gpz_min_mw=float(settings["screening"].get("gpz_min_mw", 0)),
+                                energy=energy, bdot=bdot,
+                                sn_window_m=float(settings["screening"].get("energy", {}).get("gesut_window_m", 250)))
+    man.data["infrastruktura_energetyczna"] = {
+        "osm_obiekty_SN_nN": len(power) if power is not None else 0,
+        "gesut_parkingi": int(energy["gesut_odpowiedz"].sum()) if energy is not None else 0,
+        "klasa_B_przez_GESUT": int((cards["infrastruktura_typ"] == "przewód SN (GESUT)").sum()),
+        "klasa_B_przez_BDOT10k": int(cards["infrastruktura_typ"].str.contains("BDOT10k").sum()),
+        "bdot10k_transformator_do_100m": int((cards["bdot_dist_trafo_m"] <= 100).sum()),
+        "mediana_dist_SN_m": float(cards["dist_sn_m"].median()) if cards["dist_sn_m"].notna().any() else None}
     if gpz is not None:
         man.data["tauron_gpz"] = {"plik": settings["screening"]["tauron_file"], "gpz": len(gpz),
                                   "kandydaci_GPZ_bez_wolnej_mocy": int(cards["gpz_bez_wolnej_mocy"].sum())}
-    cand = cand.merge(cards[["parking_id", "screening_class", "confirmed_kw"]],
+        # klasy screeningu dla kolejnych lat wg prognozy wolnej mocy GPZ (TAURON 2026–2031)
+        sc_cfg = settings["screening"]
+        fc = scr.load_gpz_forecast(settings.raw_dir / sc_cfg["tauron_forecast_file"]) \
+            if sc_cfg.get("tauron_forecast_file") else None
+        if fc is not None:
+            per_year = {}
+            for y in sc_cfg.get("gpz_years", []):
+                cy = scr.build_screening(cand, power, manual, sc_cfg["infra_radius_m"], gesut_note,
+                                         gpz=scr.gpz_for_year(gpz, fc, int(y)),
+                                         gpz_min_mw=float(sc_cfg.get("gpz_min_mw", 0)), energy=energy, bdot=bdot,
+                                         sn_window_m=float(sc_cfg.get("energy", {}).get("gesut_window_m", 250)))
+                cards[f"klasa_{y}"] = cy["screening_class"].to_numpy()
+                cards[f"gpz_mw_{y}"] = cy["gpz_mw"].to_numpy()
+                per_year[str(y)] = cy["screening_class"].value_counts().to_dict()
+            man.data["tauron_gpz"]["klasy_wg_roku"] = per_year
+        tr = scr.nearest_traffic(settings.raw_dir / sc_cfg["traffic_file"], cand, settings["crs"]["work"]) \
+            if sc_cfg.get("traffic_file") else None
+        if tr is not None:
+            cards = cards.merge(tr, on="parking_id", how="left")
+    cand = cand.merge(cards[["parking_id", "screening_class", "confirmed_kw", "dist_sn_m"]],
                       left_on="cand_id", right_on="parking_id", how="left").drop(columns="parking_id")
 
     # ------------------------------------------------------------------ 8. pokrycie bazowe i QC

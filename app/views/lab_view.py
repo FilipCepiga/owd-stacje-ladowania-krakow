@@ -14,10 +14,10 @@ from views.common import fmt_int
 
 # stała kolejność kolorów – kolor należy do metody, nie do pozycji w tabeli
 METHOD_COL = {"MILP (leksykograficzny)": "#257de0", "MILP jednocelowy": "#f47230", "Suma ważona (MILP)": "#00b894",
-              "zachłanny": "#f2a600", "TOPSIS (ranking)": "#c026d3", "UTA (ranking)": "#e11d48", "enumeracja": "#7a7a7a"}
+              "zachłanny": "#f2a600", "ELECTRE III (grupa)": "#c026d3", "RSM (grupa)": "#e11d48", "enumeracja": "#7a7a7a"}
 METHOD_STYLE = {"MILP (leksykograficzny)": ("solid", "circle"), "MILP jednocelowy": ("dash", "square"),
                 "Suma ważona (MILP)": ("dot", "diamond"), "zachłanny": ("dashdot", "triangle-up"),
-                "TOPSIS (ranking)": ("longdash", "star"), "UTA (ranking)": ("longdashdot", "hexagon"),
+                "ELECTRE III (grupa)": ("longdash", "star"), "RSM (grupa)": ("longdashdot", "hexagon"),
                 "enumeracja": ("solid", "x")}
 ENUM_MAX_OPTIONS = 22
 NO_BAR = {"displayModeBar": False}

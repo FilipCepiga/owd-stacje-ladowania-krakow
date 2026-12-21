@@ -48,6 +48,11 @@ def main() -> None:
     gpz = pd.json_normalize(gpz_meta["matches"])
     gpz_k = gpz[gpz["group_name"].isin(["Kraków 1", "Kraków 2"])]
     mc = pd.read_csv(EX / "porownanie_mcda.csv")
+    ex = pd.read_csv(EX / "eksperci_wrazliwosc.csv")
+    import geopandas as gpd
+    bdot_t = gpd.read_file(ROOT / "data/raw/bdot10k/Krakow_EV.gpkg", layer="transformatory")
+    bdot_l = gpd.read_file(ROOT / "data/raw/bdot10k/Krakow_EV.gpkg", layer="linie")
+    en_man = json.loads((ROOT / "data/raw/energy/manifest.json").read_text(encoding="utf-8"))["zrodla"]
 
     # ---------------------------------------------------------------- makra
     mac = {
@@ -85,7 +90,17 @@ def main() -> None:
         "MCDAPlany": n(summ["mcda_planow"]), "MCDAZdominowane": n(summ["mcda_zdominowanych"]),
         "MCDAMediana": n(summ["mcda_mediana_przewagi_milp_proc"], 1) + "\\%",
         "MCDAMax": n(mc["przewaga_milp_proc"].max(), 1) + "\\%",
-        "UTABlad": n(mc["uta_blad_dopasowania"].max(), 3),
+        "TauEkspertow": n(mc.loc[mc["prog_m"] == 3000, "tau_ekspertow_srednia"].median(), 2),
+        "EkspPlanJakGrupa": n(int(ex["plan_jak_grupa"].sum())), "EkspKonfiguracje": n(len(ex)),
+        "OSMEnergiaObiekty": n(en_man["osm_overpass"]["obiekty"]),
+        "OSMEnergiaStacje": n(en_man["osm_overpass"]["wg_typu"].get("substation", 0)),
+        "OSMEnergiaData": en_man["osm_overpass"]["pobrano_utc"][:10],
+        "GESUTObiekty": n(en_man["gesut"]["obiekty"]), "GESUTParkingi": n(en_man["gesut"]["parkingi_z_odpowiedzia"]),
+        "GESUTOkno": n(en_man["gesut"]["okno_m"]), "GESUTCzas": n(en_man["gesut"]["czas_s"], 0),
+        "KlasaBGESUT": n(int((cards["infrastruktura_typ"] == "przewód SN (GESUT)").sum())),
+        "KlasaBBDOT": n(int(cards["infrastruktura_typ"].str.contains("BDOT10k").sum())),
+        "BDOTTrafo": n(len(bdot_t)), "BDOTLinieSN": n(int((bdot_l["klasa"] == "SN").sum())),
+        "MedianaDistSN": n(cards["dist_sn_m"].median(), 0),
         "PrzebiegiSiatki": n(summ["liczba_przebiegow_siatki"]), "PunktyFrontu": n(summ["punkty_frontu"]),
         "PrzebiegiEps": n(summ["przebiegi_epsilon"]), "CzasCalkowity": n(summ["czas_calkowity_s"], 1),
         "CzasMax": n(g["czas_s"].max(), 3), "DataEksperymentu": summ["wykonano"][:10],
@@ -194,21 +209,52 @@ def main() -> None:
     write("tab_gpz.tex", "\\begin{tabular}{lrrrr}\\toprule\nGPZ (TAURON) & wolna moc SN [MW] & kand. & kl.~B & odl. [km]"
           "\\\\\\midrule\n" + "\n".join(rows) + "\n\\bottomrule\\end{tabular}\n")
 
-    # ---------------------------------------------------------------- TOPSIS / UTA a MILP (3 km)
+    # ---------------------------------------------------------------- ELECTRE III / RSM (grupa) a MILP (3 km)
+    METH = ["ELECTRE III", "RSM"]
     rows = []
     for sc in ["S1_naklad", "S3_tylko_udokumentowane"]:
-        rows.append(f"\\midrule\\multicolumn{{8}}{{l}}{{\\textbf{{{SC[sc]}}}}}\\\\")
+        rows.append(f"\\midrule\\multicolumn{{6}}{{l}}{{\\textbf{{{SC[sc]}}}}}\\\\")
         for P in range(1, 7):
-            t = mc[(mc["prog_m"] == 3000) & (mc["scenariusz"] == sc) & (mc["P"] == P)].set_index("metoda")
-            r0 = t.iloc[0]
+            tt = mc[(mc["prog_m"] == 3000) & (mc["scenariusz"] == sc) & (mc["P"] == P)].set_index("metoda")
+            r0 = tt.iloc[0]
             cells = []
-            for meth in ["TOPSIS", "UTA"]:
-                r = t.loc[meth]
-                mark = f"+{n(r.przewaga_milp_proc, 1)}\\%" if r.zdominowany else "nzd."
-                cells.append(f"{n(r.nowo_objeci)} ({pct(r.min_udzial, 1)}) & {mark}")
+            for meth in METH:
+                rr = tt.loc[meth]
+                mark = f"+{n(rr.przewaga_milp_proc, 1)}\\%" if rr.zdominowany else "nzd."
+                cells.append(f"{n(rr.nowo_objeci)} ({pct(rr.min_udzial, 1)}) & {mark}")
             rows.append(f"{P} & {n(r0.milp_lex_nowo_objeci)} ({pct(r0.milp_lex_min_udzial, 1)}) & " + " & ".join(cells) + "\\\\")
-    write("tab_mcda.tex", "\\begin{tabular}{rrrrrr}\\toprule\n$P$ & MILP leks. & TOPSIS & dominacja & UTA & dominacja\\\\\n"
-          + "\n".join(rows).replace("multicolumn{8}", "multicolumn{6}") + "\n\\bottomrule\\end{tabular}\n")
+    write("tab_mcda.tex", "\\begin{tabular}{rrrrrr}\\toprule\n$P$ & MILP leks. & ELECTRE III & dominacja & RSM & dominacja\\\\\n"
+          + "\n".join(rows) + "\n\\bottomrule\\end{tabular}\n")
+
+    # rok przyłączenia (prognoza GPZ TAURON)
+    yd = pd.read_csv(EX / "wrazliwosc_rok_gpz.csv", comment="#")
+    rows = []
+    for y in sorted(yd["rok"].unique()):
+        d = yd[yd["rok"] == y]
+        cells = []
+        for sc in ["S1_naklad", "S3_tylko_udokumentowane"]:
+            rr = d[(d["scenariusz"] == sc) & (d["P"] == 5)].iloc[0]
+            cells.append(f"{n(rr.nowo_objeci)} & {rr.wybrane_C}")
+        r0 = d.iloc[0]
+        rows.append(f"{y} & {r0.klasa_B} & {r0.klasa_C} & " + " & ".join(cells) + "\\\\")
+    write("tab_rok_gpz.tex", "\\begin{tabular}{rrrrrrr}\\toprule\n& & & \\multicolumn{2}{c}{S1, $P=5$} & \\multicolumn{2}{c}{S3, $P=5$}\\\\\n"
+          "rok & kl.~B & kl.~C & nowo obj. & w~tym C & nowo obj. & w~tym C\\\\\\midrule\n" + "\n".join(rows)
+          + "\n\\bottomrule\\end{tabular}\n")
+
+    # wrażliwość na skład grupy ekspertów (3 km, P = 3)
+    rows = []
+    for sc in ["S1_naklad", "S3_tylko_udokumentowane"]:
+        rows.append(f"\\midrule\\multicolumn{{7}}{{l}}{{\\textbf{{{SC[sc]}}}}}\\\\")
+        d = ex[ex["scenariusz"] == sc]
+        for sk in d["sklad"].unique():
+            cells = []
+            for meth in METH:
+                rr = d[(d["sklad"] == sk) & (d["metoda"] == meth)].iloc[0]
+                cells.append(f"{n(rr.nowo_objeci)} & {rr.naklad_pkt} & {'=' if rr.plan_jak_grupa else 'inny'}")
+            rows.append(f"{esc(sk)} & " + " & ".join(cells) + "\\\\")
+    write("tab_eksperci.tex", "\\begin{tabular}{lrrlrrl}\\toprule\n& \\multicolumn{3}{c}{ELECTRE III} & \\multicolumn{3}{c}{RSM}\\\\\n"
+          "skład grupy & nowo obj. & nakład & plan & nowo obj. & nakład & plan\\\\\n" + "\n".join(rows)
+          + "\n\\bottomrule\\end{tabular}\n")
 
     # podsumowanie dominacji dla wszystkich progów
     mcd = mc.assign(pd_=mc["przewaga_milp_proc"].where(mc["zdominowany"].astype(bool)))

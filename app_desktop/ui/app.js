@@ -8,17 +8,18 @@ const fmtInt = (v) => (v == null ? "–" : Math.round(v).toLocaleString("pl-PL")
 const fmtPct = (x, d = 1) => (x == null ? "–" : (100 * x).toLocaleString("pl-PL", { minimumFractionDigits: d, maximumFractionDigits: d }) + "%");
 const fmtKm = (m) => (m / 1000).toLocaleString("pl-PL", { maximumFractionDigits: 1 }) + " km";
 
-const METHOD_COL = { "MILP (leksykograficzny)": "#3B82F6", "MILP jednocelowy": "#F97316", "Suma ważona (MILP)": "#14B8A6", "zachłanny": "#EAB308", "TOPSIS (ranking)": "#E879F9", "UTA (ranking)": "#F43F5E", "enumeracja": "#94A3B8" };
-const METHOD_DASH = { "MILP (leksykograficzny)": null, "MILP jednocelowy": "7 4", "Suma ważona (MILP)": "2 4", "zachłanny": "9 3 2 3", "TOPSIS (ranking)": "4 2", "UTA (ranking)": "1 2", "enumeracja": "1 3" };
-const METHOD_SHORT = { "MILP (leksykograficzny)": ["LEX", "MILP leksykograficzny", "pokrycie → równość → nakład"], "MILP jednocelowy": ["1C", "MILP jednocelowy", "tylko nowe pokrycie"], "Suma ważona (MILP)": ["Σw", "Suma ważona", "wagi kryteriów"], "zachłanny": ["GR", "Heurystyka zachłanna", "szybki punkt odniesienia"], "TOPSIS (ranking)": ["TP", "TOPSIS", "ranking parkingów – wagi kryteriów"], "UTA (ranking)": ["UT", "UTA", "ranking z ocen decydenta"] };
-const TOPSIS = "TOPSIS (ranking)", UTA = "UTA (ranking)";
-const NO_EPS = ["zachłanny", TOPSIS, UTA];   // metody bez ograniczenia ε
-const usesWeights = (m) => m === WEIGHTED || m === TOPSIS;
+const METHOD_COL = { "MILP (leksykograficzny)": "#3B82F6", "MILP jednocelowy": "#F97316", "Suma ważona (MILP)": "#14B8A6", "zachłanny": "#EAB308", "ELECTRE III (grupa)": "#E879F9", "RSM (grupa)": "#F43F5E", "enumeracja": "#94A3B8" };
+const METHOD_DASH = { "MILP (leksykograficzny)": null, "MILP jednocelowy": "7 4", "Suma ważona (MILP)": "2 4", "zachłanny": "9 3 2 3", "ELECTRE III (grupa)": "4 2", "RSM (grupa)": "1 2", "enumeracja": "1 3" };
+const METHOD_SHORT = { "MILP (leksykograficzny)": ["LEX", "MILP leksykograficzny", "pokrycie → równość → nakład"], "MILP jednocelowy": ["1C", "MILP jednocelowy", "tylko nowe pokrycie"], "Suma ważona (MILP)": ["Σw", "Suma ważona", "wagi kryteriów"], "zachłanny": ["GR", "Heurystyka zachłanna", "szybki punkt odniesienia"], "ELECTRE III (grupa)": ["EL", "ELECTRE III", "grupa ekspertów – przewyższanie, veto"], "RSM (grupa)": ["RS", "RSM", "grupa ekspertów – punkty odniesienia"] };
+const ELECTRE = "ELECTRE III (grupa)", RSM = "RSM (grupa)";
+const NO_EPS = ["zachłanny", ELECTRE, RSM];   // metody bez ograniczenia ε
+const usesWeights = (m) => m === WEIGHTED;
+const usesExperts = (m) => m === ELECTRE || m === RSM;
 const WEIGHTED = "Suma ważona (MILP)";
 const GREEDY = "zachłanny";
 
 const S = {
-  boot: null, metas: {}, meta: null, p: null, ui: { useBudget: false, budget: 40, epsOn: false, eps: 5, weights: [1, 0.5, 0.2], cLimOn: false, cLim: 1 },
+  boot: null, metas: {}, meta: null, p: null, ui: { useBudget: false, budget: 40, epsOn: false, eps: 5, weights: [1, 0.5, 0.2], cLimOn: false, cLim: 1, rho: {} },
   sol: null, history: [], histNr: 0, view: "map", cardId: null, seq: 0, dirty: new Set(),
   layers: { density: true, base: true, new: true, districts: true, stations: true, gpz: true, candidates: true, basemap: true },
   sweepParam: "P", sweepMethods: null, markers: [],
@@ -31,17 +32,31 @@ function defaultParams(meta) {
     dataset: meta.dataset, threshold: meta.threshold.default, scenario: "S3_tylko_udokumentowane", P: 3, budget: null,
     variants: [...meta.base_variants], method: S.boot.methods[0], custom: { connection: true, exclude_c: false, limit_c: null },
     effort: Object.fromEntries(meta.effort.map((e) => [e.key, e.default])), exclude: [], force: [], min_share: null,
-    weights: [1, 0, 0], time_limit: 60, front_idx: null,
+    weights: [1, 0, 0], time_limit: 60, front_idx: null, gpz_year: null,
   };
 }
 /** Parametry wysyłane do Pythona – spójne z kluczem bufora (wagi tylko dla sumy ważonej, ε nie dla zachłannej). */
 function wire(p = S.p) {
   const q = JSON.parse(JSON.stringify(p));
   q.weights = usesWeights(q.method) ? S.ui.weights.map(Number) : [1, 0, 0];
+  q.experts = usesExperts(q.method) ? expertRho() : {};
   q.budget = S.ui.useBudget ? Number(S.ui.budget) : null;
   q.min_share = S.ui.epsOn && !NO_EPS.includes(q.method) ? Number(S.ui.eps) / 100 : null;
   q.custom = { connection: q.custom.connection, exclude_c: q.custom.exclude_c, limit_c: S.ui.cLimOn && !q.custom.exclude_c ? Number(S.ui.cLim) : null };
   return q;
+}
+/** Wiarygodności ekspertów różne od konfiguracji (pusty obiekt = konfiguracja – ten sam klucz bufora). */
+function expertRho() {
+  const ex = S.meta.mcda?.experts || [], out = {};
+  if (ex.some((e) => (S.ui.rho[e.id] ?? e.reliability) !== e.reliability)) ex.forEach((e) => (out[e.id] = +(S.ui.rho[e.id] ?? e.reliability)));
+  return out;
+}
+function buildExpertControls() {
+  const box = $("#experts-list"), ex = S.meta.mcda?.experts || [];
+  if (box.dataset.ids === ex.map((e) => e.id).join(",")) return;
+  box.dataset.ids = ex.map((e) => e.id).join(",");
+  box.innerHTML = ex.map((e) => `<label class="field" title="${e.name}"><span class="field-row"><span>${e.name}</span><output class="val" id="rho-${e.id}-out"></output></span><input type="range" id="rho-${e.id}" data-id="${e.id}" min="0" max="1" step="0.05"></label>`).join("");
+  $$("input", box).forEach((r) => r.addEventListener("input", (ev) => { paintRange(r); S.ui.rho[r.dataset.id] = +ev.target.value; changed(); }));
 }
 function changed(opts = {}) {
   if (!opts.keepFront) S.p.front_idx = null;
@@ -73,6 +88,7 @@ function buildStaticControls() {
   $("#eps-on").addEventListener("change", (e) => { S.ui.epsOn = e.target.checked; changed(); });
   $("#eps").addEventListener("input", (e) => { S.ui.eps = +e.target.value; changed(); });
   $("#tl").addEventListener("input", (e) => { S.p.time_limit = +e.target.value; changed(); });
+  $("#gpz-year").addEventListener("input", (e) => { const y = +e.target.value, ys = S.meta.gpz_years || []; S.p.gpz_year = ys.length && y !== ys[0] ? y : null; changed(); });
   $("#effort-reset").addEventListener("click", () => { S.meta.effort.forEach((e) => (S.p.effort[e.key] = e.default)); changed(); });
 
   const ml = $("#method-list");
@@ -192,9 +208,15 @@ function syncControls() {
   setRange($("#c-lim"), u.cLim); $("#c-lim-out").textContent = u.cLim;
   const sc = m.scenarios.find((s) => s.id === p.scenario);
   $("#scen-desc").textContent = custom ? "" : sc ? sc.description : "";
+  const ys = m.gpz_years || [];
+  $("#year-field").hidden = !ys.length;
+  if (ys.length) { const yr = $("#gpz-year"); yr.min = ys[0]; yr.max = ys[ys.length - 1]; setRange(yr, p.gpz_year || ys[0]); $("#year-out").textContent = (p.gpz_year || ys[0]) + (p.gpz_year ? " (prognoza)" : " (mapa)"); }
   $$("#variant-chips .chip").forEach((c) => c.classList.toggle("on", p.variants.includes(c.dataset.v)));
   $$("#method-list .opt").forEach((b) => b.classList.toggle("on", b.dataset.m === p.method));
   $("#weights-box").hidden = !usesWeights(p.method);
+  $("#experts-box").hidden = !usesExperts(p.method);
+  buildExpertControls();
+  (m.mcda?.experts || []).forEach((e) => { const v = S.ui.rho[e.id] ?? e.reliability; setRange($("#rho-" + e.id), v); $("#rho-" + e.id + "-out").textContent = (+v).toFixed(2); });
   ["w0", "w1", "w2"].forEach((id, i) => { setRange($("#" + id), u.weights[i]); $("#" + id + "-out").textContent = (+u.weights[i]).toFixed(2); });
   const greedy = NO_EPS.includes(p.method);
   $("#eps-on").disabled = greedy; $("#eps-on").checked = u.epsOn && !greedy;
@@ -555,8 +577,9 @@ function renderDominance(res) {
   g.innerHTML = rr.map(() => "<div></div>").join("");
   rr.forEach((r, i) => {
     const sel = new Set(r.selected);
-    const sub = r.method === TOPSIS ? `wagi: ${(r.params.wagi || []).map((w) => w.toLocaleString("pl-PL")).join(" / ")} (zasięg / równość / nakład)`
-      : `ranking referencyjny: ${(S.meta.mcda?.uta_reference || []).map((x) => x.name).join(" ≻ ")} · błąd dopasowania ${(r.params.blad_dopasowania ?? 0).toLocaleString("pl-PL", { maximumFractionDigits: 4 })}`;
+    const z = r.params.zgodnosc || {}, ex = r.params.eksperci || {};
+    const sub = `eksperci (ρ): ${Object.entries(ex).map(([k, v]) => `${k} ${v.toLocaleString("pl-PL")}`).join(" · ")}`
+      + ` · zgodność ekspertów τ Kendalla (średnia par): ${z.tau_srednia_par == null ? "–" : z.tau_srednia_par.toLocaleString("pl-PL")}`;
     Charts.hbars(g.children[i], { title: `${(METHOD_SHORT[r.method] || [0, r.method])[1]} – 10 najlepszych parkingów`, sub,
       rows: r.ranking.slice(0, 10).map((x) => ({ label: x.name, value: x.score, color: sel.has(x.id) ? METHOD_COL[r.method] : "#64748B",
         text: x.score.toLocaleString("pl-PL", { minimumFractionDigits: 3, maximumFractionDigits: 3 }) + (sel.has(x.id) ? " · w planie" : "") })) });

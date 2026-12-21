@@ -53,6 +53,26 @@ def cmd_cards_template(a) -> None:
     print(f"Szablon karty parkingu: {p}")
 
 
+def cmd_collect_energy(a) -> None:
+    """Agent zbierający dane o sieci energetycznej: OSM (Overpass API) + GESUT (Geoportal/KIUT -> MSIP Kraków)."""
+    import pandas as pd
+
+    from .io_energy import collect
+    s = _settings("default")
+    cpath = s.processed_dir / "candidates.parquet"
+    if not cpath.exists():
+        raise FileNotFoundError(f"{cpath} – najpierw: ev-krakow preprocess (lista parkingów kandydackich)")
+    import geopandas as gpd
+    cand = pd.read_parquet(cpath, columns=["cand_id", "name", "x", "y"])
+    d = gpd.read_parquet(s.processed_dir / "districts.parquet")
+    bbox = tuple(gpd.GeoSeries([d.unary_union.buffer(s["area"]["graph_buffer_m"])], crs=d.crs).to_crs(4326).total_bounds)
+    sc = s["screening"].get("energy", {})
+    man = collect(s.raw_dir, cand, bbox, radius_m=float(a.radius or sc.get("gesut_window_m", 250)),
+                  skip_osm=a.skip_osm, skip_gesut=a.skip_gesut)
+    print(json.dumps(man, ensure_ascii=False, indent=2, default=str))
+    print("Uruchom ponownie: ev-krakow preprocess (screening z nowymi danymi)")
+
+
 def cmd_solve(a) -> None:
     from . import optimize as op
     from .data import load_processed
@@ -106,6 +126,12 @@ def main(argv=None) -> None:
     s = sub.add_parser("cards-template", help="zapisuje szablon CSV karty parkingu")
     s.add_argument("--out", default="data/raw/manual/karty_parkingow_szablon.csv")
     s.set_defaults(fn=cmd_cards_template)
+
+    s = sub.add_parser("collect-energy", help="pobiera dane o sieci energetycznej (Overpass OSM + GESUT Geoportal)")
+    s.add_argument("--radius", type=float, default=None, help="okno GESUT wokół parkingu [m]")
+    s.add_argument("--skip-osm", action="store_true")
+    s.add_argument("--skip-gesut", action="store_true")
+    s.set_defaults(fn=cmd_collect_energy)
 
     s = sub.add_parser("solve", help="pojedyncze rozwiązanie")
     s.add_argument("--config", default="default")

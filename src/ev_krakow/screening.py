@@ -5,8 +5,12 @@ Klasy informacji przyłączeniowej:
 * **A** – potwierdzony limit dodatkowej mocy [kW] (np. z warunków przyłączenia / oświadczenia
   OSD). Twarde ograniczenie modelu: wariant o mocy > limitu jest niedopuszczalny.
 * **B** – udokumentowana obecność infrastruktury w otoczeniu (istniejące przyłącze ładowarek wg
-  BIP/EIPA, obiekt ``power=substation|transformer`` w OSM, obserwacja w GESUT) ORAZ – gdy dostępne są
-  dane TAURON – wolna moc SN w najbliższym GPZ > 0. To wskaźnik zakresu robót, NIE dostępna moc.
+  BIP/EIPA, obiekt ``power=substation|transformer`` w OSM, przewód SN w GESUT – Geoportal/KIUT, transformator lub linia SN w BDOT10k) ORAZ – gdy
+  dostępne są dane TAURON – wolna moc SN w najbliższym GPZ > 0. To wskaźnik zakresu robót, NIE dostępna moc.
+
+Dodatkowo każda karta dostaje ``dist_sn_m`` – odległość parkingu od najbliższej udokumentowanej infrastruktury SN
+(przewód SN w GESUT, stacja SN/nN w OSM, transformator lub linia SN w BDOT10k), obciętą do okna zapytania GESUT. Służy jako kryterium g4 metod
+grupowych (ELECTRE III, RSM) – mniejsza odległość = krótsze przyłącze, nie większa moc.
 * **C** – brak danych przyłączeniowych albo najbliższy GPZ bez wolnej mocy wg operatora. Niepewność
   obsługiwana scenariuszem (nakład, limit liczby lokalizacji C, wykluczenie). Brak danych NIE oznacza
   zerowej mocy.
@@ -116,15 +120,62 @@ def load_tauron_gpz(path: Path, crs: str) -> pd.DataFrame:
     return g
 
 
+def load_gpz_forecast(path: Path) -> pd.DataFrame | None:
+    """Prognoza wolnej mocy SN dla odbiorców w GPZ Krakowa na lata 2026–2031 (portal TAURON, osobne zapytania
+    na każdy rok; plik ``gpz.csv`` z paczki Krakow_EV_plus). Kolumny: gpz_id, MW_<rok>. Puste = brak wyniku."""
+    if not Path(path).exists():
+        return None
+    f = pd.read_csv(path, encoding="utf-8-sig")
+    f["gpz_id"] = f["gpz_id"].astype(int)
+    return f
+
+
+def gpz_for_year(gpz: pd.DataFrame, forecast: pd.DataFrame | None, year: int) -> pd.DataFrame:
+    """GPZ z mocą na wybrany rok. GPZ spoza prognozy (poza granicą miasta, np. Korabniki) zachowują wartość
+    z mapy na rok bazowy – oznaczone w ``mw_zrodlo``. Brak wartości w prognozie (Łęg 2026) -> wartość bazowa."""
+    g = gpz.copy()
+    g["mw_zrodlo"] = "mapa (rok bazowy)"
+    col = f"MW_{year}"
+    if forecast is None or col not in forecast.columns:
+        return g
+    fc = forecast.set_index("gpz_id")[col].dropna()
+    ids = g["gpz_id"].astype(int)
+    hit = ids.isin(fc.index)
+    g.loc[hit, "mw"] = ids[hit].map(fc).astype(float).to_numpy()
+    g.loc[hit, "mw_zrodlo"] = f"prognoza TAURON {year}"
+    g.attrs = {**gpz.attrs, "source": f"{gpz.attrs.get('source', 'TAURON')}; moc na rok {year} (prognoza operatora)"}
+    return g
+
+
+def nearest_traffic(path: Path, candidates: pd.DataFrame, crs: str) -> pd.DataFrame | None:
+    """Najbliższy punkt pomiaru ruchu (Strategiczna mapa hałasu Krakowa 2022, pomiary 2021) – informacja na karcie,
+    NIE kryterium: punkty są rzadkie (mediana odległości od kandydata > 500 m) i mogą leżeć na innej drodze."""
+    if not Path(path).exists():
+        return None
+    from pyproj import Transformer
+    r = pd.read_csv(path, encoding="utf-8-sig")
+    rx, ry = Transformer.from_crs(4326, crs, always_xy=True).transform(r["lon"].to_numpy(), r["lat"].to_numpy())
+    d = np.hypot(candidates["x"].to_numpy()[:, None] - rx[None], candidates["y"].to_numpy()[:, None] - ry[None])
+    k = d.argmin(axis=1)
+    return pd.DataFrame({"parking_id": candidates["cand_id"].to_numpy(), "ruch_punkt": r["punkt"].to_numpy()[k],
+                         "ruch_ulica": r["ulica"].to_numpy()[k], "ruch_poj_24h": r["poj_24h"].to_numpy()[k],
+                         "ruch_odl_m": np.round(d.min(axis=1), 0)})
+
+
 def build_screening(candidates: pd.DataFrame, power_osm: pd.DataFrame | None,
                     manual_cards: pd.DataFrame | None, radius_m: float,
                     gesut_note: str, gpz: pd.DataFrame | None = None,
-                    gpz_min_mw: float = 0.0) -> pd.DataFrame:
+                    gpz_min_mw: float = 0.0, energy: pd.DataFrame | None = None,
+                    sn_window_m: float = 250.0, bdot: pd.DataFrame | None = None) -> pd.DataFrame:
     """Karty dla wszystkich kandydatów: automatyczne pola ze źródeł + nadpisanie kartami ręcznymi.
 
     ``candidates`` musi mieć kolumny: cand_id, name, x, y, investment_type, existing_devices,
     existing_devices_source. ``power_osm`` – obiekty power w CRS roboczym (kolumny x, y, power).
+    ``energy`` – wskaźniki GESUT na parking z ``io_energy`` (kolumny cand_id, gesut_*), opcjonalnie.
+    ``bdot`` – odległości od transformatora i linii SN wg BDOT10k (``io_energy.bdot_indicators``), opcjonalnie.
     """
+    en = energy.set_index("cand_id") if energy is not None and len(energy) else None
+    bd = bdot.set_index("cand_id") if bdot is not None and len(bdot) else None
     rows = []
     for c in candidates.itertuples():
         infra_type, infra_src, infra_d = NO_DATA, NO_DATA, np.nan
@@ -144,6 +195,31 @@ def build_screening(candidates: pd.DataFrame, power_osm: pd.DataFrame | None,
                               "substation": "stacja transformatorowa SN/nN (OSM)"}.get(kind, str(kind))
                 infra_src = f"OpenStreetMap {power_osm.iloc[k]['osm_id']} (dane wolontariuszy)"
                 infra_d = round(float(d[k]), 0)
+        d_osm = np.nan
+        if power_osm is not None and len(power_osm):
+            d_osm = float(np.min(np.hypot(power_osm["x"].to_numpy() - c.x, power_osm["y"].to_numpy() - c.y)))
+        g = en.loc[c.cand_id] if en is not None and c.cand_id in en.index else None
+        d_sn_gesut = np.nan
+        if g is not None and bool(g["gesut_odpowiedz"]):
+            d_sn_gesut = float(g["gesut_dist_SN_m"]) if pd.notna(g["gesut_dist_SN_m"]) else sn_window_m
+            if not documented and d_sn_gesut <= radius_m:
+                documented = True
+                infra_type = "przewód SN (GESUT)"
+                infra_src = "GESUT – Geoportal KIUT / MSIP Kraków (GetFeatureInfo)"
+                infra_d = round(d_sn_gesut, 0)
+        b = bd.loc[c.cand_id] if bd is not None and c.cand_id in bd.index else None
+        d_bt = float(b["bdot_d_trafo_m"]) if b is not None and pd.notna(b["bdot_d_trafo_m"]) else np.nan
+        d_bl = float(b["bdot_d_SN_m"]) if b is not None and pd.notna(b["bdot_d_SN_m"]) else np.nan
+        if not documented and not np.isnan(d_bt) and d_bt <= radius_m:
+            documented = True
+            infra_type, infra_d = "transformator (BDOT10k)", round(d_bt, 0)
+            infra_src = f"BDOT10k OT_BUIT_P {b['bdot_id_trafo']} (GUGiK, Geoportal)"
+        elif not documented and not np.isnan(d_bl) and d_bl <= radius_m:
+            documented = True
+            infra_type, infra_d = "linia napowietrzna SN (BDOT10k)", round(d_bl, 0)
+            infra_src = f"BDOT10k OT_SULN_L {b['bdot_id_SN']} (GUGiK, Geoportal)"
+        cand_d = [v for v in (d_osm, d_sn_gesut, d_bt, d_bl) if not np.isnan(v)]
+        d_sn = min(cand_d) if cand_d else np.nan
         g_name, g_d, g_mw, g_src = NO_DATA, NO_DATA, np.nan, NO_DATA
         if gpz is not None and len(gpz):
             dg = np.hypot(gpz["x"].to_numpy() - c.x, gpz["y"].to_numpy() - c.y)
@@ -163,6 +239,12 @@ def build_screening(candidates: pd.DataFrame, power_osm: pd.DataFrame | None,
             "status_weryfikacji": "automatyczny (źródła dokumentowe/OSM)",
             "zalozenia": "Brak danych przyłączeniowych nie oznacza zerowej mocy.",
             "uwagi": gesut_note,
+            "gesut_przewody_SN": int(g["gesut_przewody_SN"]) if g is not None else np.nan,
+            "gesut_przewody_nN": int(g["gesut_przewody_nN"]) if g is not None else np.nan,
+            "gesut_szafy": int(g["gesut_szafy"]) if g is not None else np.nan,
+            "gesut_dist_SN_m": d_sn_gesut,
+            "bdot_dist_trafo_m": d_bt, "bdot_dist_SN_m": d_bl,
+            "dist_sn_m": np.nan if np.isnan(d_sn) else round(min(float(d_sn), sn_window_m), 1),
             "infra_documented": documented,
             "card_origin": "automatyczna",
         })
