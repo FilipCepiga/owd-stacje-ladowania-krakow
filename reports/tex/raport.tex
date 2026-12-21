@@ -428,10 +428,9 @@ liczba wybranych lokalizacji klasy C.}\label{tab:rokgpz}
 \subsection{Front niezdominowany}\label{sec:front}
 Dla $R=3$\,km i~$P=5$ wykonano \wPrzebiegiEps{} przebiegów $\varepsilon$, które dały \wPunktyFrontu{}
 punktów niezdominowanych łącznie dla czterech scenariuszy. Tab.~\ref{tab:front} pokazuje front dla S1 i~S3.
-\begin{table}[htbp]\centering\scriptsize
-\caption{Front (S1 i~S3), $R=3$\,km, $P\le5$. Wynik dla przebadanej siatki $(E,\tau)$.}\label{tab:front}
+{\scriptsize
 \input{generated/tab_front.tex}
-\end{table}
+}
 \begin{figure}[htbp]\centering
 \includegraphics[width=\textwidth]{front_pareto.png}
 \caption{Front w~przestrzeni (nakład, nowo objęci); wypełnione znaczniki oznaczają poprawę najsłabszej
@@ -503,7 +502,7 @@ Model zbioru (MILP) gwarantuje efektywność i~pozwala sprawdzić każdy plan gr
 \subsection{Wrażliwość na skład grupy ekspertów}
 Dla 3\,km i~$P=3$ policzono plany dla całej grupy, każdej grupy osobno i~grupy bez jednej z~nich
 (tab.~\ref{tab:eksperci}). Plan pokrywa się z~planem całej grupy w~\wEkspPlanJakGrupa{} z~\wEkspKonfiguracje{}
-konfiguracji. Mediana średniej zgodności par ekspertów (τ Kendalla, 3\,km) wynosi \wTauEkspertow. Najsilniej
+konfiguracji. Mediana średniej zgodności par ekspertów ($\tau$ Kendalla, 3\,km) wynosi \wTauEkspertow. Najsilniej
 na wynik wpływa skład grupy względem miasta. Samo miasto (pokrycie) wybrałoby w~S1 parking w~Dębnikach
 i~objęło 34\,407 os., ale pozostałe grupy (nakład, bliskość sieci) przeważają i~plan grupy obejmuje 15\,724 os.
 Operator sieci przesuwa plan w~stronę lokalizacji przy sieci SN (P+R Swoszowice, parking w~Bronowicach): w~S3

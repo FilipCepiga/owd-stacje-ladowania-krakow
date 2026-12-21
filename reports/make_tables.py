@@ -180,8 +180,11 @@ def main() -> None:
             names = "; ".join(esc(nm[x.split("[")[0]]) for x in str(r.wybrane).split(";") if x and x != "nan") or "(brak inwestycji)"
             rows.append(f"{SC[sc]} & {r.naklad_pkt} & {n(r.nowo_objeci)} & {pct(r.min_udzial_dzielnicy, 1)} & "
                         f"{r.niezweryfikowane_C} & {names}\\\\")
-    write("tab_front.tex", "\\begin{tabularx}{\\textwidth}{lrrrrX}\\toprule\nscen. & nakład & nowo objęci & min. dzielnica & C & "
-          "lokalizacje\\\\\\midrule\n" + "\n".join(rows) + "\n\\bottomrule\\end{tabularx}\n")
+    write("tab_front.tex", "\\begin{longtable}{lrrrr>{\\raggedright\\arraybackslash}p{8.4cm}}\n"
+          "\\caption{Front (S1 i~S3), $R=3$\\,km, $P\\le5$. Wynik dla przebadanej siatki $(E,\\tau)$.}\\label{tab:front}\\\\\n"
+          "\\toprule\nscen. & nakład & nowo objęci & min. dzielnica & C & lokalizacje\\\\\\midrule\\endfirsthead\n"
+          "\\toprule\nscen. & nakład & nowo objęci & min. dzielnica & C & lokalizacje\\\\\\midrule\\endhead\n"
+          + "\n".join(rows) + "\n\\bottomrule\\end{longtable}\n")
 
     # ---------------------------------------------------------------- weryfikacja
     rows = [f"{SC[r.scenariusz]} & {r.P} & {r.budzet} & {r.opcje} & {n(r.milp_pokrycie)} & {n(r.enum_pokrycie)} & "
